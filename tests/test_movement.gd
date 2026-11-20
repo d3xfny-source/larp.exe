@@ -59,6 +59,21 @@ func _run() -> void:
 	await _hold(["move_forward"], 3.0)
 	_check(_player.global_position.y > 2.4, "sube la escalera hasta 2.5 m (y = %.2f)" % _player.global_position.y)
 
+	# La cámara no debe dar saltos hacia abajo al subir escalones.
+	_teleport(Vector3(-4, 0.05, 7))
+	await _frames(5)
+	Input.action_press("move_forward")
+	var head := _player.get_node("Head") as Node3D
+	var last_y := head.global_position.y
+	var worst_dip := 0.0
+	for i in 150:
+		await process_frame
+		var y := head.global_position.y
+		worst_dip = maxf(worst_dip, last_y - y)
+		last_y = y
+	Input.action_release("move_forward")
+	_check(worst_dip < 0.01, "la cámara sube la escalera sin tirones (caída máx. %.3f m)" % worst_dip)
+
 	# Subir la rampa suave.
 	_teleport(Vector3(10, 0.05, 9))
 	await _frames(5)

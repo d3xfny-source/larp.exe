@@ -65,7 +65,8 @@ var _yaw := 0.0
 var _pitch := 0.0
 var _jump_buffer := 0.0
 var _eye_height := 0.0
-var _step_offset := 0.0
+var _camera_y := 0.0
+var _camera_y_ready := false
 var _spawn_transform: Transform3D
 
 @onready var _collider: CollisionShape3D = $Collider
@@ -253,7 +254,6 @@ func _try_step_up(delta: float) -> bool:
 	if rise <= 0.01:
 		return false
 	global_transform = lifted
-	_step_offset -= rise
 	return true
 
 
@@ -350,9 +350,17 @@ func _update_head(delta: float) -> void:
 	var target_eye := (crouch_height if is_crouching else stand_height) - eye_offset
 	var crouch_rate := (stand_height - crouch_height) / maxf(crouch_transition_time, 0.001)
 	_eye_height = move_toward(_eye_height, target_eye, crouch_rate * delta)
-	_step_offset = move_toward(_step_offset, 0.0, maxf(2.5, absf(_step_offset) * 10.0) * delta)
 
 	var origin := get_global_transform_interpolated().origin
-	_head.global_position = origin + Vector3(0.0, _eye_height + _step_offset, 0.0)
+	var target_y := origin.y + _eye_height
+	# Al subir o bajar escalones la cámara se mueve suave en lugar de dar un salto.
+	# En el aire, en noclip o tras un salto grande (reaparecer) va directa.
+	var rise := target_y - _camera_y
+	if _camera_y_ready and not noclip and is_on_floor() and absf(rise) > 0.0 and absf(rise) < step_height + 0.05:
+		_camera_y = move_toward(_camera_y, target_y, maxf(2.5, absf(rise) * 12.0) * delta)
+	else:
+		_camera_y = target_y
+	_camera_y_ready = true
+	_head.global_position = Vector3(origin.x, _camera_y, origin.z)
 	_head.global_rotation = Vector3(0.0, _yaw, 0.0)
 	_camera.rotation = Vector3(_pitch, 0.0, 0.0)
