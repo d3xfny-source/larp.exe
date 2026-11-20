@@ -1,3 +1,61 @@
 # LARP.EXE
 
-Sandbox multijugador con estética de los 2000, hecho en Godot.
+Sandbox multijugador con la estética de los juegos de 2000 a 2010. Se juega con amigos en un servidor alojado en la PC de uno de ellos, y los jugadores crean sus propias experiencias (archivos `.larp`).
+
+Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
+
+## Cómo abrirlo
+
+1. Descarga Godot 4.7.2 (versión estándar, no la de .NET) desde [godotengine.org](https://godotengine.org/download).
+2. En el gestor de proyectos de Godot pulsa **Importar** y elige el archivo `project.godot` de esta carpeta.
+3. Pulsa **F5** (o el botón de reproducir) para jugar en el mapa de prueba.
+
+## Controles
+
+| Tecla | Acción |
+| --- | --- |
+| WASD | Moverse |
+| Espacio | Saltar |
+| Shift | Correr |
+| Ctrl o C | Agacharse |
+| V | Noclip (volar atravesando paredes) |
+| R | Reaparecer |
+| Esc | Soltar el ratón (clic para volver a capturarlo) |
+| F1 | Mostrar u ocultar la ayuda |
+| F2 | Activar o quitar el filtro retro |
+
+## Estado actual: fase 1, moverse y mirar
+
+- Movimiento en primera persona al estilo de los shooters de los 2000: aceleración y fricción clásicas, control en el aire con "strafe", bunny hop opcional, salto agachado que recoge las piernas, subir escalones y noclip.
+- Mapa de prueba con escalera, rampa suave, rampa demasiado empinada, túnel bajo, bloques de parkour, un edificio y cajas que se pueden empujar.
+- Materiales de cuadrícula procedurales (sin imágenes) y un filtro de pantalla con viñeta, grano y leve corrimiento de color.
+
+### Ajustar cómo se siente el movimiento
+
+Abre `scenes/player/player.tscn`, selecciona el nodo **Player** y cambia los valores en el Inspector. Están agrupados en Velocidades, Aceleración, Salto y gravedad, Cuerpo y Cámara, y cada uno tiene una descripción al pasar el ratón por encima. Por ejemplo, `allow_bunnyhop` activa o desactiva el bunny hop.
+
+## Estructura
+
+| Carpeta | Contenido |
+| --- | --- |
+| `scenes/player/` | Jugador y su lógica de movimiento |
+| `scenes/maps/` | Mapas. `test_map.tscn` es el mapa de prueba |
+| `scenes/ui/` | Interfaz (mira, velocímetro, ayuda, filtro retro) |
+| `assets/shaders/` | Material de cuadrícula y filtro de pantalla |
+| `scripts/autoload/` | Registro de controles |
+| `tools/` | Scripts de apoyo, como el generador del mapa de prueba |
+| `tests/` | Pruebas automáticas |
+
+## Para desarrollo
+
+Regenerar el mapa de prueba (borra los cambios hechos a mano en `test_map.tscn`):
+
+```
+godot --headless --script tools/build_test_map.gd
+```
+
+Ejecutar las pruebas de movimiento:
+
+```
+godot --headless --script tests/test_movement.gd
+```

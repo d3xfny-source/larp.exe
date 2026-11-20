@@ -1,0 +1,358 @@
+class_name Player
+extends CharacterBody3D
+## Jugador en primera persona con movimiento al estilo de los shooters de los 2000.
+##
+## Unidades en metros. Referencia: 1 unidad de mapa clásica ≈ 0.01905 m,
+## así que 320 u/s ≈ 6.1 m/s. Todos los valores se pueden ajustar desde el
+## Inspector de Godot sin tocar código.
+
+const UNITS_PER_METER := 1.0 / 0.01905
+
+@export_group("Velocidades")
+## Velocidad al caminar normal (m/s).
+@export var walk_speed := 3.6
+## Velocidad al correr con Shift (m/s).
+@export var sprint_speed := 6.1
+## Multiplicador de velocidad agachado.
+@export_range(0.1, 1.0) var crouch_speed_factor := 0.333
+## Velocidad en modo noclip (m/s).
+@export var noclip_speed := 10.0
+## Tope absoluto de velocidad (m/s).
+@export var max_velocity := 66.0
+
+@export_group("Aceleración")
+@export var ground_accel := 10.0
+@export var air_accel := 10.0
+## Cuánto puedes ganar de velocidad en el aire por dirección. Bajo = control
+## de aire clásico que permite "strafear" en curvas.
+@export var air_speed_cap := 0.57
+@export var friction := 4.0
+## Por debajo de esta velocidad la fricción frena como si fueras a esta velocidad.
+@export var stop_speed := 1.9
+
+@export_group("Salto y gravedad")
+@export var gravity := 15.24
+@export var jump_velocity := 5.1
+## Si está activo, saltar justo al tocar el suelo conserva la velocidad (bunny hop).
+## Si no, al saltar la velocidad horizontal se limita a la de correr.
+@export var allow_bunnyhop := true
+## Margen para aceptar un salto pulsado un poco antes de tocar el suelo (s).
+@export var jump_buffer_time := 0.1
+
+@export_group("Cuerpo")
+@export var stand_height := 1.37
+@export var crouch_height := 0.69
+## Distancia de los ojos a la parte de arriba de la cabeza.
+@export var eye_offset := 0.15
+## Altura máxima de escalón que se sube caminando.
+@export var step_height := 0.34
+## Duración de la transición de cámara al agacharse (s).
+@export var crouch_transition_time := 0.15
+## Impulso máximo por tick al empujar objetos con física.
+@export var push_force := 8.0
+
+@export_group("Cámara")
+## Radianes por píxel de ratón.
+@export var mouse_sensitivity := 0.0022
+## Altura bajo la que el jugador reaparece.
+@export var kill_height := -50.0
+
+var is_crouching := false
+var noclip := false
+
+var _shape: CylinderShape3D
+var _yaw := 0.0
+var _pitch := 0.0
+var _jump_buffer := 0.0
+var _eye_height := 0.0
+var _step_offset := 0.0
+var _spawn_transform: Transform3D
+
+@onready var _collider: CollisionShape3D = $Collider
+@onready var _head: Node3D = $Head
+@onready var _camera: Camera3D = $Head/Camera
+
+
+func _ready() -> void:
+	# Cada jugador necesita su propia forma de colisión para poder agacharse.
+	# Es un cilindro (base plana) para pararse bien en bordes y subir escalones.
+	_shape = _collider.shape.duplicate()
+	_collider.shape = _shape
+	_set_body_height(stand_height)
+	floor_snap_length = step_height
+	floor_max_angle = deg_to_rad(45.6)
+	_eye_height = stand_height - eye_offset
+	_yaw = rotation.y
+	rotation = Vector3.ZERO
+	_spawn_transform = global_transform
+	_spawn_transform.basis = Basis(Vector3.UP, _yaw)
+	global_transform.basis = Basis.IDENTITY
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_update_head(0.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var motion := event as InputEventMouseMotion
+		_yaw -= motion.relative.x * mouse_sensitivity
+		_pitch = clampf(_pitch - motion.relative.y * mouse_sensitivity, deg_to_rad(-89.0), deg_to_rad(89.0))
+	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_pressed("toggle_mouse"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event.is_action_pressed("noclip"):
+		set_noclip(not noclip)
+	elif event.is_action_pressed("respawn"):
+		respawn()
+
+
+func _physics_process(delta: float) -> void:
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+
+	if noclip:
+		_noclip_move(input, delta)
+		return
+
+	_update_crouch()
+
+	if Input.is_action_just_pressed("jump"):
+		_jump_buffer = jump_buffer_time
+	else:
+		_jump_buffer = maxf(_jump_buffer - delta, 0.0)
+
+	var wish_dir := Basis(Vector3.UP, _yaw) * Vector3(input.x, 0.0, input.y)
+	var wish_speed := minf(wish_dir.length(), 1.0) * _max_speed()
+	wish_dir = wish_dir.normalized()
+
+	if is_on_floor():
+		if _jump_buffer > 0.0:
+			_jump_buffer = 0.0
+			if not allow_bunnyhop:
+				_clamp_horizontal(_max_speed())
+			velocity.y = jump_velocity
+			_air_accelerate(wish_dir, wish_speed, delta)
+		else:
+			velocity.y = 0.0
+			_apply_friction(delta)
+			_accelerate(wish_dir, wish_speed, ground_accel, delta)
+	else:
+		_air_accelerate(wish_dir, wish_speed, delta)
+		velocity.y -= gravity * delta
+
+	velocity = velocity.limit_length(max_velocity)
+	_move_with_steps(delta)
+	_push_rigid_bodies(wish_dir * wish_speed)
+
+	if global_position.y < kill_height:
+		respawn()
+
+
+func _process(delta: float) -> void:
+	_update_head(delta)
+
+
+## Velocidad horizontal actual en m/s.
+func get_horizontal_speed() -> float:
+	return Vector2(velocity.x, velocity.z).length()
+
+
+func set_noclip(enabled: bool) -> void:
+	noclip = enabled
+	_collider.disabled = enabled
+	velocity = Vector3.ZERO
+
+
+func respawn() -> void:
+	set_noclip(false)
+	if is_crouching and _stand_space_free(_spawn_transform.origin):
+		is_crouching = false
+		_set_body_height(stand_height)
+	global_position = _spawn_transform.origin
+	_yaw = _spawn_transform.basis.get_euler().y
+	_pitch = 0.0
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
+
+
+# --- Movimiento ---------------------------------------------------------------
+
+func _max_speed() -> float:
+	if is_crouching:
+		return walk_speed * crouch_speed_factor
+	if Input.is_action_pressed("sprint"):
+		return sprint_speed
+	return walk_speed
+
+
+func _accelerate(dir: Vector3, wish_speed: float, accel: float, delta: float) -> void:
+	var current := velocity.dot(dir)
+	var add := wish_speed - current
+	if add <= 0.0:
+		return
+	velocity += dir * minf(accel * wish_speed * delta, add)
+
+
+func _air_accelerate(dir: Vector3, wish_speed: float, delta: float) -> void:
+	var capped := minf(wish_speed, air_speed_cap)
+	var current := velocity.dot(dir)
+	var add := capped - current
+	if add <= 0.0:
+		return
+	velocity += dir * minf(air_accel * wish_speed * delta, add)
+
+
+func _apply_friction(delta: float) -> void:
+	var speed := get_horizontal_speed()
+	if speed < 0.01:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return
+	var control := maxf(speed, stop_speed)
+	var factor := maxf(speed - control * friction * delta, 0.0) / speed
+	velocity.x *= factor
+	velocity.z *= factor
+
+
+func _clamp_horizontal(limit: float) -> void:
+	var speed := get_horizontal_speed()
+	if speed > limit:
+		velocity.x *= limit / speed
+		velocity.z *= limit / speed
+
+
+func _move_with_steps(delta: float) -> void:
+	if is_on_floor() and get_horizontal_speed() > 0.01 and _try_step_up(delta):
+		return
+	move_and_slide()
+
+
+## Sube escalones pequeños: si algo bloquea el paso, prueba a moverse
+## por encima y luego baja hasta el suelo.
+func _try_step_up(delta: float) -> bool:
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z) * delta
+	var start := global_transform
+	if not test_move(start, horizontal):
+		return false
+
+	var lifted := start
+	lifted.origin.y += step_height
+	if test_move(start, Vector3(0.0, step_height, 0.0)):
+		return false
+	if test_move(lifted, horizontal):
+		return false
+	lifted.origin += horizontal
+
+	var hit := KinematicCollision3D.new()
+	if not test_move(lifted, Vector3(0.0, -step_height, 0.0), hit):
+		return false
+	# No se mira la normal del choque: en el borde de un escalón sale inclinada
+	# aunque el escalón sea plano. Basta con que haya suelo debajo.
+	lifted.origin += hit.get_travel()
+
+	var rise := lifted.origin.y - start.origin.y
+	if rise <= 0.01:
+		return false
+	global_transform = lifted
+	_step_offset -= rise
+	return true
+
+
+func _push_rigid_bodies(wish_velocity: Vector3) -> void:
+	for i in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		var body := collision.get_collider() as RigidBody3D
+		if body == null:
+			continue
+		var push_dir := -collision.get_normal()
+		push_dir.y = 0.0
+		if push_dir.is_zero_approx():
+			continue
+		push_dir = push_dir.normalized()
+		# Empuja hasta que el objeto vaya a la velocidad del jugador, sin lanzarlo.
+		var missing := wish_velocity.dot(push_dir) - body.linear_velocity.dot(push_dir)
+		if missing <= 0.0:
+			continue
+		var impulse := minf(missing * body.mass, push_force)
+		body.apply_impulse(push_dir * impulse, collision.get_position() - body.global_position)
+
+
+func _noclip_move(input: Vector2, delta: float) -> void:
+	var look := _head.global_basis
+	var dir := look * Vector3(input.x, 0.0, input.y)
+	if Input.is_action_pressed("jump"):
+		dir += Vector3.UP
+	if Input.is_action_pressed("crouch"):
+		dir += Vector3.DOWN
+	var speed := noclip_speed * (2.0 if Input.is_action_pressed("sprint") else 1.0)
+	velocity = dir.normalized() * speed if dir.length() > 0.0 else Vector3.ZERO
+	global_position += velocity * delta
+
+
+# --- Agacharse ----------------------------------------------------------------
+
+func _update_crouch() -> void:
+	var wants := Input.is_action_pressed("crouch")
+	if wants and not is_crouching:
+		_crouch()
+	elif not wants and is_crouching:
+		_try_stand()
+
+
+func _crouch() -> void:
+	is_crouching = true
+	_set_body_height(crouch_height)
+	if not is_on_floor():
+		# En el aire se recogen las piernas: la cabeza se queda donde está.
+		var diff := stand_height - crouch_height
+		global_position.y += diff
+		_eye_height = crouch_height - eye_offset
+		reset_physics_interpolation()
+
+
+func _try_stand() -> void:
+	var diff := stand_height - crouch_height
+	var origin := global_position
+	if not is_on_floor():
+		# En el aire se estiran las piernas hacia abajo si hay sitio.
+		var lowered := origin - Vector3(0.0, diff, 0.0)
+		if _stand_space_free(lowered):
+			is_crouching = false
+			_set_body_height(stand_height)
+			global_position = lowered
+			_eye_height = stand_height - eye_offset
+			reset_physics_interpolation()
+			return
+	if _stand_space_free(origin):
+		is_crouching = false
+		_set_body_height(stand_height)
+
+
+func _stand_space_free(feet: Vector3) -> bool:
+	var shape := CylinderShape3D.new()
+	shape.radius = _shape.radius
+	shape.height = stand_height
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform = Transform3D(Basis.IDENTITY, feet + Vector3(0.0, stand_height * 0.5 + 0.01, 0.0))
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func _set_body_height(height: float) -> void:
+	_shape.height = height
+	_collider.position.y = height * 0.5
+
+
+# --- Cámara -------------------------------------------------------------------
+
+func _update_head(delta: float) -> void:
+	var target_eye := (crouch_height if is_crouching else stand_height) - eye_offset
+	var crouch_rate := (stand_height - crouch_height) / maxf(crouch_transition_time, 0.001)
+	_eye_height = move_toward(_eye_height, target_eye, crouch_rate * delta)
+	_step_offset = move_toward(_step_offset, 0.0, maxf(2.5, absf(_step_offset) * 10.0) * delta)
+
+	var origin := get_global_transform_interpolated().origin
+	_head.global_position = origin + Vector3(0.0, _eye_height + _step_offset, 0.0)
+	_head.global_rotation = Vector3(0.0, _yaw, 0.0)
+	_camera.rotation = Vector3(_pitch, 0.0, 0.0)
