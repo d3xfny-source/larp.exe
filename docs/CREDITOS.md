@@ -24,6 +24,7 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 | Jump Landing Sound | MentalSanityOff (subido a OpenGameArt por qubodup) | CC0 | No | `assets/sounds/land.wav` | [OpenGameArt](https://opengameart.org/content/jump-landing-sound) · [Freesound](https://freesound.org/people/MentalSanityOff/sounds/148796/) |
 | Gun reload sounds (grabados con armas de airsoft) | SpringySpringo | CC0 | No, pero se agradece | `assets/sounds/reload.wav`, `reload_rifle.wav`, `pump.wav` | [OpenGameArt](https://opengameart.org/content/gun-reload-sounds) |
 | 11 male human pain/death sounds | Michel Baradari (subido por qubodup) | CC-BY 3.0 | **Sí**: "Michel Baradari" | `assets/sounds/hurt_1..6.wav`, `death_1..2.wav` | [OpenGameArt](https://opengameart.org/content/11-male-human-paindeath-sounds) |
+| Bullet Decal (agujero de bala) | musdasch | CC0 | No | `assets/textures/decals/bullet_hole.png` (reducido a 128 px) | [OpenGameArt](https://opengameart.org/content/bullet-decal) |
 | Sonidos del prototipo (impactos, pasos, interfaz) | Hechos para LARP.EXE | Propios del proyecto, generados por código con `tools/audio/generate_sounds.py` (sin muestras de terceros) | No | `assets/sounds/` (el resto) | — |
 | Pixel Art Cursors (v2, claros y oscuros) | Aspecs Gaming | Uso personal y comercial permitido sin crédito ("It can be used personally and commercially with no crediting required"). El autor pide no revenderlos | No | `assets/ui/cursors/` (cursor del menú) | [itch.io](https://aspecsgaming.itch.io/pixel-art-cursors) |
 
@@ -42,6 +43,10 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 | Nature Sounds Pack | Antoinemax (Antoine Goumain) | CC-BY 4.0 | **Sí** | Pasos en pasto y ambiente de mapas abiertos | [OpenGameArt](https://opengameart.org/content/nature-sounds-pack) |
 | 13 Ambient Machine Sounds | Michael Brigida y alumnos de Berklee | CC-BY 3.0 | **Sí** (texto completo en la página) | Ambiente de mapas | [OpenGameArt](https://opengameart.org/content/13-ambient-machine-sounds) |
 | Postive Sounds | remaxim | CC-BY-SA 3.0 (o GPL) | **Sí** | Subir de nivel | [OpenGameArt](https://opengameart.org/content/postive-sounds) |
+| Blood Splatter | ExileGL | CC0 | No | Manchas de sangre | [OpenGameArt](https://opengameart.org/content/blood-splatter) |
+| Seamless Sky Backgrounds | Screaming Brain Studios | CC0 | No | Cielos de los mapas | [OpenGameArt](https://opengameart.org/content/seamless-sky-backgrounds) |
+| Plants Textures Pack 03 | Yughues | CC0 | No | Plantas (texturas con normal y especular) | [OpenGameArt](https://opengameart.org/content/plants-textures-pack-03) |
+| Source-like Godot Logos | spzi | Tipo CC-BY (texto de `License-Read-Me.txt`), prohíbe usarlos para entrenar IA | **Sí**: "Source-like Godot Engine Logo Redesign: spzi.net" | Logo "Powered by Godot" en el arranque | [itch.io](https://spzi.itch.io/godotsource) |
 | Female Hurt Grunts & Groans | Nocturnal_Vanguard (voz de AuraVoice) | CC0 | No | Personajes femeninos | [OpenGameArt](https://opengameart.org/content/female-hurt-grunts-groans) |
 
 ## En espera (no están en el repo)
@@ -49,6 +54,7 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 | Asset | Autor | Motivo |
 | --- | --- | --- |
 | Menu selection click, pasos de jute, 100 CC0 SFX #2, heartbeat, picked coin, voz de computadora (cydark), lava loop | Varios | No se pudo leer la página para confirmar la licencia. |
+| Half-Life 2-like Godot Engine splash screen | enderprism | El video es tipo CC-BY, pero su música es un remix de un tema de Half-Life (Valve). Se podría usar solo la imagen, sin esa música. |
 | PSX Subway Station (`train.blend`) | JoeTheBox | La página no indica licencia ni si se permite uso comercial, y en los comentarios el autor dice que usó texturas de textures.com que no son libres. Falta su permiso por escrito. |
 
 ## Notas para la pantalla de créditos futura

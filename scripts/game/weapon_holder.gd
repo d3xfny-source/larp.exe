@@ -16,6 +16,8 @@ signal reloaded(weapon: WeaponData)
 ## así no atraviesa las paredes (truco clásico de la época).
 const VIEW_SCALE := 0.25
 const MAX_DECALS := 64
+## Agujero de bala (musdasch, CC0; ver docs/CREDITOS.md).
+const BULLET_HOLE := "res://assets/textures/decals/bullet_hole.png"
 const SWAP_TIME := 0.15
 ## Brazos animados para las armas cuerpo a cuerpo (Drillimpact, ver CREDITOS).
 const ARMS_SCENE := "res://assets/models/arms/drillimpact_psx_arms/arms_rig.glb"
@@ -67,7 +69,7 @@ var _impact_sound_done := false
 func _ready() -> void:
 	_camera = get_parent() as Camera3D
 	_player = _find_player()
-	_impact_texture = _make_impact_texture()
+	_impact_texture = load(BULLET_HOLE) if ResourceLoader.exists(BULLET_HOLE) else _make_impact_texture()
 
 	_view_root = Node3D.new()
 	_view_root.name = "ViewRoot"
@@ -380,7 +382,7 @@ func _spawn_impact(point: Vector3, normal: Vector3, color: Color, surface: Node3
 		return
 	var decal := Decal.new()
 	decal.texture_albedo = _impact_texture
-	decal.size = Vector3(0.08, 0.1, 0.08)
+	decal.size = Vector3(0.09, 0.1, 0.09)
 	decal.cull_mask = 1
 	surface.add_child(decal)
 	decal.global_position = point
