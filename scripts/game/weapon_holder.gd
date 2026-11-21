@@ -17,6 +17,16 @@ signal reloaded(weapon: WeaponData)
 const VIEW_SCALE := 0.25
 const MAX_DECALS := 64
 const SWAP_TIME := 0.15
+## Brazos animados para las armas cuerpo a cuerpo (Drillimpact, ver CREDITOS).
+const ARMS_SCENE := "res://assets/models/arms/drillimpact_psx_arms/arms_rig.glb"
+## Los brazos miran hacia +Z y su "cámara" está a 1,74 m: se giran y se bajan.
+const ARMS_OFFSET := Vector3(0, -1.70, 0)
+## Cómo se agarra el cuchillo en la mano derecha (espacio del hueso hand.R).
+const MELEE_GRIP_POSITION := Vector3(0.07, 0.08, 0)
+const MELEE_GRIP_ROTATION := Vector3(0, 0, -90)
+## Rayos extra del golpe cuerpo a cuerpo (grados), para que no haga falta
+## apuntar al píxel.
+const MELEE_SWEEP := [Vector2(0, 0), Vector2(6, 0), Vector2(-6, 0), Vector2(0, 5), Vector2(0, -5)]
 
 ## Armas con las que se empieza. El Gun Game las cambia con `set_loadout`.
 @export var loadout: Array[WeaponData] = []
@@ -47,6 +57,7 @@ var _bob_time := 0.0
 var _decals: Array[Decal] = []
 var _impact_texture: Texture2D
 var _rng := RandomNumberGenerator.new()
+var _arms_animation: AnimationPlayer
 
 
 func _ready() -> void:
@@ -144,7 +155,7 @@ func _physics_process(delta: float) -> void:
 		_trigger_released = true
 		return
 
-	for i in 9:
+	for i in 10:
 		if Input.is_action_just_pressed("weapon_%d" % (i + 1)):
 			equip(i)
 	if Input.is_action_just_pressed("weapon_next"):
@@ -160,11 +171,14 @@ func _physics_process(delta: float) -> void:
 	var trigger := Input.is_action_pressed("fire")
 	if trigger and (current.automatic or _trigger_released):
 		try_fire()
+	elif current.is_melee() and Input.is_action_pressed("alt_fire"):
+		try_fire(true)
 	_trigger_released = not trigger
 
 
-## Intenta disparar. Devuelve verdadero si disparó.
-func try_fire() -> bool:
+## Intenta disparar (o atacar con `alt`, solo cuerpo a cuerpo). Devuelve
+## verdadero si disparó.
+func try_fire(alt := false) -> bool:
 	if current == null or is_reloading:
 		return false
 	if not current.is_melee() and ammo[current.id].mag <= 0:
@@ -172,7 +186,10 @@ func try_fire() -> bool:
 		return false
 	if _cooldown > 0.0 or _draw_timer > 0.0:
 		return false
-	_fire()
+	if current.is_melee():
+		_melee_attack(alt)
+	else:
+		_fire()
 	return true
 
 
@@ -203,8 +220,7 @@ func _finish_reload() -> void:
 
 func _fire() -> void:
 	_cooldown = current.get_fire_interval()
-	if not current.is_melee():
-		ammo[current.id].mag -= 1
+	ammo[current.id].mag -= 1
 	_player.end_spawn_protection()
 
 	var origin := _camera.global_position
@@ -218,6 +234,30 @@ func _fire() -> void:
 	_player.add_view_punch(current.recoil_pitch, _rng.randf_range(-current.recoil_yaw, current.recoil_yaw))
 	_kick = 1.0
 	_flash_timer = 0.05
+	fired.emit(current)
+
+
+func _melee_attack(alt: bool) -> void:
+	_cooldown = 60.0 / maxf(current.alt_fire_rate if alt else current.fire_rate, 1.0)
+	_player.end_spawn_protection()
+	if _arms_animation != null:
+		_arms_animation.stop()
+		_arms_animation.play(current.alt_attack_animation if alt else current.attack_animation)
+		_arms_animation.queue(current.idle_animation)
+	var origin := _camera.global_position
+	var basis := _camera.global_basis
+	var space := get_world_3d().direct_space_state
+	# El primer rayo que toque algo decide el golpe (primero el del centro).
+	for offset: Vector2 in MELEE_SWEEP:
+		var dir := (basis * Basis.from_euler(Vector3(deg_to_rad(offset.y), deg_to_rad(offset.x), 0.0)) * Vector3.FORWARD).normalized()
+		var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * current.melee_range)
+		query.exclude = [_player.get_rid()]
+		var result := space.intersect_ray(query)
+		if result.is_empty():
+			continue
+		_apply_hit(result, origin, dir, current.alt_damage if alt else current.damage, false)
+		break
+	_player.add_view_punch(current.recoil_pitch, _rng.randf_range(-current.recoil_yaw, current.recoil_yaw))
 	fired.emit(current)
 
 
@@ -252,6 +292,10 @@ func _trace(origin: Vector3, dir: Vector3) -> void:
 	var result := space.intersect_ray(query)
 	if result.is_empty():
 		return
+	_apply_hit(result, origin, dir, current.damage, true)
+
+
+func _apply_hit(result: Dictionary, origin: Vector3, dir: Vector3, base_damage: float, use_falloff: bool) -> void:
 	var collider := result.collider as Node
 	var point: Vector3 = result.position
 	var normal: Vector3 = result.normal
@@ -259,9 +303,8 @@ func _trace(origin: Vector3, dir: Vector3) -> void:
 	if target != null:
 		var zone := Health.zone_of(collider)
 		var distance := origin.distance_to(point)
-		var info := DamageInfo.make(
-			current.damage * current.get_zone_multiplier(zone) * pow(current.falloff_per_10m, distance / 10.0),
-			current.id, _player)
+		var falloff := pow(current.falloff_per_10m, distance / 10.0) if use_falloff else 1.0
+		var info := DamageInfo.make(base_damage * current.get_zone_multiplier(zone) * falloff, current.id, _player)
 		info.zone = zone
 		info.position = point
 		info.direction = dir
@@ -274,7 +317,7 @@ func _trace(origin: Vector3, dir: Vector3) -> void:
 		_spawn_impact(point, normal, Color(0.7, 0.05, 0.05), null)
 	else:
 		if collider is RigidBody3D:
-			(collider as RigidBody3D).apply_impulse(dir * current.damage * 0.15, point - (collider as Node3D).global_position)
+			(collider as RigidBody3D).apply_impulse(dir * base_damage * 0.15, point - (collider as Node3D).global_position)
 		_spawn_impact(point, normal, Color(0.55, 0.5, 0.45), collider as Node3D)
 
 
@@ -361,6 +404,10 @@ func _build_view_model() -> void:
 		_view_model.queue_free()
 		_view_model = null
 		_muzzle = null
+		_arms_animation = null
+	if current != null and current.is_melee():
+		_build_melee_view()
+		return
 	if current == null or current.model == null:
 		return
 	var holder := Node3D.new()
@@ -381,6 +428,40 @@ func _build_view_model() -> void:
 	holder.add_child(_muzzle)
 	_muzzle_flash = _make_muzzle_flash()
 	_muzzle.add_child(_muzzle_flash)
+	_view_model = holder
+
+
+func _build_melee_view() -> void:
+	var holder := Node3D.new()
+	holder.name = "ViewModel"
+	_view_root.add_child(holder)
+	var arms: Node3D = load(ARMS_SCENE).instantiate()
+	arms.position = ARMS_OFFSET
+	arms.rotation.y = PI
+	holder.add_child(arms)
+	_disable_shadows(arms)
+	var skeleton := arms.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	if current.melee_mesh != null and skeleton != null:
+		var attachment := BoneAttachment3D.new()
+		attachment.bone_name = "hand.R"
+		skeleton.add_child(attachment)
+		var blade := MeshInstance3D.new()
+		blade.name = "MeleeWeapon"
+		blade.mesh = current.melee_mesh
+		blade.material_override = current.melee_material
+		blade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var longest := current.melee_mesh.get_aabb().get_longest_axis_size()
+		blade.scale = Vector3.ONE * current.melee_length / maxf(longest, 0.001)
+		blade.position = MELEE_GRIP_POSITION
+		blade.rotation_degrees = MELEE_GRIP_ROTATION
+		attachment.add_child(blade)
+	_arms_animation = arms.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	if _arms_animation != null:
+		var idle := _arms_animation.get_animation(current.idle_animation)
+		if idle != null:
+			idle.loop_mode = Animation.LOOP_LINEAR
+		_arms_animation.play(current.draw_animation)
+		_arms_animation.queue(current.idle_animation)
 	_view_model = holder
 
 
@@ -438,12 +519,15 @@ func _process(delta: float) -> void:
 	if _view_model == null or current == null:
 		return
 	_flash_timer = maxf(_flash_timer - delta, 0.0)
-	_muzzle_flash.visible = _flash_timer > 0.0 and not current.is_melee()
-	if _muzzle_flash.visible:
-		_muzzle_flash.rotation.z = _rng.randf() * TAU
-	_muzzle_light.light_energy = 2.5 if _muzzle_flash.visible else 0.0
-	# La luz va donde estaría el cañón a tamaño real, no en el modelo reducido.
-	_muzzle_light.global_position = _camera.global_position + (_muzzle.global_position - _camera.global_position) / VIEW_SCALE
+	if _muzzle != null:
+		_muzzle_flash.visible = _flash_timer > 0.0
+		if _muzzle_flash.visible:
+			_muzzle_flash.rotation.z = _rng.randf() * TAU
+		_muzzle_light.light_energy = 2.5 if _muzzle_flash.visible else 0.0
+		# La luz va donde estaría el cañón a tamaño real, no en el modelo reducido.
+		_muzzle_light.global_position = _camera.global_position + (_muzzle.global_position - _camera.global_position) / VIEW_SCALE
+	else:
+		_muzzle_light.light_energy = 0.0
 
 	_kick = move_toward(_kick, 0.0, delta * 10.0)
 	var speed := _player.get_horizontal_speed() if _player != null else 0.0
@@ -458,7 +542,7 @@ func _process(delta: float) -> void:
 	pos.z += current.view_kick * _kick
 	var rot := Vector3(deg_to_rad(4.0) * _kick, 0.0, 0.0)
 	# Al sacar el arma sube desde abajo; al recargar baja y vuelve a subir.
-	if _draw_timer > 0.0:
+	if _draw_timer > 0.0 and not current.is_melee():
 		var t := _draw_timer / maxf(current.draw_time, 0.01)
 		pos.y -= 0.18 * t
 		rot.x -= deg_to_rad(40.0) * t

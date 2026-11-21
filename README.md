@@ -19,9 +19,10 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 | Shift | Correr |
 | Ctrl o C | Agacharse |
 | V | Noclip (volar atravesando paredes) |
-| Clic izquierdo | Disparar |
+| Clic izquierdo | Disparar o cortar con el cuchillo |
+| Clic derecho | Ataque fuerte con el cuchillo |
 | R | Recargar |
-| 1-9 o rueda del ratón | Cambiar de arma |
+| 1-9 o rueda del ratón | Cambiar de arma (0 saca el cuchillo) |
 | Q | Volver al arma anterior |
 | K | Reaparecer |
 | Esc | Menú de pausa y opciones: sensibilidad, campo de visión, sombras, SSAO y filtro retro |
@@ -33,7 +34,7 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 - Movimiento en primera persona al estilo de los shooters de los 2000: aceleración y fricción clásicas, control en el aire con "strafe", bunny hop solo con arma cuerpo a cuerpo, salto agachado que recoge las piernas, subir escalones y noclip.
 - Mapa de prueba con escalera, rampa suave, rampa demasiado empinada, túnel bajo, bloques de parkour, un edificio y cajas que se pueden empujar.
 - Vida, daño por caída, zonas de daño, muerte y reaparición en ocho puntos del mapa con protección corta.
-- Nueve armas de fuego con disparo instantáneo, recarga y retroceso, y una galería de tiro con blancos de práctica. Las armas se ajustan en `data/weapons/*.tres` desde el Inspector.
+- Nueve armas de fuego con disparo instantáneo, recarga y retroceso, un cuchillo con brazos animados (con él funciona el bunny hop), y una galería de tiro con blancos de práctica. Las armas se ajustan en `data/weapons/*.tres` desde el Inspector.
 - Texturas de prototipo de 32 px ([Emerald Eel](https://emerald-eel.itch.io/prototyping-textures-32px), CC0) y un filtro de pantalla con viñeta, grano y leve corrimiento de color.
 
 ### Ajustar cómo se siente el movimiento
