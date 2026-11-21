@@ -86,12 +86,12 @@ func _ready() -> void:
 	_speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_speed_label.size = Vector2(320, 40)
 	_speed_label.position = Vector2(-160, -64)
-	_style(_speed_label, 20, Color(1.0, 0.85, 0.2))
+	_style(_speed_label, 24, Color(1.0, 0.85, 0.2), UiFonts.CONSOLE)
 	add_child(_speed_label)
 
 	_status_label = Label.new()
 	_status_label.position = Vector2(16, 10)
-	_style(_status_label, 13, Color(0.95, 0.2, 0.2))
+	_style(_status_label, 16, Color(0.95, 0.2, 0.2), UiFonts.CONSOLE)
 	add_child(_status_label)
 
 	_help_hint = Label.new()
@@ -113,7 +113,7 @@ func _ready() -> void:
 	_health_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_health_label.position = Vector2(24, -64)
 	_health_label.size = Vector2(200, 48)
-	_style(_health_label, 32, Color(1.0, 0.85, 0.2))
+	_style(_health_label, 32, Color(1.0, 0.85, 0.2), UiFonts.HUD_BOLD)
 	add_child(_health_label)
 
 	_death_label = Label.new()
@@ -132,7 +132,7 @@ func _ready() -> void:
 	_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_ammo_label.position = Vector2(-264, -64)
 	_ammo_label.size = Vector2(240, 48)
-	_style(_ammo_label, 32, Color(1.0, 0.85, 0.2))
+	_style(_ammo_label, 32, Color(1.0, 0.85, 0.2), UiFonts.HUD_BOLD)
 	add_child(_ammo_label)
 
 	_weapon_label = Label.new()
@@ -169,7 +169,7 @@ func _ready() -> void:
 	_center_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_center_label.position = Vector2(-300, -140)
 	_center_label.size = Vector2(600, 100)
-	_style(_center_label, 64, Color(1.0, 0.85, 0.2))
+	_style(_center_label, 64, Color(1.0, 0.85, 0.2), UiFonts.HUD_BOLD)
 	_center_label.add_theme_constant_override("outline_size", 10)
 	add_child(_center_label)
 
@@ -330,8 +330,9 @@ func _on_player_damaged(amount: float, _info: DamageInfo) -> void:
 	_damage_flash.color.a = clampf(_damage_flash.color.a + 0.15 + amount / 200.0, 0.0, 0.55)
 
 
-func _style(label: Label, size: int, color: Color) -> void:
+func _style(label: Label, size: int, color: Color, font := UiFonts.HUD) -> void:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiFonts.apply(label, font)
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
