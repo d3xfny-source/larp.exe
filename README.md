@@ -34,6 +34,12 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 
 Abre `scenes/player/player.tscn`, selecciona el nodo **Player** y cambia los valores en el Inspector. Están agrupados en Velocidades, Aceleración, Salto y gravedad, Cuerpo y Cámara, y cada uno tiene una descripción al pasar el ratón por encima. Por ejemplo, `allow_bunnyhop` activa o desactiva el bunny hop.
 
+## Documentación
+
+Toda la documentación está en [`docs/`](docs/README.md): [changelog](docs/CHANGELOG.md), [reglas de versionado](docs/versionado.md), [roadmap](docs/roadmap.md), [decisiones](docs/decisiones.md) y [créditos](docs/CREDITOS.md).
+
+Cada PR lleva la versión en el título, por ejemplo `[0.1.2] Mi cambio`, y actualiza el changelog. GitHub lo comprueba automáticamente.
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -45,6 +51,8 @@ Abre `scenes/player/player.tscn`, selecciona el nodo **Player** y cambia los val
 | `scripts/autoload/` | Registro de controles |
 | `tools/` | Scripts de apoyo, como el generador del mapa de prueba |
 | `tests/` | Pruebas automáticas |
+| `docs/` | Documentación del proyecto |
+| `tools/ci/` | Comprobaciones automáticas de los PR |
 
 ## Para desarrollo
 

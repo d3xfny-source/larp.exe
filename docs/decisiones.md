@@ -1,0 +1,31 @@
+# Registro de decisiones
+
+Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
+
+## D-007 · 2026-11-20 · Documentación centralizada y versionado estricto
+**Decisión:** toda la documentación vive en `docs/`. Cada PR lleva `[X.Y.Z]` en el título, actualiza `docs/CHANGELOG.md` y la versión de `project.godot`, y GitHub lo comprueba automáticamente.
+**Motivo:** poder seguir cada cambio y tener la historia del proyecto ordenada desde el principio.
+
+## D-006 · 2026-11-20 · Collider del jugador en forma de cilindro
+**Decisión:** el jugador usa un cilindro y no una cápsula.
+**Motivo:** con la base redonda de la cápsula el jugador resbalaba en los bordes y no subía escalones. Los juegos de la época usaban una caja, y el cilindro da la misma sensación de pararse bien en los bordes.
+
+## D-005 · 2026-11-20 · Física Jolt a 66 ticks con interpolación
+**Decisión:** motor de física Jolt, 66 ticks por segundo e interpolación de física activada.
+**Motivo:** Jolt es más estable con muchos objetos apilados. 66 ticks es un guiño a los shooters de la época, y la interpolación evita tirones en monitores de 120 Hz o más.
+
+## D-004 · 2026-11-20 · Godot 4.7
+**Decisión:** el proyecto usa Godot 4.7, versión estándar (no .NET), con GDScript. Se prueba con 4.7.2.
+**Motivo:** es la última versión estable y Connie ya conoce GDScript.
+
+## D-003 · 2026-11-20 · Las experiencias `.larp` solo contienen datos
+**Decisión:** los archivos de experiencia no pueden incluir código ejecutable.
+**Motivo:** cargar código de desconocidos permitiría ejecutar cualquier cosa en la PC de quien juega. Un scripting futuro tendría que ir aislado.
+
+## D-002 · 2026-11-20 · Nombre LARP.EXE y extensión `.larp`
+**Decisión:** el juego se llama LARP.EXE y las experiencias se guardan como `.larp`.
+**Alternativas descartadas:** MODROT, DEAD SERVER, LAGBOX, NULL CITY, BRUSHWORK, WELDBOX, OVERCLOCK REDUX.
+
+## D-001 · 2026-11-20 · Servidor en la PC de un jugador
+**Decisión:** las partidas se alojan en la PC de un jugador y los amigos se conectan por IP. No hay servidores centrales.
+**Motivo:** es un proyecto hobby para jugar con amigos y no necesita infraestructura ni costos.

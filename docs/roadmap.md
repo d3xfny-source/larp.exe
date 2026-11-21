@@ -1,0 +1,26 @@
+# Roadmap
+
+Plan de prototipado de LARP.EXE. La pregunta que responde el prototipo es: **¿es divertido jugar con amigos en un sandbox con física, en un servidor alojado en la PC de uno de ellos?**
+
+Cada fase termina en algo jugable y un hito que decide si se sigue. Los tiempos son orientativos, a ritmo de hobby.
+
+| Fase | Versión | Contenido | Hito | Estado |
+| --- | --- | --- | --- | --- |
+| 0. Preparación | 0.0.x | Repositorio, Godot 4.7, estructura del proyecto | El código se puede abrir y probar | Hecha |
+| 1. Moverse y mirar | 0.1.x | Movimiento en primera persona estilo 2000, mapa de prueba con look de la época | Caminar por el mapa se siente bien | En curso |
+| 2. Jugar juntos | 0.2.x | Crear servidor y unirse por IP, jugadores sincronizados, nombres y chat | Tres amigos se ven moverse en el mismo mapa sin tirones | Pendiente |
+| 3. Sandbox con física | 0.3.x | Menú para aparecer objetos, agarrar y lanzar, soldar, congelar y borrar | 30 minutos haciendo tonterías con amigos es divertido | Pendiente |
+| 4. Editor y experiencias | 0.4.x | Editor interno, archivos `.larp`, el host los envía al conectarse | Un amigo crea un minijuego y los demás lo juegan | Pendiente |
+| 5. Prueba y decisión | 0.5.x | Sesiones con amigos, notas de qué funciona y qué frustra | Decidir qué sigue y qué se corta | Pendiente |
+
+## Fuera del prototipo
+
+Cuentas de usuario, navegador de servidores, scripting para creadores, avatares, workshop dentro del juego, Steam, móvil y chat de voz. Se revisan en la fase 5.
+
+## Pendientes de la fase 1
+
+- [ ] Confirmar con pruebas en la PC de Connie que el movimiento se siente bien.
+- [ ] Decidir si el bunny hop queda activado.
+- [ ] Menú de opciones gráficas básico (sombras, efectos) para tarjetas modestas.
+
+El plan completo y detallado está en el documento de planificación del proyecto; este archivo es la versión que vive con el código.
