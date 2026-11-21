@@ -25,6 +25,8 @@ func _initialize() -> void:
 	_add_props()
 	_add_weapon_display()
 	_add_combat_area()
+	_add_spawn_points()
+	_add_game_mode()
 	_add_player_and_hud()
 
 	var packed := PackedScene.new()
@@ -413,6 +415,46 @@ func _floor_mark(parent: Node, mark_name: String, center: Vector3, size: Vector3
 		hole.operation = CSGShape3D.OPERATION_SUBTRACTION
 		mark.add_child(hole)
 		hole.owner = _root
+
+
+# --- Puntos de aparición -----------------------------------------------------
+
+## Repartidos por el mapa, mirando hacia el centro. El primero es el de inicio.
+const SPAWN_POINTS := [
+	Vector3(0, 0.05, 22), Vector3(-26, 0.05, 26), Vector3(14, 0.05, 28),
+	Vector3(-28, 0.05, 2), Vector3(28, 0.05, 6), Vector3(-4, 0.05, -26),
+	Vector3(16, 0.05, -12), Vector3(-14, 0.05, 8),
+]
+
+
+func _add_spawn_points() -> void:
+	var spawns := Node3D.new()
+	spawns.name = "SpawnPoints"
+	_add(spawns)
+	var mark_mat := _tex("trigger", Color(0.6, 0.8, 1.0), false, 1.0)
+	for i in SPAWN_POINTS.size():
+		var pos: Vector3 = SPAWN_POINTS[i]
+		var point := SpawnPoint.new()
+		point.name = "Spawn%d" % i
+		point.position = pos
+		# Mira al centro del mapa (o hacia -Z si está en el centro).
+		var to_center := Vector3(-pos.x, 0, -pos.z)
+		point.rotation.y = atan2(-to_center.x, -to_center.z) if i > 0 else 0.0
+		spawns.add_child(point)
+		point.owner = _root
+		_floor_mark(spawns, "SpawnMark%d" % i, Vector3(pos.x, 0, pos.z), Vector3(1, 0.02, 1), mark_mat)
+
+
+# --- Modo de juego -----------------------------------------------------------
+
+## Dexgar's Classic Gun Game con la lista clásica. Se empieza con F3.
+func _add_game_mode() -> void:
+	# Se carga al ejecutar (y no con su nombre de clase) porque el script usa
+	# autoloads, que no existen al compilar esta herramienta.
+	var mode: Node = load("res://scripts/game/gun_game_mode.gd").new()
+	mode.name = "GunGame"
+	mode.set("ladder", load("res://data/gun_game/clasica.tres"))
+	_add(mode)
 
 
 # --- Jugador ------------------------------------------------------------------

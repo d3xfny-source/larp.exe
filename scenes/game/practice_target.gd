@@ -23,6 +23,7 @@ var _flash := 0.0
 
 
 func _ready() -> void:
+	set_meta(&"display_name", "Blanco")
 	health = Health.new()
 	health.name = "Health"
 	health.max_health = max_health

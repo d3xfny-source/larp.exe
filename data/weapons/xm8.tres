@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/xm8.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://assets/sounds/shot_rifle_light.wav" id="8_fire"]
+[ext_resource type="AudioStream" path="res://assets/sounds/reload.wav" id="9_reload"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"xm8"
+display_name = "XM8"
+model = ExtResource("2_model")
+length = 0.76
+damage = 29.0
+head_multiplier = 2.5
+pellets = 1
+max_range = 180.0
+falloff_per_10m = 0.97
+fire_rate = 750.0
+automatic = true
+magazine = 30
+reload_time = 2.6
+draw_time = 0.6
+spread = 0.35
+move_spread = 2.4
+air_spread = 6.0
+bloom_per_shot = 0.28
+recoil_pitch = 1.2
+recoil_yaw = 0.45
+move_speed_factor = 0.94
+view_position = Vector3(0.15, -0.16, -0.56)
+view_rotation = Vector3(0, 3, 0)
+fire_sound = ExtResource("8_fire")
+reload_sound = ExtResource("9_reload")

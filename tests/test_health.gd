@@ -64,7 +64,34 @@ func _run() -> void:
 	_check(_player.global_position.distance_to(start) < 0.1, "muerto no se puede mover")
 	await _frames(int(_player.respawn_delay * 66) + 10)
 	_check(not _player.is_dead and is_equal_approx(health.health, 100.0), "reaparece con 100 de vida")
-	_check(_player.global_position.distance_to(Vector3(0, 0.05, 22)) < 1.0, "reaparece en el punto de inicio")
+	_check(_near_spawn_point(_player.global_position), "reaparece en un punto de aparición")
+
+	# Reaparición: puntos, protección y elección del punto más lejano.
+	var points := get_nodes_in_group(SpawnPoint.GROUP)
+	_check(points.size() >= 8, "el mapa tiene al menos 8 puntos de aparición (tiene %d)" % points.size())
+	_check(_player.is_spawn_protected() and health.invulnerable, "al reaparecer hay protección")
+	health.take_damage(DamageInfo.make(50.0, &"prueba"))
+	_check(is_equal_approx(health.health, 100.0), "con protección no se recibe daño")
+	await _frames(int(_player.spawn_protection_time * 66) + 5)
+	_check(not _player.is_spawn_protected() and not health.invulnerable, "la protección dura unos 2 s")
+	_player.respawn()
+	_player.end_spawn_protection()
+	_check(not health.invulnerable, "disparar (end_spawn_protection) quita la protección")
+	var first: Node3D = points[0]
+	var far_ok := true
+	for i in 20:
+		var picked := SpawnPoint.pick(self, [first.global_position])
+		if picked == null or picked == first or picked.global_position.distance_to(first.global_position) < 20.0:
+			far_ok = false
+	_check(far_ok, "se elige un punto lejos del otro jugador")
+	var only: SpawnPoint = SpawnPoint.pick(self, [])
+	_player.respawn()
+	var yaw_ok := false
+	for point in points:
+		if (point as Node3D).global_position.distance_to(_player.global_position) < 0.5:
+			yaw_ok = absf(angle_difference((point as SpawnPoint).get_spawn_yaw(), _player._yaw)) < 0.01
+	_check(only != null and yaw_ok, "al reaparecer se mira hacia donde mira el punto")
+	_player.end_spawn_protection()
 
 	# Pozo mortal.
 	_teleport(Vector3(-24, 0.5, -27))
@@ -98,6 +125,13 @@ func _run() -> void:
 	print("")
 	print("TODAS LAS PRUEBAS PASARON" if _failures == 0 else "%d PRUEBAS FALLARON" % _failures)
 	quit(0 if _failures == 0 else 1)
+
+
+func _near_spawn_point(pos: Vector3) -> bool:
+	for point in get_nodes_in_group(SpawnPoint.GROUP):
+		if (point as Node3D).global_position.distance_to(pos) < 0.5:
+			return true
+	return false
 
 
 func _teleport(pos: Vector3) -> void:

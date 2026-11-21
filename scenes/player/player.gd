@@ -7,6 +7,12 @@ extends CharacterBody3D
 ## Inspector de Godot sin tocar código.
 
 const UNITS_PER_METER := 1.0 / 0.01905
+## Metros entre pasos que suenan.
+const STEP_LENGTH := 1.7
+## Por debajo de esta velocidad (m/s) los pasos no suenan.
+const STEP_MIN_SPEED := 1.5
+## Velocidad de caída (m/s) a partir de la que suena el aterrizaje.
+const LAND_SOUND_SPEED := 4.0
 
 @export_group("Velocidades")
 ## Velocidad al caminar normal (m/s).
@@ -60,6 +66,8 @@ const UNITS_PER_METER := 1.0 / 0.01905
 @export_group("Vida")
 ## Segundos entre morir y reaparecer.
 @export var respawn_delay := 2.5
+## Segundos sin recibir daño al reaparecer. Se acaba antes si el jugador dispara.
+@export var spawn_protection_time := 2.0
 ## Daño por caída, como en los shooters de la época.
 @export var fall_damage := true
 ## Velocidad de caída (m/s) a partir de la que hay daño (580 u/s ≈ 11 m/s, unos 4 m).
@@ -74,6 +82,8 @@ const UNITS_PER_METER := 1.0 / 0.01905
 var is_crouching := false
 var noclip := false
 var is_dead := false
+## Multiplicador de velocidad del arma en mano (lo pone WeaponHolder).
+var weapon_speed_factor := 1.0
 ## Última causa de muerte, para el HUD.
 var last_death: DamageInfo
 
@@ -86,11 +96,17 @@ var _camera_y := 0.0
 var _camera_y_ready := false
 var _spawn_transform: Transform3D
 var _respawn_timer := 0.0
+var _protection_timer := 0.0
+## Golpe de cámara por retroceso (grados: arriba, lado). Vuelve solo a cero.
+var _punch := Vector2.ZERO
+## Metros andados desde el último paso que sonó.
+var _step_distance := 0.0
 
 @onready var _collider: CollisionShape3D = $Collider
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera
 @onready var health: Health = $Health
+@onready var weapons: WeaponHolder = $Head/Camera/Weapons
 
 
 func _ready() -> void:
@@ -109,6 +125,7 @@ func _ready() -> void:
 	global_transform.basis = Basis.IDENTITY
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	health.died.connect(_on_died)
+	health.damaged.connect(_on_damaged)
 	Settings.changed.connect(_apply_settings)
 	_apply_settings()
 	_update_head(0.0)
@@ -136,6 +153,10 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		_dead_physics(delta)
 		return
+	if _protection_timer > 0.0:
+		_protection_timer -= delta
+		if _protection_timer <= 0.0:
+			end_spawn_protection()
 
 	var input := Vector2.ZERO if Settings.menu_open else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
@@ -175,7 +196,11 @@ func _physics_process(delta: float) -> void:
 	_move_with_steps(delta)
 	_push_rigid_bodies(wish_dir * wish_speed)
 	if not was_on_floor and is_on_floor():
+		if fall_speed > LAND_SOUND_SPEED:
+			Sfx.play(self, "land", linear_to_db(clampf(fall_speed / fall_safe_speed, 0.35, 1.0)))
+			_step_distance = 0.0
 		_apply_fall_damage(fall_speed)
+	_update_footsteps(delta)
 
 	if global_position.y < kill_height:
 		health.kill(DamageInfo.make(health.max_health, DamageInfo.CAUSE_VOID))
@@ -201,19 +226,52 @@ func set_noclip(enabled: bool) -> void:
 	velocity = Vector3.ZERO
 
 
+## Reaparece en un punto de aparición del mapa (el más alejado de los demás
+## jugadores) o, si el mapa no tiene, en el punto de inicio.
 func respawn() -> void:
 	is_dead = false
 	_respawn_timer = 0.0
 	health.revive()
 	set_noclip(false)
-	if is_crouching and _stand_space_free(_spawn_transform.origin):
+	var spawn := _spawn_transform
+	var point := SpawnPoint.pick(get_tree(), _other_player_positions())
+	if point != null:
+		spawn = Transform3D(Basis(Vector3.UP, point.get_spawn_yaw()), point.global_position)
+	if is_crouching and _stand_space_free(spawn.origin):
 		is_crouching = false
 		_set_body_height(stand_height)
-	global_position = _spawn_transform.origin
-	_yaw = _spawn_transform.basis.get_euler().y
+	global_position = spawn.origin
+	_yaw = spawn.basis.get_euler().y
 	_pitch = 0.0
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
+	_camera_y_ready = false
+	if weapons != null:
+		weapons.refill_all()
+	start_spawn_protection()
+
+
+func start_spawn_protection() -> void:
+	_protection_timer = spawn_protection_time
+	health.invulnerable = _protection_timer > 0.0
+
+
+## Lo llaman las armas al disparar: atacar quita la protección.
+func end_spawn_protection() -> void:
+	_protection_timer = 0.0
+	health.invulnerable = false
+
+
+func is_spawn_protected() -> bool:
+	return _protection_timer > 0.0
+
+
+func _other_player_positions() -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	for node in get_tree().get_nodes_in_group("player"):
+		if node != self and node is Player and not (node as Player).is_dead:
+			result.append((node as Node3D).global_position)
+	return result
 
 
 # --- Vida y muerte -----------------------------------------------------------
@@ -233,7 +291,26 @@ func _apply_fall_damage(speed: float) -> void:
 		health.take_damage(info)
 
 
+## Pasos: suenan cada STEP_LENGTH metros en el suelo. Agachado no suenan
+## (como andar en silencio en los clásicos).
+func _update_footsteps(delta: float) -> void:
+	var speed := get_horizontal_speed()
+	if not is_on_floor() or is_crouching or speed < STEP_MIN_SPEED:
+		_step_distance = minf(_step_distance, STEP_LENGTH * 0.5)
+		return
+	_step_distance += speed * delta
+	if _step_distance >= STEP_LENGTH:
+		_step_distance -= STEP_LENGTH
+		Sfx.play(self, Sfx.pick("step", 4), -8.0 if speed <= walk_speed + 0.5 else -4.0, 0.08)
+
+
+func _on_damaged(amount: float, _info: DamageInfo) -> void:
+	if not health.is_dead() and amount >= 1.0:
+		Sfx.play(self, "hurt", -2.0, 0.08)
+
+
 func _on_died(info: DamageInfo) -> void:
+	Sfx.play(self, "death")
 	is_dead = true
 	last_death = info
 	_respawn_timer = respawn_delay
@@ -259,6 +336,17 @@ func _dead_physics(delta: float) -> void:
 		respawn()
 
 
+## Retroceso: mueve la cámara hacia arriba (y a un lado) y vuelve sola.
+func add_view_punch(pitch_degrees: float, yaw_degrees: float) -> void:
+	_punch += Vector2(pitch_degrees, yaw_degrees)
+	_punch.x = minf(_punch.x, 12.0)
+	_update_head(0.0)
+
+
+func get_camera() -> Camera3D:
+	return _camera
+
+
 ## Segundos que faltan para reaparecer.
 func get_respawn_time_left() -> float:
 	return maxf(_respawn_timer, 0.0) if is_dead else 0.0
@@ -268,10 +356,10 @@ func get_respawn_time_left() -> float:
 
 func _max_speed() -> float:
 	if is_crouching:
-		return walk_speed * crouch_speed_factor
+		return walk_speed * crouch_speed_factor * weapon_speed_factor
 	if _pressed("sprint"):
-		return sprint_speed
-	return walk_speed
+		return sprint_speed * weapon_speed_factor
+	return walk_speed * weapon_speed_factor
 
 
 func _accelerate(dir: Vector3, wish_speed: float, accel: float, delta: float) -> void:
@@ -453,9 +541,11 @@ func _update_head(delta: float) -> void:
 		_camera_y = target_y
 	_camera_y_ready = true
 	_head.global_position = Vector3(origin.x, _camera_y, origin.z)
-	_head.global_rotation = Vector3(0.0, _yaw, 0.0)
+	_punch = _punch.lerp(Vector2.ZERO, minf(delta * 7.0, 1.0))
+	_head.global_rotation = Vector3(0.0, _yaw + deg_to_rad(_punch.y), 0.0)
 	var roll := deg_to_rad(35.0) if is_dead else 0.0
-	_camera.rotation = Vector3(_pitch, 0.0, lerp_angle(_camera.rotation.z, roll, minf(delta * 8.0, 1.0)))
+	var pitch := clampf(_pitch + deg_to_rad(_punch.x), deg_to_rad(-89.0), deg_to_rad(89.0))
+	_camera.rotation = Vector3(pitch, 0.0, lerp_angle(_camera.rotation.z, roll, minf(delta * 8.0, 1.0)))
 
 
 func _apply_settings() -> void:

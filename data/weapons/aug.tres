@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/aug.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://assets/sounds/shot_rifle_light.wav" id="8_fire"]
+[ext_resource type="AudioStream" path="res://assets/sounds/reload.wav" id="9_reload"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"aug"
+display_name = "AUG"
+model = ExtResource("2_model")
+length = 0.79
+damage = 31.0
+head_multiplier = 2.5
+pellets = 1
+max_range = 200.0
+falloff_per_10m = 0.98
+fire_rate = 650.0
+automatic = true
+magazine = 30
+reload_time = 3.0
+draw_time = 0.65
+spread = 0.25
+move_spread = 2.6
+air_spread = 6.0
+bloom_per_shot = 0.3
+recoil_pitch = 1.3
+recoil_yaw = 0.45
+move_speed_factor = 0.92
+view_position = Vector3(0.15, -0.16, -0.56)
+view_rotation = Vector3(0, 3, 0)
+fire_sound = ExtResource("8_fire")
+reload_sound = ExtResource("9_reload")

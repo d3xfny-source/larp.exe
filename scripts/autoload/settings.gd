@@ -1,5 +1,5 @@
 extends Node
-## Opciones del jugador: ratón, campo de visión y calidad gráfica.
+## Opciones del jugador: ratón, campo de visión, volumen y calidad gráfica.
 ## Se guardan en user://opciones.cfg y se aplican al mapa cargado.
 
 signal changed
@@ -16,6 +16,7 @@ const DEFAULTS := {
 	"shadows": Shadows.HIGH,
 	"ssao": true,
 	"retro_filter": true,
+	"volume": 0.8,
 }
 
 var sensitivity: float = DEFAULTS.sensitivity
@@ -23,6 +24,8 @@ var fov: float = DEFAULTS.fov
 var shadows: int = DEFAULTS.shadows
 var ssao: bool = DEFAULTS.ssao
 var retro_filter: bool = DEFAULTS.retro_filter
+## Volumen general de 0 a 1.
+var volume: float = DEFAULTS.volume
 
 ## Verdadero mientras un menú tiene el control: el jugador no se mueve ni mira.
 var menu_open := false
@@ -64,6 +67,7 @@ func load_settings() -> void:
 	sensitivity = clampf(sensitivity, 0.2, 10.0)
 	fov = clampf(fov, 60.0, 110.0)
 	shadows = clampi(shadows, Shadows.OFF, Shadows.HIGH)
+	volume = clampf(volume, 0.0, 1.0)
 
 
 func save_settings() -> void:
@@ -76,6 +80,8 @@ func save_settings() -> void:
 ## Aplica la calidad gráfica a todo lo cargado y avisa al jugador y al HUD.
 func apply() -> void:
 	var root := get_tree().root
+	AudioServer.set_bus_mute(0, volume <= 0.001)
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.001)))
 	var shadow_size := 4096 if shadows == Shadows.HIGH else 2048
 	RenderingServer.directional_shadow_atlas_set_size(shadow_size, true)
 	root.positional_shadow_atlas_size = shadow_size

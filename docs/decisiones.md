@@ -2,6 +2,19 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-018 · 2026-11-21 · Sonidos provisionales generados por código
+**Decisión:** los 31 sonidos del prototipo (disparos por tipo de arma, recargas, impactos, pasos, daño, interfaz y avisos del Gun Game) se generan con `tools/audio/generate_sounds.py`, un script de Python sin dependencias, a 22 050 Hz en mono para que suenen ásperos como en la época. Cada arma elige su sonido en su `.tres`, así que cambiarlos por sonidos mejores no requiere tocar código. Hay un control de volumen general en el menú de pausa.
+**Motivo:** no hay ningún pack de sonidos con licencia clara aún, y la regla del repo es que lo que no tiene licencia clara no entra. Generarlos da sonidos 100 % propios ya mismo.
+**Alternativas descartadas:** dejar el juego en silencio hasta encontrar un pack; usar bancos de sonidos gratuitos sin revisar su licencia.
+
+## D-017 · 2026-11-21 · Armas de disparo instantáneo definidas como datos
+**Decisión:** todas las armas de fuego usan disparo instantáneo (hitscan) y sus valores viven en archivos `data/weapons/*.tres` que se editan desde el Inspector. La reserva de balas es infinita (`reserve = -1`). El arma en primera persona se dibuja a un cuarto de su tamaño y a un cuarto de distancia de la cámara para que no atraviese paredes.
+**Motivo:** es como funcionaban los shooters de la época, es lo más fácil de sincronizar en red (el host solo comprueba un rayo) y permite ajustar daño, cadencia o retroceso sin programar. En Gun Game nadie se queda sin balas.
+
+## D-016 · 2026-11-21 · Reaparecer en el punto más lejano, con protección corta
+**Decisión:** se reaparece en uno de los puntos más alejados de los demás jugadores (al azar entre la mitad más lejana), con 2 s de protección que se pierde al disparar. Reaparecer a mano pasa a la tecla K; la R será recargar, como en los shooters de la época.
+**Motivo:** en Gun Game la partida es rápida y aparecer al lado de alguien es frustrante. La protección evita bajas al aparecer sin servir de escudo para atacar.
+
 ## D-015 · 2026-11-21 · Vida como componente y zonas de golpe por colisionador
 **Decisión:** la vida es un nodo `Health` que se agrega a cualquier cosa que pueda recibir daño. Cada golpe viaja como `DamageInfo`. Las zonas de golpe (cabeza, cuerpo, piernas) se marcan en cada colisionador con el metadato `hit_zone`, y cada arma decidirá cuánto multiplica cada zona. El daño por caída usa la fórmula clásica de la época (sin daño hasta 11 m/s, mortal a 19,5 m/s).
 **Motivo:** el mismo sistema sirve para jugadores, blancos de práctica y NPC civiles, y en red el host solo tiene que aplicar `DamageInfo` en un sitio.
