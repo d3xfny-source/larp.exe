@@ -36,6 +36,8 @@ var current_index := -1
 ## Munición por arma: id -> {"mag": int, "reserve": int}.
 var ammo := {}
 var is_reloading := false
+## Mientras sea verdadero no se puede disparar (cuenta atrás, fin de partida).
+var locked := false
 
 var _player: Player
 var _camera: Camera3D
@@ -179,7 +181,7 @@ func _physics_process(delta: float) -> void:
 ## Intenta disparar (o atacar con `alt`, solo cuerpo a cuerpo). Devuelve
 ## verdadero si disparó.
 func try_fire(alt := false) -> bool:
-	if current == null or is_reloading:
+	if current == null or is_reloading or locked:
 		return false
 	if not current.is_melee() and ammo[current.id].mag <= 0:
 		start_reload()

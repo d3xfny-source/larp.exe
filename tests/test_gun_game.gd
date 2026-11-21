@@ -1,10 +1,14 @@
 extends SceneTree
-## Prueba automática de Dexgar's Classic Gun Game: lista de armas y progresión.
+## Prueba automática de Dexgar's Classic Gun Game: lista de armas, progresión y partida.
 ##
 ## Uso: godot --headless --script tests/test_gun_game.gd
 ## Termina con código 0 si todo pasa y 1 si algo falla.
 
 const LADDER_PATH := "res://data/gun_game/clasica.tres"
+# Fases de GunGameMode.Phase (sin nombrar la clase: usa autoloads).
+const PHASE_COUNTDOWN := 1
+const PHASE_PLAYING := 2
+const PHASE_ENDED := 3
 
 var _failures := 0
 var _player: CharacterBody3D  # Player (sin tipo de clase: el script usa autoloads)
@@ -56,6 +60,9 @@ func _test_progression() -> void:
 	var ladder: GunGameLadder = mode.ladder
 	_check(mode.active and mode.get_level(_player) == 0, "al empezar se está en el nivel 1")
 	_check(_ids(_player.weapons.loadout) == [ladder.weapons[0].id, ladder.melee.id], "se lleva el arma del nivel 1 y el cuchillo")
+	_check(mode.phase == PHASE_COUNTDOWN and _player.weapons.locked, "la partida empieza con cuenta atrás y sin poder disparar")
+	await _frames(int(mode.countdown_time * 66) + 5)
+	_check(mode.phase == PHASE_PLAYING and not _player.weapons.locked, "tras la cuenta atrás se juega")
 
 	# Baja real con la USP a un blanco.
 	var target: Node3D = current_scene.find_child("PracticeTarget2", true, false)
@@ -101,6 +108,24 @@ func _test_progression() -> void:
 	_player.weapons.killed.emit(target_health, DamageInfo.make(100.0, ladder.weapons[-1].id, _player))
 	await _frames(2)
 	_check(won[0] == _player, "una baja con la última arma gana")
+	_check(mode.phase == PHASE_ENDED and mode.winner == _player, "la partida termina con un ganador")
+	_check(_player.weapons.locked, "en la pantalla de fin no se dispara")
+	_check(mode.get_total_kills(_player) >= 5, "se cuentan las bajas de la partida (%d)" % mode.get_total_kills(_player))
+
+	# Reinicio automático.
+	await _frames(int(mode.end_screen_time * 66) + 5)
+	_check(mode.phase == PHASE_COUNTDOWN and mode.get_level(_player) == 0, "tras la pantalla de fin se reinicia desde el nivel 1")
+	_check(mode.get_total_kills(_player) == 0 and mode.winner == null, "el reinicio borra bajas y ganador")
+	await _frames(int(mode.countdown_time * 66) + 5)
+
+	# Muertes y límite de tiempo: gana quien vaya más alto.
+	_player.health.kill(DamageInfo.make(100.0, DamageInfo.CAUSE_VOID))
+	_check(mode.get_deaths(_player) == 1, "se cuentan las muertes")
+	await _frames(int(_player.respawn_delay * 66) + 5)
+	mode._set_level(victim, 4)
+	mode.match_time = mode.time_limit - 0.05
+	await _frames(10)
+	_check(mode.phase == PHASE_ENDED and mode.winner == victim, "al acabarse el tiempo gana quien va más alto")
 
 	# Terminar devuelve las armas libres.
 	mode.stop()

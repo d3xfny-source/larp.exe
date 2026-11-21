@@ -26,6 +26,11 @@ var _health_label: Label
 var _death_label: Label
 var _ammo_label: Label
 var _game_label: Label
+var _center_label: Label
+var _clock_label: Label
+var _end_window: MatchEndWindow
+var _shown_phase := -1
+var _go_timer := 0.0
 var _weapon_label: Label
 var _connected_health: Health
 var _version := str(ProjectSettings.get_setting("application/config/version", "dev"))
@@ -123,6 +128,31 @@ func _ready() -> void:
 	_style(_game_label, 18, Color(1.0, 0.85, 0.2))
 	add_child(_game_label)
 
+	_clock_label = Label.new()
+	_clock_label.name = "Clock"
+	_clock_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_clock_label.position = Vector2(-100, 40)
+	_clock_label.size = Vector2(200, 30)
+	_style(_clock_label, 20, Color(0.95, 0.95, 0.95))
+	add_child(_clock_label)
+
+	_center_label = Label.new()
+	_center_label.name = "Countdown"
+	_center_label.set_anchors_preset(Control.PRESET_CENTER)
+	_center_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_center_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_center_label.position = Vector2(-300, -140)
+	_center_label.size = Vector2(600, 100)
+	_style(_center_label, 64, Color(1.0, 0.85, 0.2))
+	_center_label.add_theme_constant_override("outline_size", 10)
+	add_child(_center_label)
+
+	_end_window = MatchEndWindow.new()
+	_end_window.name = "MatchEnd"
+	_end_window.visible = false
+	add_child(_end_window)
+
 	var pause_menu := PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
@@ -177,6 +207,7 @@ func _process(_delta: float) -> void:
 			Color(0.95, 0.2, 0.2) if weapons.get_mag() <= weapons.current.magazine / 4 else Color(1.0, 0.85, 0.2))
 
 	var mode := get_tree().get_first_node_in_group(&"game_mode") as GunGameMode
+	_update_match(mode, _delta)
 	_game_label.visible = mode != null and mode.is_playing(_player)
 	if _game_label.visible:
 		var level := mode.get_level(_player)
@@ -195,6 +226,31 @@ func _process(_delta: float) -> void:
 	if _player.is_spawn_protected():
 		flags.append("PROTEGIDO")
 	_status_label.text = "  ".join(flags)
+
+
+func _update_match(mode: GunGameMode, delta: float) -> void:
+	var playing := mode != null and mode.is_playing(_player)
+	var phase: int = mode.phase if playing else GunGameMode.Phase.IDLE
+	if phase != _shown_phase:
+		if phase == GunGameMode.Phase.PLAYING and _shown_phase == GunGameMode.Phase.COUNTDOWN:
+			_go_timer = 1.0
+		if phase == GunGameMode.Phase.ENDED:
+			_end_window.show_results(mode, _player)
+		_shown_phase = phase
+	_end_window.visible = phase == GunGameMode.Phase.ENDED
+	if _end_window.visible:
+		_end_window.update_restart(mode.phase_time_left)
+
+	_go_timer = maxf(_go_timer - delta, 0.0)
+	if phase == GunGameMode.Phase.COUNTDOWN:
+		_center_label.text = str(ceili(mode.phase_time_left))
+	elif _go_timer > 0.0:
+		_center_label.text = "¡A JUGAR!"
+	else:
+		_center_label.text = ""
+	_clock_label.visible = playing and phase == GunGameMode.Phase.PLAYING and mode.time_limit > 0.0
+	if _clock_label.visible:
+		_clock_label.text = MatchEndWindow.format_time(mode.get_time_left())
 
 
 func _on_player_damaged(amount: float, _info: DamageInfo) -> void:
