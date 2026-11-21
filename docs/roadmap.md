@@ -15,7 +15,7 @@ Cada fase termina en algo jugable y un hito que decide si se sigue. Los tiempos 
 
 ## Juego base: Dexgar's Classic Gun Game
 
-El primer juego dentro de LARP.EXE se llama **Dexgar's Classic Gun Game**. Es donde se empieza a trabajar el contenido jugable. Por ahora todos sus sistemas base se definen y prueban en el mapa de prototipo. La ficha completa está en [juegos/dexgars-classic-gun-game.md](juegos/dexgars-classic-gun-game.md).
+El primer juego dentro de LARP.EXE se llama **Dexgar's Classic Gun Game**. Es donde se empieza a trabajar el contenido jugable y tendrá seis modos: FFA, Red vs Blue, Juggernaut, 1v1, Hidden and Seek y FBI. Por ahora todos sus sistemas base se definen y prueban en el mapa de prototipo. La ficha completa está en [juegos/dexgars-classic-gun-game.md](juegos/dexgars-classic-gun-game.md).
 
 ## Fuera del prototipo
 
@@ -24,7 +24,8 @@ Cuentas de usuario, navegador de servidores, scripting para creadores, avatares,
 ## Pendientes de la fase 1
 
 - [ ] Confirmar con pruebas en la PC de Connie que el movimiento se siente bien.
-- [ ] Decidir si el bunny hop queda activado.
+- [x] Bunny hop: solo con arma cuerpo a cuerpo (D-012).
+- [x] Salto más alto: unos 0,97 m (D-012).
 - [ ] Menú de opciones gráficas básico (sombras, efectos) para tarjetas modestas.
 
 El plan completo y detallado está en el documento de planificación del proyecto; este archivo es la versión que vive con el código.

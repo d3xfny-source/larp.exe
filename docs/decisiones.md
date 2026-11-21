@@ -2,6 +2,14 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-012 · 2026-11-21 · Bunny hop solo con arma cuerpo a cuerpo y salto más alto
+**Decisión:** el bunny hop solo funciona con un arma cuerpo a cuerpo en la mano. El salto sube de unos 0,89 m a unos 0,97 m (`jump_velocity` 5.1 → 5.45).
+**Motivo:** pedido de Connie tras probar el movimiento: el salto se sentía corto, y el bunny hop libre rompería el equilibrio de los tiroteos.
+
+## D-011 · 2026-11-21 · Modos de Dexgar's Classic Gun Game
+**Decisión:** el juego tendrá seis modos: FFA (Gun Game clásico), Red vs Blue, Juggernaut, 1v1, Hidden and Seek y FBI. Detalle en [juegos/dexgars-classic-gun-game.md](juegos/dexgars-classic-gun-game.md).
+**Orden:** primero FFA (no necesita equipos), después los modos que dependen de equipos, roles y NPC.
+
 ## D-010 · 2026-11-21 · Juego base "Dexgar's Classic Gun Game"
 **Decisión:** el primer juego dentro de la plataforma se llama "Dexgar's Classic Gun Game". Sus sistemas base se definen y prueban primero en el mapa de prototipo (`scenes/maps/test_map.tscn`), antes de tener mapas propios.
 **Motivo:** tener un juego concreto donde probar armas, daño y partidas mientras se construye la plataforma.

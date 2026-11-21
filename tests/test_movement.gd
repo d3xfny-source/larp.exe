@@ -51,7 +51,30 @@ func _run() -> void:
 	for i in 80:
 		await physics_frame
 		peak = maxf(peak, _player.global_position.y)
-	_check(peak - ground_y > 0.7 and peak - ground_y < 1.0, "altura de salto ≈ 0.85 m (fue %.2f)" % (peak - ground_y))
+	_check(peak - ground_y > 0.9 and peak - ground_y < 1.05, "altura de salto ≈ 0.97 m (fue %.2f)" % (peak - ground_y))
+
+	# Bunny hop: sin arma cuerpo a cuerpo, saltar no conserva velocidad extra.
+	# (Zona despejada: las cajas pueden haber rodado por las pruebas anteriores.)
+	_check(not _player.can_bunnyhop(), "sin arma cuerpo a cuerpo no hay bunny hop")
+	_teleport(Vector3(-24, 0.05, 8))
+	await _frames(5)
+	_player.velocity = Vector3(0, 0, -12.0)
+	Input.action_press("jump")
+	await _frames(2)
+	Input.action_release("jump")
+	_check(_player.get_horizontal_speed() <= _player.walk_speed + 0.2, "al saltar sin cuerpo a cuerpo la velocidad se limita (fue %.2f)" % _player.get_horizontal_speed())
+	await _frames(80)
+	_player.melee_equipped = true
+	_check(_player.can_bunnyhop(), "con arma cuerpo a cuerpo hay bunny hop")
+	_teleport(Vector3(-24, 0.05, 8))
+	await _frames(5)
+	_player.velocity = Vector3(0, 0, -12.0)
+	Input.action_press("jump")
+	await _frames(2)
+	Input.action_release("jump")
+	_check(_player.get_horizontal_speed() > 10.0, "con cuerpo a cuerpo el salto conserva la velocidad (fue %.2f)" % _player.get_horizontal_speed())
+	_player.melee_equipped = false
+	await _frames(80)
 
 	# Subir la escalera.
 	_teleport(Vector3(-4, 0.05, 7))

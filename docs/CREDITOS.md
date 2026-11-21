@@ -8,7 +8,7 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 
 | Persona | Rol |
 | --- | --- |
-| Connie | Idea, dirección y diseño |
+| Connie (Dexgar) | Idea, dirección y diseño |
 
 ## Assets de terceros
 
