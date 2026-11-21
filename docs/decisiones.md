@@ -2,6 +2,11 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-020 · 2026-11-21 · Splash estilo Half-Life 2, provisional
+**Decisión:** el juego arranca con el video "Powered by Godot" estilo Half-Life 2 de enderprism, que se puede saltar con cualquier tecla. Es provisional hasta encontrar o hacer un reemplazo.
+**Motivo:** encaja con la estética de la era Source y su licencia permite usarlo con crédito. Connie sabe que la música es un remix de un tema de Valve y acepta el riesgo mientras el repo sea privado; otros juegos ya lo usan sin problemas según los comentarios de itch.io. Se deja un contacto para pedidos de retiro.
+**Alternativas descartadas:** usar solo la imagen sin audio; esperar a tener un splash propio.
+
 ## D-019 · 2026-11-21 · Primeros sonidos de terceros, solo con licencia confirmada
 **Decisión:** se reemplazan los disparos, las recargas, el aterrizaje, el daño, la muerte y los avisos de partida por grabaciones de OpenGameArt (The Free Firearm Sound Library, Gun reload sounds, Jump Landing Sound y Kenney Voiceover Pack: Fighter, todos CC0; 11 male pain/death sounds de Michel Baradari, CC-BY 3.0). Otros packs con licencia confirmada quedan anotados como "aprobados, sin usar" hasta que haga falta. El generador de D-018 sigue haciendo el resto y ya no pisa los sonidos reemplazados.
 **Motivo:** grabaciones reales suenan mucho más a la época de Source que los sonidos sintetizados. Connie confirmó en OpenGameArt la licencia de cada página antes de que entrara (regla de `CREDITOS.md`). CC-BY obliga a dar crédito, que queda anotado.

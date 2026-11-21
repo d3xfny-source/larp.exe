@@ -25,6 +25,7 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 | Gun reload sounds (grabados con armas de airsoft) | SpringySpringo | CC0 | No, pero se agradece | `assets/sounds/reload.wav`, `reload_rifle.wav`, `pump.wav` | [OpenGameArt](https://opengameart.org/content/gun-reload-sounds) |
 | 11 male human pain/death sounds | Michel Baradari (subido por qubodup) | CC-BY 3.0 | **Sí**: "Michel Baradari" | `assets/sounds/hurt_1..6.wav`, `death_1..2.wav` | [OpenGameArt](https://opengameart.org/content/11-male-human-paindeath-sounds) |
 | Bullet Decal (agujero de bala) | musdasch | CC0 | No | `assets/textures/decals/bullet_hole.png` (reducido a 128 px) | [OpenGameArt](https://opengameart.org/content/bullet-decal) |
+| Half-Life 2-like Godot Engine splash screen (**provisional**) | enderprism (con el logo de spzi y música de vandoorea) | Tipo CC-BY según `License-Read-Me.txt`; prohíbe usarlo para entrenar IA. **Ojo:** la música es "Half-Life - Hazardous Environments [Remix]", un remix de un tema de Valve, así que su licencia no está clara. Connie decidió usarlo hasta encontrar reemplazo (2026-11-21) | **Sí**: "Half-Life 2-like Godot Engine splash screen: enderprism.codeberg.page", "Source-like Godot Engine Logo Redesign: spzi.net", "Half-Life - Hazardous Environments [Remix]: vandoorea.bandcamp.com" | `assets/video/splash_godot_hl2.ogv` (pantalla de arranque) | [itch.io](https://endxrprism.itch.io/hl2-godot-splash-screen) · [música](https://vandoorea.bandcamp.com/track/t1-2) |
 | Sonidos del prototipo (impactos, pasos, interfaz) | Hechos para LARP.EXE | Propios del proyecto, generados por código con `tools/audio/generate_sounds.py` (sin muestras de terceros) | No | `assets/sounds/` (el resto) | — |
 | Pixel Art Cursors (v2, claros y oscuros) | Aspecs Gaming | Uso personal y comercial permitido sin crédito ("It can be used personally and commercially with no crediting required"). El autor pide no revenderlos | No | `assets/ui/cursors/` (cursor del menú) | [itch.io](https://aspecsgaming.itch.io/pixel-art-cursors) |
 
@@ -54,7 +55,6 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 | Asset | Autor | Motivo |
 | --- | --- | --- |
 | Menu selection click, pasos de jute, 100 CC0 SFX #2, heartbeat, picked coin, voz de computadora (cydark), lava loop | Varios | No se pudo leer la página para confirmar la licencia. |
-| Half-Life 2-like Godot Engine splash screen | enderprism | El video es tipo CC-BY, pero su música es un remix de un tema de Half-Life (Valve). Se podría usar solo la imagen, sin esa música. |
 | PSX Subway Station (`train.blend`) | JoeTheBox | La página no indica licencia ni si se permite uso comercial, y en los comentarios el autor dice que usó texturas de textures.com que no son libres. Falta su permiso por escrito. |
 
 ## Notas para la pantalla de créditos futura
@@ -62,5 +62,6 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 - Godot exige incluir su aviso de licencia (y el de sus librerías) al distribuir el juego. Se puede mostrar con `Engine.get_license_text()` y `Engine.get_copyright_info()`.
 - Los assets CC0 no exigen crédito, pero la idea es mencionarlos igual.
 - **Radint exige crédito**: su perfil de itch.io tiene que aparecer en la pantalla de créditos.
+- **Pedidos de retiro:** si un autor pide sacar un recurso, se retira en el siguiente PR. Contacto: (pendiente, lo define Connie).
 - **Michel Baradari exige crédito** (CC-BY 3.0) por los sonidos de daño y muerte.
 - **El repo debe seguir privado** mientras contenga los archivos originales de Archive-94 (su licencia prohíbe redistribuirlos tal cual). Si algún día se hace público, esos archivos se sacan del repo.
