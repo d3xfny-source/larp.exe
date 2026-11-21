@@ -6,9 +6,10 @@ extends SceneTree
 
 const SOUNDS := [
 	"shot_pistol", "shot_heavy_pistol", "shot_smg", "shot_rifle", "shot_rifle_light", "shot_shotgun",
-	"dry_fire", "reload", "pump", "draw", "knife_swing", "knife_hit",
+	"dry_fire", "reload", "reload_rifle", "pump", "draw", "knife_swing", "knife_hit",
 	"impact_concrete_1", "impact_concrete_2", "impact_concrete_3", "impact_flesh",
-	"step_1", "step_2", "step_3", "step_4", "land", "hurt", "death",
+	"step_1", "step_2", "step_3", "step_4", "land",
+	"hurt_1", "hurt_2", "hurt_3", "hurt_4", "hurt_5", "hurt_6", "death_1", "death_2",
 	"hitmarker", "kill", "level_up", "level_down", "countdown", "go", "win", "lose", "ui_click",
 	"voice_1", "voice_2", "voice_3", "voice_4", "voice_5",
 ]
@@ -66,7 +67,7 @@ func _run() -> void:
 	_played.clear()
 	holder.start_reload()
 	await _frames(2)
-	_check(_played.has("reload"), "recargar suena")
+	_check(_played.has(holder.current.reload_sound.resource_path.get_file().get_basename()), "recargar suena")
 	await _frames(int(holder.current.reload_time * Engine.physics_ticks_per_second) + 5)
 
 	# Sin balas ni reserva: gatillo en seco.
@@ -118,11 +119,11 @@ func _run() -> void:
 	_played.clear()
 	player.health.take_damage(info_class.make(10.0, &"prueba"))
 	await _frames(2)
-	_check(_played.has("hurt"), "recibir daño suena")
+	_check(_played.any(func(n: String) -> bool: return n.begins_with("hurt_")), "recibir daño suena")
 	_played.clear()
 	player.health.take_damage(info_class.make(500.0, &"prueba"))
 	await _frames(2)
-	_check(_played.has("death") and not _played.has("hurt"), "morir suena y no suena el daño")
+	_check(_played.any(func(n: String) -> bool: return n.begins_with("death_")) and not _played.any(func(n: String) -> bool: return n.begins_with("hurt_")), "morir suena y no suena el daño")
 	player.respawn()
 	await _frames(5)
 

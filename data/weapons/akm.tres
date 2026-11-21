@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/game/weapon_data.gd" id="1_data"]
 [ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/akm.glb" id="2_model"]
 [ext_resource type="AudioStream" path="res://assets/sounds/shot_rifle.wav" id="8_fire"]
-[ext_resource type="AudioStream" path="res://assets/sounds/reload.wav" id="9_reload"]
+[ext_resource type="AudioStream" path="res://assets/sounds/reload_rifle.wav" id="9_reload"]
 
 [resource]
 script = ExtResource("1_data")

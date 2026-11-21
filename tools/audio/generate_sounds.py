@@ -121,7 +121,9 @@ def normalize(samples, peak=0.9):
 # El script no los vuelve a escribir para no pisarlas.
 REPLACED = {
     "shot_pistol", "shot_heavy_pistol", "shot_smg", "shot_rifle", "shot_rifle_light", "shot_shotgun",
-    "land", "go", "win",
+    "land", "go", "win", "reload", "pump",
+    # Ya no se usan: el daño y la muerte son hurt_1..6 y death_1..2 (Michel Baradari).
+    "hurt", "death",
 }
 
 
