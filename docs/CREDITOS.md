@@ -1,5 +1,7 @@
 # Créditos internos
 
+**¿Eres autor de un recurso usado aquí y quieres que se retire?** Escribe a dexgarteam@gmail.com y lo sacamos en la siguiente versión.
+
 Registro de todo lo que no hicimos nosotros: assets, herramientas y código de terceros, con su licencia. Sirve para cumplir las licencias y para armar la pantalla de créditos cuando el juego se publique (por ahora no hace falta esa pantalla).
 
 **Regla:** todo PR que agregue algo de terceros lo anota aquí en el mismo PR, con enlace y licencia. Si la licencia no está clara, no entra al repo.
@@ -62,6 +64,6 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 - Godot exige incluir su aviso de licencia (y el de sus librerías) al distribuir el juego. Se puede mostrar con `Engine.get_license_text()` y `Engine.get_copyright_info()`.
 - Los assets CC0 no exigen crédito, pero la idea es mencionarlos igual.
 - **Radint exige crédito**: su perfil de itch.io tiene que aparecer en la pantalla de créditos.
-- **Pedidos de retiro:** si un autor pide sacar un recurso, se retira en el siguiente PR. Contacto: (pendiente, lo define Connie).
+- **Pedidos de retiro:** si un autor pide sacar un recurso, se retira en el siguiente PR. Contacto: **dexgarteam@gmail.com**.
 - **Michel Baradari exige crédito** (CC-BY 3.0) por los sonidos de daño y muerte.
 - **El repo debe seguir privado** mientras contenga los archivos originales de Archive-94 (su licencia prohíbe redistribuirlos tal cual). Si algún día se hace público, esos archivos se sacan del repo.
