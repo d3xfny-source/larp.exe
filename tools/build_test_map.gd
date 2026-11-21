@@ -23,6 +23,7 @@ func _initialize() -> void:
 	_add_lights()
 	_add_geometry()
 	_add_props()
+	_add_weapon_display()
 	_add_player_and_hud()
 
 	var packed := PackedScene.new()
@@ -245,6 +246,91 @@ func _add_props() -> void:
 		collision.shape = shape
 		body.add_child(collision)
 		collision.owner = _root
+
+
+# --- Exhibición de armas -----------------------------------------------------
+
+const GUNS_DIR := "res://assets/models/weapons/radint_psx_guns/guns/"
+const KNIVES_DIR := "res://assets/models/weapons/archive94_knives/"
+## Largo real aproximado de cada arma en metros. Los modelos del pack vienen
+## todos del mismo tamaño, así que la escala se calcula a partir de esto.
+const DISPLAY_GUNS := {
+	"usp": 0.2, "usp_v2": 0.2, "mac10": 0.3, "m1897": 1.0, "akm": 0.88,
+	"m4a1": 0.84, "aug": 0.79, "xm8": 0.76, "scar": 0.9,
+}
+const DISPLAY_KNIVES := ["generic_01", "misc_01", "misc_02", "cleaver_01"]
+
+
+## Mesa con todas las armas importadas, para revisar escala y aspecto.
+## Es solo decoración: todavía no se pueden recoger.
+func _add_weapon_display() -> void:
+	var display := Node3D.new()
+	display.name = "WeaponDisplay"
+	display.position = Vector3(7, 0, 17)
+	_add(display)
+
+	var table := CSGBox3D.new()
+	table.name = "Table"
+	table.size = Vector3(1.2, 0.9, 6.0)
+	table.position = Vector3(0, 0.45, 0)
+	table.use_collision = true
+	table.material = _tex("grey_dark", Color(0.8, 0.8, 0.8))
+	display.add_child(table)
+	table.owner = _root
+
+	var z := -2.6
+	for gun: String in DISPLAY_GUNS:
+		var scene: PackedScene = load(GUNS_DIR + gun + ".glb")
+		var item: Node3D = scene.instantiate()
+		item.name = gun.to_pascal_case()
+		display.add_child(item)
+		item.owner = _root
+		_fit_on_table(item, DISPLAY_GUNS[gun], Vector3(0, 0.9, z))
+		z += 0.6
+
+	var knife_material: Material = load(KNIVES_DIR + "knives_material.tres")
+	var x := -0.4
+	for knife: String in DISPLAY_KNIVES:
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.name = "Knife" + knife.to_pascal_case()
+		mesh_instance.mesh = load(KNIVES_DIR + knife + ".obj")
+		mesh_instance.material_override = knife_material
+		display.add_child(mesh_instance)
+		mesh_instance.owner = _root
+		_fit_on_table(mesh_instance, 0.3, Vector3(x, 0.9, 2.75))
+		x += 0.27
+
+
+## Escala el modelo para que su lado más largo mida `length` y lo apoya sobre la mesa.
+func _fit_on_table(item: Node3D, length: float, top_center: Vector3) -> void:
+	var box := _local_aabb(item, Transform3D.IDENTITY)
+	if box.size == Vector3.ZERO:
+		item.position = top_center
+		return
+	var longest := maxf(box.size.x, maxf(box.size.y, box.size.z))
+	var factor := length / longest
+	# Gira el modelo para que su lado más largo quede a lo ancho de la mesa (eje X).
+	var yaw := PI * 0.5 if box.size.z > box.size.x else 0.0
+	item.scale = Vector3.ONE * factor
+	item.rotation.y = yaw
+	var center := box.get_center() * factor
+	center = Basis(Vector3.UP, yaw) * center
+	item.position = top_center - Vector3(center.x, box.position.y * factor, center.z)
+
+
+func _local_aabb(node: Node, xform: Transform3D) -> AABB:
+	var result := AABB()
+	var has := false
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		result = xform * (node as MeshInstance3D).mesh.get_aabb()
+		has = true
+	for child in node.get_children():
+		if child is Node3D:
+			var child_box := _local_aabb(child, xform * (child as Node3D).transform)
+			if child_box.size != Vector3.ZERO:
+				result = child_box if not has else result.merge(child_box)
+				has = true
+	return result
 
 
 # --- Jugador ------------------------------------------------------------------

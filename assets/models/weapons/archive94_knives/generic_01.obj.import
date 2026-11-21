@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bb6701lovrh2w"
+path="res://.godot/imported/generic_01.obj-21c31e8c90d6f73777ffe3e496b78872.mesh"
+
+[deps]
+
+files=["res://.godot/imported/generic_01.obj-21c31e8c90d6f73777ffe3e496b78872.mesh"]
+
+source_file="res://assets/models/weapons/archive94_knives/generic_01.obj"
+dest_files=["res://.godot/imported/generic_01.obj-21c31e8c90d6f73777ffe3e496b78872.mesh", "res://.godot/imported/generic_01.obj-21c31e8c90d6f73777ffe3e496b78872.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false
