@@ -6,7 +6,7 @@ ESPACIO  saltar
 SHIFT  correr
 CTRL / C  agacharse
 V  noclip (volar)
-R  reaparecer
+K  reaparecer
 ESC  menú de pausa y opciones
 F1  mostrar u ocultar ayuda
 F2  filtro retro"""
@@ -116,8 +116,12 @@ func _process(_delta: float) -> void:
 		_connected_health.damaged.connect(_on_player_damaged)
 	_damage_flash.color.a = move_toward(_damage_flash.color.a, 0.0, _delta * 1.5)
 	_health_label.text = "+ %d" % ceili(_player.health.health)
-	_health_label.add_theme_color_override("font_color",
-		Color(0.95, 0.2, 0.2) if _player.health.health <= 25.0 else Color(1.0, 0.85, 0.2))
+	var health_color := Color(1.0, 0.85, 0.2)
+	if _player.is_spawn_protected():
+		health_color = Color(0.5, 0.8, 1.0)
+	elif _player.health.health <= 25.0:
+		health_color = Color(0.95, 0.2, 0.2)
+	_health_label.add_theme_color_override("font_color", health_color)
 	_death_label.visible = _player.is_dead
 	if _player.is_dead:
 		var cause := str(_player.last_death.cause) if _player.last_death != null else ""
@@ -131,6 +135,8 @@ func _process(_delta: float) -> void:
 		flags.append("NOCLIP")
 	if _player.is_crouching:
 		flags.append("AGACHADO")
+	if _player.is_spawn_protected():
+		flags.append("PROTEGIDO")
 	_status_label.text = "  ".join(flags)
 
 

@@ -38,7 +38,7 @@ Se definen en el mapa de prototipo en este orden. Cada uno entra en su propio PR
 | # | Sistema | Qué incluye | Depende de | Estado |
 | --- | --- | --- | --- | --- |
 | 1 | Vida y daño | Puntos de vida, recibir daño, morir, caída al vacío | — | Hecho (0.1.8) |
-| 2 | Reaparición | Puntos de aparición en el mapa, tiempo de espera, protección breve al reaparecer | 1 | Pendiente |
+| 2 | Reaparición | Puntos de aparición en el mapa, tiempo de espera, protección breve al reaparecer | 1 | Hecho (0.1.9) |
 | 3 | Armas | Arma en mano (modelo de vista), disparo instantáneo (hitscan), cadencia, munición y recarga, retroceso de cámara | 1 | Pendiente |
 | 4 | Lista de armas | Orden de armas del Gun Game como datos editables, sin tocar código | 3 | Pendiente |
 | 5 | Progresión | Cada baja sube un nivel de arma; la baja con cuchillo baja un nivel a la víctima | 3, 4 | Pendiente |

@@ -11,7 +11,7 @@ const ACTIONS := {
 	"crouch": [KEY_CTRL, KEY_C],
 	"sprint": [KEY_SHIFT],
 	"noclip": [KEY_V],
-	"respawn": [KEY_R],
+	"respawn": [KEY_K],
 	"pause_menu": [KEY_ESCAPE],
 	"toggle_help": [KEY_F1],
 	"toggle_post": [KEY_F2],

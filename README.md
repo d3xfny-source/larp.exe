@@ -19,7 +19,7 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 | Shift | Correr |
 | Ctrl o C | Agacharse |
 | V | Noclip (volar atravesando paredes) |
-| R | Reaparecer |
+| K | Reaparecer |
 | Esc | Menú de pausa y opciones: sensibilidad, campo de visión, sombras, SSAO y filtro retro |
 | F1 | Mostrar u ocultar la ayuda |
 | F2 | Activar o quitar el filtro retro |

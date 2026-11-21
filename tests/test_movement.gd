@@ -137,7 +137,7 @@ func _run() -> void:
 	_check(_player.global_position.y > before.y + 5.0, "noclip vuela hacia arriba")
 	_player.respawn()
 	await _frames(5)
-	_check(not _player.noclip and _player.global_position.distance_to(Vector3(0, 0.05, 22)) < 0.5, "reaparecer vuelve al inicio")
+	_check(not _player.noclip and _near_spawn_point(_player.global_position), "reaparecer lleva a un punto de aparición")
 
 	print("")
 	if _failures == 0:
@@ -145,6 +145,13 @@ func _run() -> void:
 	else:
 		print("%d PRUEBA(S) FALLARON" % _failures)
 	quit(0 if _failures == 0 else 1)
+
+
+func _near_spawn_point(pos: Vector3) -> bool:
+	for point in get_nodes_in_group(SpawnPoint.GROUP):
+		if (point as Node3D).global_position.distance_to(pos) < 0.5:
+			return true
+	return false
 
 
 func _teleport(pos: Vector3) -> void:
