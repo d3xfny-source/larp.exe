@@ -26,6 +26,7 @@ func _initialize() -> void:
 	_add_weapon_display()
 	_add_combat_area()
 	_add_spawn_points()
+	_add_game_mode()
 	_add_player_and_hud()
 
 	var packed := PackedScene.new()
@@ -442,6 +443,18 @@ func _add_spawn_points() -> void:
 		spawns.add_child(point)
 		point.owner = _root
 		_floor_mark(spawns, "SpawnMark%d" % i, Vector3(pos.x, 0, pos.z), Vector3(1, 0.02, 1), mark_mat)
+
+
+# --- Modo de juego -----------------------------------------------------------
+
+## Dexgar's Classic Gun Game con la lista clásica. Se empieza con F3.
+func _add_game_mode() -> void:
+	# Se carga al ejecutar (y no con su nombre de clase) porque el script usa
+	# autoloads, que no existen al compilar esta herramienta.
+	var mode: Node = load("res://scripts/game/gun_game_mode.gd").new()
+	mode.name = "GunGame"
+	mode.set("ladder", load("res://data/gun_game/clasica.tres"))
+	_add(mode)
 
 
 # --- Jugador ------------------------------------------------------------------

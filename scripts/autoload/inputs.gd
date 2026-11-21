@@ -27,6 +27,7 @@ const ACTIONS := {
 	"pause_menu": [KEY_ESCAPE],
 	"toggle_help": [KEY_F1],
 	"toggle_post": [KEY_F2],
+	"toggle_gun_game": [KEY_F3],
 }
 
 const MOUSE_ACTIONS := {

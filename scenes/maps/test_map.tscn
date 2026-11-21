@@ -1,56 +1,58 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://assets/shaders/proto_texture.gdshader" id="1_v63tm"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/grey_dark.png" id="2_iu7am"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/grey.png" id="3_v60ih"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/orange_ochre.png" id="4_dqilb"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/blue_persian.png" id="5_ibnoq"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/red_carmine.png" id="6_jiira"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/checkers_03.png" id="7_lpl1d"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/orange.png" id="8_yboj6"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/black.png" id="9_7lurv"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/white.png" id="10_0j6qd"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/checkers_01.png" id="11_umpor"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/yellow_gold.png" id="12_bo03o"]
-[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/usp.glb" id="13_8nlwg"]
-[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/usp_v2.glb" id="14_uqyj7"]
-[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/mac10.glb" id="15_ixhpj"]
-[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/m1897.glb" id="16_p0gy7"]
-[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/akm.glb" id="17_qyr55"]
-[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/m4a1.glb" id="18_per63"]
-[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/aug.glb" id="19_60bxp"]
-[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/xm8.glb" id="20_hy7q1"]
-[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/scar.glb" id="21_8tko3"]
-[ext_resource type="Material" path="res://assets/models/weapons/archive94_knives/knives_material.tres" id="22_s4jpd"]
-[ext_resource type="ArrayMesh" path="res://assets/models/weapons/archive94_knives/generic_01.obj" id="23_31s0r"]
-[ext_resource type="ArrayMesh" path="res://assets/models/weapons/archive94_knives/misc_01.obj" id="24_27klo"]
-[ext_resource type="ArrayMesh" path="res://assets/models/weapons/archive94_knives/misc_02.obj" id="25_833k3"]
-[ext_resource type="ArrayMesh" path="res://assets/models/weapons/archive94_knives/cleaver_01.obj" id="26_40kq4"]
-[ext_resource type="Script" path="res://scenes/game/practice_target.gd" id="27_36whc"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/yellow.png" id="28_xslfa"]
-[ext_resource type="Script" path="res://scripts/game/damage_zone.gd" id="29_5wyga"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/symbol_skull.png" id="30_i5uex"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/symbol_no.png" id="31_krlq1"]
-[ext_resource type="Script" path="res://scripts/game/spawn_point.gd" id="32_k7sb5"]
-[ext_resource type="Texture2D" path="res://assets/textures/prototype/trigger.png" id="33_rrnyu"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="34_ofisw"]
-[ext_resource type="Script" path="res://scenes/player/player.gd" id="35_mbs8e"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="36_xw4tv"]
-[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="37_yaq1t"]
+[ext_resource type="Shader" path="res://assets/shaders/proto_texture.gdshader" id="1_v60ih"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/grey_dark.png" id="2_dqilb"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/grey.png" id="3_ibnoq"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/orange_ochre.png" id="4_jiira"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/blue_persian.png" id="5_lpl1d"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/red_carmine.png" id="6_yboj6"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/checkers_03.png" id="7_7lurv"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/orange.png" id="8_0j6qd"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/black.png" id="9_umpor"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/white.png" id="10_bo03o"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/checkers_01.png" id="11_8nlwg"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/yellow_gold.png" id="12_uqyj7"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/usp.glb" id="13_ixhpj"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/usp_v2.glb" id="14_p0gy7"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/mac10.glb" id="15_qyr55"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/m1897.glb" id="16_per63"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/akm.glb" id="17_60bxp"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/m4a1.glb" id="18_hy7q1"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/aug.glb" id="19_8tko3"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/xm8.glb" id="20_s4jpd"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/scar.glb" id="21_31s0r"]
+[ext_resource type="Material" path="res://assets/models/weapons/archive94_knives/knives_material.tres" id="22_27klo"]
+[ext_resource type="ArrayMesh" path="res://assets/models/weapons/archive94_knives/generic_01.obj" id="23_833k3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/weapons/archive94_knives/misc_01.obj" id="24_40kq4"]
+[ext_resource type="ArrayMesh" path="res://assets/models/weapons/archive94_knives/misc_02.obj" id="25_36whc"]
+[ext_resource type="ArrayMesh" path="res://assets/models/weapons/archive94_knives/cleaver_01.obj" id="26_xslfa"]
+[ext_resource type="Script" path="res://scenes/game/practice_target.gd" id="27_5wyga"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/yellow.png" id="28_i5uex"]
+[ext_resource type="Script" path="res://scripts/game/damage_zone.gd" id="29_krlq1"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/symbol_skull.png" id="30_k7sb5"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/symbol_no.png" id="31_rrnyu"]
+[ext_resource type="Script" path="res://scripts/game/spawn_point.gd" id="32_ofisw"]
+[ext_resource type="Texture2D" path="res://assets/textures/prototype/trigger.png" id="33_mbs8e"]
+[ext_resource type="Script" path="res://scripts/game/gun_game_mode.gd" id="34_xw4tv"]
+[ext_resource type="Resource" path="res://data/gun_game/clasica.tres" id="35_yaq1t"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="36_rcp4o"]
+[ext_resource type="Script" path="res://scenes/player/player.gd" id="37_48oj8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="38_vxa77"]
+[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="39_1vpnj"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rcp4o"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_xv8ug"]
 sky_top_color = Color(0.32, 0.38, 0.46, 1)
 sky_horizon_color = Color(0.72, 0.62, 0.52, 1)
 ground_bottom_color = Color(0.18, 0.17, 0.16, 1)
 ground_horizon_color = Color(0.5, 0.45, 0.4, 1)
 sun_angle_max = 20.0
 
-[sub_resource type="Sky" id="Sky_48oj8"]
-sky_material = SubResource("ProceduralSkyMaterial_rcp4o")
+[sub_resource type="Sky" id="Sky_nas30"]
+sky_material = SubResource("ProceduralSkyMaterial_xv8ug")
 
-[sub_resource type="Environment" id="Environment_vxa77"]
+[sub_resource type="Environment" id="Environment_gxtg1"]
 background_mode = 2
-sky = SubResource("Sky_48oj8")
+sky = SubResource("Sky_nas30")
 ambient_light_source = 3
 ambient_light_energy = 0.45
 tonemap_mode = 2
@@ -67,55 +69,11 @@ adjustment_enabled = true
 adjustment_contrast = 1.15
 adjustment_saturation = 0.85
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_1vpnj"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_08hmv"]
 resource_name = "grey_dark"
 render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("2_iu7am")
-shader_parameter/tint = Color(1, 1, 1, 1)
-shader_parameter/meters_per_tile = 2.0
-shader_parameter/object_space = false
-shader_parameter/grime = null
-shader_parameter/roughness_value = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_xv8ug"]
-resource_name = "grey"
-render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("3_v60ih")
-shader_parameter/tint = Color(1, 1, 1, 1)
-shader_parameter/meters_per_tile = 2.0
-shader_parameter/object_space = false
-shader_parameter/grime = null
-shader_parameter/roughness_value = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_nas30"]
-resource_name = "orange_ochre"
-render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("4_dqilb")
-shader_parameter/tint = Color(1, 1, 1, 1)
-shader_parameter/meters_per_tile = 2.0
-shader_parameter/object_space = false
-shader_parameter/grime = null
-shader_parameter/roughness_value = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_gxtg1"]
-resource_name = "blue_persian"
-render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("5_ibnoq")
-shader_parameter/tint = Color(1, 1, 1, 1)
-shader_parameter/meters_per_tile = 2.0
-shader_parameter/object_space = false
-shader_parameter/grime = null
-shader_parameter/roughness_value = null
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_08hmv"]
-resource_name = "red_carmine"
-render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("6_jiira")
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("2_dqilb")
 shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/meters_per_tile = 2.0
 shader_parameter/object_space = false
@@ -123,10 +81,10 @@ shader_parameter/grime = null
 shader_parameter/roughness_value = null
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8olop"]
-resource_name = "checkers_03"
+resource_name = "grey"
 render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("7_lpl1d")
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("3_ibnoq")
 shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/meters_per_tile = 2.0
 shader_parameter/object_space = false
@@ -134,21 +92,21 @@ shader_parameter/grime = null
 shader_parameter/roughness_value = null
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_tsg1i"]
-resource_name = "orange"
+resource_name = "orange_ochre"
 render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("8_yboj6")
-shader_parameter/tint = Color(0.9, 0.9, 0.9, 1)
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("4_jiira")
+shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/meters_per_tile = 2.0
 shader_parameter/object_space = false
 shader_parameter/grime = null
 shader_parameter/roughness_value = null
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ip1g1"]
-resource_name = "black"
+resource_name = "blue_persian"
 render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("9_7lurv")
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("5_lpl1d")
 shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/meters_per_tile = 2.0
 shader_parameter/object_space = false
@@ -156,21 +114,21 @@ shader_parameter/grime = null
 shader_parameter/roughness_value = null
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lhdvt"]
-resource_name = "white"
+resource_name = "red_carmine"
 render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("10_0j6qd")
-shader_parameter/tint = Color(0.85, 0.8, 0.72, 1)
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("6_yboj6")
+shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/meters_per_tile = 2.0
 shader_parameter/object_space = false
 shader_parameter/grime = null
 shader_parameter/roughness_value = null
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_c7o3x"]
-resource_name = "checkers_01"
+resource_name = "checkers_03"
 render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("11_umpor")
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("7_7lurv")
 shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/meters_per_tile = 2.0
 shader_parameter/object_space = false
@@ -178,581 +136,629 @@ shader_parameter/grime = null
 shader_parameter/roughness_value = null
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rdhiq"]
-resource_name = "yellow_gold"
+resource_name = "orange"
 render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("12_bo03o")
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("8_0j6qd")
 shader_parameter/tint = Color(0.9, 0.9, 0.9, 1)
-shader_parameter/meters_per_tile = 0.8
-shader_parameter/object_space = true
+shader_parameter/meters_per_tile = 2.0
+shader_parameter/object_space = false
 shader_parameter/grime = null
 shader_parameter/roughness_value = null
 
-[sub_resource type="BoxMesh" id="BoxMesh_ss3vs"]
-size = Vector3(0.8, 0.8, 0.8)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ss3vs"]
+resource_name = "black"
+render_priority = 0
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("9_umpor")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/meters_per_tile = 2.0
+shader_parameter/object_space = false
+shader_parameter/grime = null
+shader_parameter/roughness_value = null
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_d0e8v"]
-size = Vector3(0.8, 0.8, 0.8)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d0e8v"]
+resource_name = "white"
+render_priority = 0
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("10_bo03o")
+shader_parameter/tint = Color(0.85, 0.8, 0.72, 1)
+shader_parameter/meters_per_tile = 2.0
+shader_parameter/object_space = false
+shader_parameter/grime = null
+shader_parameter/roughness_value = null
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_e4hyq"]
-resource_name = "grey_dark"
+resource_name = "checkers_01"
 render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("2_iu7am")
-shader_parameter/tint = Color(0.8, 0.8, 0.8, 1)
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("11_8nlwg")
+shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/meters_per_tile = 2.0
 shader_parameter/object_space = false
 shader_parameter/grime = null
 shader_parameter/roughness_value = null
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_63s7i"]
+resource_name = "yellow_gold"
+render_priority = 0
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("12_uqyj7")
+shader_parameter/tint = Color(0.9, 0.9, 0.9, 1)
+shader_parameter/meters_per_tile = 0.8
+shader_parameter/object_space = true
+shader_parameter/grime = null
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_sx4ul"]
+size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ct54r"]
+size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1ukjk"]
+resource_name = "grey_dark"
+render_priority = 0
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("2_dqilb")
+shader_parameter/tint = Color(0.8, 0.8, 0.8, 1)
+shader_parameter/meters_per_tile = 2.0
+shader_parameter/object_space = false
+shader_parameter/grime = null
+shader_parameter/roughness_value = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_f451i"]
 resource_name = "yellow"
 render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("28_xslfa")
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("28_i5uex")
 shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/meters_per_tile = 2.0
 shader_parameter/object_space = false
 shader_parameter/grime = null
 shader_parameter/roughness_value = null
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_sx4ul"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_t5rin"]
 size = Vector3(4, 2, 4)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ct54r"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_prry1"]
 resource_name = "symbol_skull"
 render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("30_i5uex")
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("30_k7sb5")
 shader_parameter/tint = Color(1, 0.5, 0.5, 1)
 shader_parameter/meters_per_tile = 1.0
 shader_parameter/object_space = false
 shader_parameter/grime = null
 shader_parameter/roughness_value = null
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_1ukjk"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_y4eix"]
 size = Vector3(3, 2, 3)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_f451i"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sknub"]
 resource_name = "symbol_no"
 render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("31_krlq1")
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("31_rrnyu")
 shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/meters_per_tile = 1.0
 shader_parameter/object_space = false
 shader_parameter/grime = null
 shader_parameter/roughness_value = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_t5rin"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8014x"]
 resource_name = "trigger"
 render_priority = 0
-shader = ExtResource("1_v63tm")
-shader_parameter/albedo_texture = ExtResource("33_rrnyu")
+shader = ExtResource("1_v60ih")
+shader_parameter/albedo_texture = ExtResource("33_mbs8e")
 shader_parameter/tint = Color(0.6, 0.8, 1, 1)
 shader_parameter/meters_per_tile = 1.0
 shader_parameter/object_space = false
 shader_parameter/grime = null
 shader_parameter/roughness_value = null
 
-[node name="TestMap" type="Node3D" unique_id=286189326]
+[node name="TestMap" type="Node3D" unique_id=1845163878]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=256301447]
-environment = SubResource("Environment_vxa77")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=377055014]
+environment = SubResource("Environment_gxtg1")
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1950348959]
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1466201194]
 transform = Transform3D(0.81915206, 0.45198438, -0.35312894, 0, 0.6156615, 0.7880107, 0.57357645, -0.6455006, 0.5043204, 0, 0, 0)
 light_color = Color(1, 0.9, 0.78, 1)
 light_energy = 1.1
 shadow_enabled = true
 directional_shadow_max_distance = 80.0
 
-[node name="Lamp" type="OmniLight3D" parent="." unique_id=667511094]
+[node name="Lamp" type="OmniLight3D" parent="." unique_id=1927569664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3, -16)
 light_color = Color(1, 0.7, 0.4, 1)
 light_energy = 2.0
 shadow_enabled = true
 omni_range = 7.0
 
-[node name="Lamp2" type="OmniLight3D" parent="." unique_id=1211708693]
+[node name="Lamp2" type="OmniLight3D" parent="." unique_id=1846121856]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3, -16)
 light_color = Color(1, 0.7, 0.4, 1)
 light_energy = 2.0
 shadow_enabled = true
 omni_range = 7.0
 
-[node name="World" type="CSGCombiner3D" parent="." unique_id=1196353490]
+[node name="World" type="CSGCombiner3D" parent="." unique_id=562752773]
 use_collision = true
 
-[node name="Floor" type="CSGBox3D" parent="World" unique_id=825838770]
+[node name="Floor" type="CSGBox3D" parent="World" unique_id=128730597]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 size = Vector3(64, 1, 64)
-material = SubResource("ShaderMaterial_1vpnj")
-
-[node name="WallNorth" type="CSGBox3D" parent="World" unique_id=1948836116]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -32.5)
-size = Vector3(66, 8, 1)
-material = SubResource("ShaderMaterial_xv8ug")
-
-[node name="WallSouth" type="CSGBox3D" parent="World" unique_id=1853569439]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 32.5)
-size = Vector3(66, 8, 1)
-material = SubResource("ShaderMaterial_xv8ug")
-
-[node name="WallWest" type="CSGBox3D" parent="World" unique_id=1223015643]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 4, 0)
-size = Vector3(1, 8, 64)
-material = SubResource("ShaderMaterial_xv8ug")
-
-[node name="WallEast" type="CSGBox3D" parent="World" unique_id=255321650]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 4, 0)
-size = Vector3(1, 8, 64)
-material = SubResource("ShaderMaterial_xv8ug")
-
-[node name="Step0" type="CSGBox3D" parent="World" unique_id=796726461]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.125, 4)
-size = Vector3(3, 0.25, 0.5)
-material = SubResource("ShaderMaterial_nas30")
-
-[node name="Step1" type="CSGBox3D" parent="World" unique_id=101446657]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.25, 3.5)
-size = Vector3(3, 0.5, 0.5)
-material = SubResource("ShaderMaterial_nas30")
-
-[node name="Step2" type="CSGBox3D" parent="World" unique_id=912848464]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.375, 3)
-size = Vector3(3, 0.75, 0.5)
-material = SubResource("ShaderMaterial_nas30")
-
-[node name="Step3" type="CSGBox3D" parent="World" unique_id=1765671846]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, 2.5)
-size = Vector3(3, 1, 0.5)
-material = SubResource("ShaderMaterial_nas30")
-
-[node name="Step4" type="CSGBox3D" parent="World" unique_id=282562858]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.625, 2)
-size = Vector3(3, 1.25, 0.5)
-material = SubResource("ShaderMaterial_nas30")
-
-[node name="Step5" type="CSGBox3D" parent="World" unique_id=2014412066]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.75, 1.5)
-size = Vector3(3, 1.5, 0.5)
-material = SubResource("ShaderMaterial_nas30")
-
-[node name="Step6" type="CSGBox3D" parent="World" unique_id=476403872]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.875, 1)
-size = Vector3(3, 1.75, 0.5)
-material = SubResource("ShaderMaterial_nas30")
-
-[node name="Step7" type="CSGBox3D" parent="World" unique_id=1253578032]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1, 0.5)
-size = Vector3(3, 2, 0.5)
-material = SubResource("ShaderMaterial_nas30")
-
-[node name="Step8" type="CSGBox3D" parent="World" unique_id=280908920]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.125, 0)
-size = Vector3(3, 2.25, 0.5)
-material = SubResource("ShaderMaterial_nas30")
-
-[node name="Step9" type="CSGBox3D" parent="World" unique_id=101156958]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.25, -0.5)
-size = Vector3(3, 2.5, 0.5)
-material = SubResource("ShaderMaterial_nas30")
-
-[node name="StairPlatform" type="CSGBox3D" parent="World" unique_id=394191902]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.25, -2.75)
-size = Vector3(3, 2.5, 4)
-material = SubResource("ShaderMaterial_nas30")
-
-[node name="Ramp" type="CSGBox3D" parent="World" unique_id=739518288]
-transform = Transform3D(1, 0, 0, 0, 0.9396926, -0.34202012, 0, 0.34202012, 0.9396926, 10, 1.3120614, 2)
-size = Vector3(4, 0.4, 8.771413)
-material = SubResource("ShaderMaterial_gxtg1")
-
-[node name="RampPlatform" type="CSGBox3D" parent="World" unique_id=157354658]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, -4.6212163)
-size = Vector3(4, 3, 5)
-material = SubResource("ShaderMaterial_gxtg1")
-
-[node name="SteepRamp" type="CSGBox3D" parent="World" unique_id=693216780]
-transform = Transform3D(0.49999997, -0.86602545, 0, 0.86602545, 0.49999997, 0, 0, 0, 1, 22, 1.5, -6)
-size = Vector3(6, 0.4, 7)
 material = SubResource("ShaderMaterial_08hmv")
 
-[node name="TunnelLeft" type="CSGBox3D" parent="World" unique_id=422352464]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.5, -14)
-size = Vector3(1, 3, 8)
+[node name="WallNorth" type="CSGBox3D" parent="World" unique_id=1761161294]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -32.5)
+size = Vector3(66, 8, 1)
 material = SubResource("ShaderMaterial_8olop")
 
-[node name="TunnelRight" type="CSGBox3D" parent="World" unique_id=1950645145]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.5, -14)
-size = Vector3(1, 3, 8)
+[node name="WallSouth" type="CSGBox3D" parent="World" unique_id=889561384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 32.5)
+size = Vector3(66, 8, 1)
 material = SubResource("ShaderMaterial_8olop")
 
-[node name="TunnelRoof" type="CSGBox3D" parent="World" unique_id=1355505893]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2, -14)
-size = Vector3(2, 2, 8)
+[node name="WallWest" type="CSGBox3D" parent="World" unique_id=1890652514]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 4, 0)
+size = Vector3(1, 8, 64)
 material = SubResource("ShaderMaterial_8olop")
 
-[node name="Parkour0" type="CSGBox3D" parent="World" unique_id=2124663969]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.5, 14)
-size = Vector3(2, 1, 2)
+[node name="WallEast" type="CSGBox3D" parent="World" unique_id=2111898393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 4, 0)
+size = Vector3(1, 8, 64)
+material = SubResource("ShaderMaterial_8olop")
+
+[node name="Step0" type="CSGBox3D" parent="World" unique_id=256838628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.125, 4)
+size = Vector3(3, 0.25, 0.5)
 material = SubResource("ShaderMaterial_tsg1i")
 
-[node name="Parkour1" type="CSGBox3D" parent="World" unique_id=2035220621]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0.9, 14)
-size = Vector3(2, 1.8, 2)
+[node name="Step1" type="CSGBox3D" parent="World" unique_id=346059676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.25, 3.5)
+size = Vector3(3, 0.5, 0.5)
 material = SubResource("ShaderMaterial_tsg1i")
 
-[node name="Parkour2" type="CSGBox3D" parent="World" unique_id=264807907]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 1.4, 14)
-size = Vector3(2, 2.8, 2)
+[node name="Step2" type="CSGBox3D" parent="World" unique_id=897174861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.375, 3)
+size = Vector3(3, 0.75, 0.5)
 material = SubResource("ShaderMaterial_tsg1i")
 
-[node name="Parkour3" type="CSGBox3D" parent="World" unique_id=169786235]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 1.9, 17)
-size = Vector3(2, 3.8, 2)
+[node name="Step3" type="CSGBox3D" parent="World" unique_id=1355962751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, 2.5)
+size = Vector3(3, 1, 0.5)
 material = SubResource("ShaderMaterial_tsg1i")
 
-[node name="Parkour4" type="CSGBox3D" parent="World" unique_id=950648160]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 2.4, 21)
-size = Vector3(2, 4.8, 2)
+[node name="Step4" type="CSGBox3D" parent="World" unique_id=163099153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.625, 2)
+size = Vector3(3, 1.25, 0.5)
 material = SubResource("ShaderMaterial_tsg1i")
 
-[node name="Pillar" type="CSGBox3D" parent="World" unique_id=388602412]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 4, 24)
-size = Vector3(1.2, 8, 1.2)
+[node name="Step5" type="CSGBox3D" parent="World" unique_id=86489149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.75, 1.5)
+size = Vector3(3, 1.5, 0.5)
+material = SubResource("ShaderMaterial_tsg1i")
+
+[node name="Step6" type="CSGBox3D" parent="World" unique_id=1604589578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.875, 1)
+size = Vector3(3, 1.75, 0.5)
+material = SubResource("ShaderMaterial_tsg1i")
+
+[node name="Step7" type="CSGBox3D" parent="World" unique_id=1604639395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1, 0.5)
+size = Vector3(3, 2, 0.5)
+material = SubResource("ShaderMaterial_tsg1i")
+
+[node name="Step8" type="CSGBox3D" parent="World" unique_id=1034905937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.125, 0)
+size = Vector3(3, 2.25, 0.5)
+material = SubResource("ShaderMaterial_tsg1i")
+
+[node name="Step9" type="CSGBox3D" parent="World" unique_id=870969070]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.25, -0.5)
+size = Vector3(3, 2.5, 0.5)
+material = SubResource("ShaderMaterial_tsg1i")
+
+[node name="StairPlatform" type="CSGBox3D" parent="World" unique_id=1616329000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.25, -2.75)
+size = Vector3(3, 2.5, 4)
+material = SubResource("ShaderMaterial_tsg1i")
+
+[node name="Ramp" type="CSGBox3D" parent="World" unique_id=547848727]
+transform = Transform3D(1, 0, 0, 0, 0.9396926, -0.34202012, 0, 0.34202012, 0.9396926, 10, 1.3120614, 2)
+size = Vector3(4, 0.4, 8.771413)
 material = SubResource("ShaderMaterial_ip1g1")
 
-[node name="Pillar2" type="CSGBox3D" parent="World" unique_id=1984742746]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 4, 24)
-size = Vector3(1.2, 8, 1.2)
+[node name="RampPlatform" type="CSGBox3D" parent="World" unique_id=2141610948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, -4.6212163)
+size = Vector3(4, 3, 5)
 material = SubResource("ShaderMaterial_ip1g1")
 
-[node name="Pillar3" type="CSGBox3D" parent="World" unique_id=2109921156]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 4, 24)
-size = Vector3(1.2, 8, 1.2)
-material = SubResource("ShaderMaterial_ip1g1")
-
-[node name="Pillar4" type="CSGBox3D" parent="World" unique_id=1603590263]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 4, 24)
-size = Vector3(1.2, 8, 1.2)
-material = SubResource("ShaderMaterial_ip1g1")
-
-[node name="Building" type="CSGCombiner3D" parent="World" unique_id=1649314919]
-
-[node name="Shell" type="CSGBox3D" parent="World/Building" unique_id=213547836]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 2, -16)
-size = Vector3(14, 4, 10)
+[node name="SteepRamp" type="CSGBox3D" parent="World" unique_id=87880065]
+transform = Transform3D(0.49999997, -0.86602545, 0, 0.86602545, 0.49999997, 0, 0, 0, 1, 22, 1.5, -6)
+size = Vector3(6, 0.4, 7)
 material = SubResource("ShaderMaterial_lhdvt")
 
-[node name="Inside" type="CSGBox3D" parent="World/Building" unique_id=2020503978]
+[node name="TunnelLeft" type="CSGBox3D" parent="World" unique_id=651496856]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.5, -14)
+size = Vector3(1, 3, 8)
+material = SubResource("ShaderMaterial_c7o3x")
+
+[node name="TunnelRight" type="CSGBox3D" parent="World" unique_id=245602418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.5, -14)
+size = Vector3(1, 3, 8)
+material = SubResource("ShaderMaterial_c7o3x")
+
+[node name="TunnelRoof" type="CSGBox3D" parent="World" unique_id=951032348]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2, -14)
+size = Vector3(2, 2, 8)
+material = SubResource("ShaderMaterial_c7o3x")
+
+[node name="Parkour0" type="CSGBox3D" parent="World" unique_id=705574463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.5, 14)
+size = Vector3(2, 1, 2)
+material = SubResource("ShaderMaterial_rdhiq")
+
+[node name="Parkour1" type="CSGBox3D" parent="World" unique_id=2049107442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0.9, 14)
+size = Vector3(2, 1.8, 2)
+material = SubResource("ShaderMaterial_rdhiq")
+
+[node name="Parkour2" type="CSGBox3D" parent="World" unique_id=216454678]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 1.4, 14)
+size = Vector3(2, 2.8, 2)
+material = SubResource("ShaderMaterial_rdhiq")
+
+[node name="Parkour3" type="CSGBox3D" parent="World" unique_id=2113683949]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 1.9, 17)
+size = Vector3(2, 3.8, 2)
+material = SubResource("ShaderMaterial_rdhiq")
+
+[node name="Parkour4" type="CSGBox3D" parent="World" unique_id=2008544406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 2.4, 21)
+size = Vector3(2, 4.8, 2)
+material = SubResource("ShaderMaterial_rdhiq")
+
+[node name="Pillar" type="CSGBox3D" parent="World" unique_id=1322672954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 4, 24)
+size = Vector3(1.2, 8, 1.2)
+material = SubResource("ShaderMaterial_ss3vs")
+
+[node name="Pillar2" type="CSGBox3D" parent="World" unique_id=1035961357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 4, 24)
+size = Vector3(1.2, 8, 1.2)
+material = SubResource("ShaderMaterial_ss3vs")
+
+[node name="Pillar3" type="CSGBox3D" parent="World" unique_id=570646884]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 4, 24)
+size = Vector3(1.2, 8, 1.2)
+material = SubResource("ShaderMaterial_ss3vs")
+
+[node name="Pillar4" type="CSGBox3D" parent="World" unique_id=1953745532]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 4, 24)
+size = Vector3(1.2, 8, 1.2)
+material = SubResource("ShaderMaterial_ss3vs")
+
+[node name="Building" type="CSGCombiner3D" parent="World" unique_id=1291852864]
+
+[node name="Shell" type="CSGBox3D" parent="World/Building" unique_id=51018606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 2, -16)
+size = Vector3(14, 4, 10)
+material = SubResource("ShaderMaterial_d0e8v")
+
+[node name="Inside" type="CSGBox3D" parent="World/Building" unique_id=415795121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 1.85, -16)
 operation = 2
 size = Vector3(13.4, 3.7, 9.4)
-material = SubResource("ShaderMaterial_lhdvt")
+material = SubResource("ShaderMaterial_d0e8v")
 
-[node name="Door" type="CSGBox3D" parent="World/Building" unique_id=1903683018]
+[node name="Door" type="CSGBox3D" parent="World/Building" unique_id=995071006]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.1, -10.9)
 operation = 2
 size = Vector3(1.6, 2.2, 1)
-material = SubResource("ShaderMaterial_lhdvt")
+material = SubResource("ShaderMaterial_d0e8v")
 
-[node name="Window" type="CSGBox3D" parent="World/Building" unique_id=98770842]
+[node name="Window" type="CSGBox3D" parent="World/Building" unique_id=1530411700]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.9, -10.9)
 operation = 2
 size = Vector3(3, 1.2, 1)
-material = SubResource("ShaderMaterial_lhdvt")
+material = SubResource("ShaderMaterial_d0e8v")
 
-[node name="BuildingFloor" type="CSGBox3D" parent="World" unique_id=102932025]
+[node name="BuildingFloor" type="CSGBox3D" parent="World" unique_id=38386061]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.01, -16)
 size = Vector3(13.4, 0.02, 9.4)
-material = SubResource("ShaderMaterial_c7o3x")
+material = SubResource("ShaderMaterial_e4hyq")
 
-[node name="PitHole" type="CSGBox3D" parent="World" unique_id=17269429]
+[node name="PitHole" type="CSGBox3D" parent="World" unique_id=1498458423]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, -0.5, -27)
 operation = 2
 size = Vector3(3, 1.2, 3)
-material = SubResource("ShaderMaterial_1vpnj")
+material = SubResource("ShaderMaterial_08hmv")
 
-[node name="PitWall" type="CSGBox3D" parent="World" unique_id=1383912318]
+[node name="PitWall" type="CSGBox3D" parent="World" unique_id=311976347]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.25, -4.5, -27)
 size = Vector3(0.5, 8, 4)
-material = SubResource("ShaderMaterial_ip1g1")
+material = SubResource("ShaderMaterial_ss3vs")
 
-[node name="PitWall2" type="CSGBox3D" parent="World" unique_id=1701385123]
+[node name="PitWall2" type="CSGBox3D" parent="World" unique_id=1619163951]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.75, -4.5, -27)
 size = Vector3(0.5, 8, 4)
-material = SubResource("ShaderMaterial_ip1g1")
+material = SubResource("ShaderMaterial_ss3vs")
 
-[node name="PitWall3" type="CSGBox3D" parent="World" unique_id=1671275166]
+[node name="PitWall3" type="CSGBox3D" parent="World" unique_id=315068041]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, -4.5, -25.25)
 size = Vector3(4, 8, 0.5)
-material = SubResource("ShaderMaterial_ip1g1")
+material = SubResource("ShaderMaterial_ss3vs")
 
-[node name="PitWall4" type="CSGBox3D" parent="World" unique_id=793748930]
+[node name="PitWall4" type="CSGBox3D" parent="World" unique_id=771776372]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, -4.5, -28.75)
 size = Vector3(4, 8, 0.5)
-material = SubResource("ShaderMaterial_ip1g1")
+material = SubResource("ShaderMaterial_ss3vs")
 
-[node name="Props" type="Node3D" parent="." unique_id=1051444318]
+[node name="Props" type="Node3D" parent="." unique_id=1049837791]
 
-[node name="Crate0" type="RigidBody3D" parent="Props" unique_id=1912585893]
+[node name="Crate0" type="RigidBody3D" parent="Props" unique_id=1582835785]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.4, 14)
 mass = 8.0
 
-[node name="Mesh" type="MeshInstance3D" parent="Props/Crate0" unique_id=1254398008]
-material_override = SubResource("ShaderMaterial_rdhiq")
-mesh = SubResource("BoxMesh_ss3vs")
+[node name="Mesh" type="MeshInstance3D" parent="Props/Crate0" unique_id=951554958]
+material_override = SubResource("ShaderMaterial_63s7i")
+mesh = SubResource("BoxMesh_sx4ul")
 
-[node name="Collision" type="CollisionShape3D" parent="Props/Crate0" unique_id=1990536704]
-shape = SubResource("BoxShape3D_d0e8v")
+[node name="Collision" type="CollisionShape3D" parent="Props/Crate0" unique_id=372246441]
+shape = SubResource("BoxShape3D_ct54r")
 
-[node name="Crate1" type="RigidBody3D" parent="Props" unique_id=739790003]
+[node name="Crate1" type="RigidBody3D" parent="Props" unique_id=1449629662]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 14)
 mass = 8.0
 
-[node name="Mesh" type="MeshInstance3D" parent="Props/Crate1" unique_id=464770713]
-material_override = SubResource("ShaderMaterial_rdhiq")
-mesh = SubResource("BoxMesh_ss3vs")
+[node name="Mesh" type="MeshInstance3D" parent="Props/Crate1" unique_id=34700376]
+material_override = SubResource("ShaderMaterial_63s7i")
+mesh = SubResource("BoxMesh_sx4ul")
 
-[node name="Collision" type="CollisionShape3D" parent="Props/Crate1" unique_id=1538320527]
-shape = SubResource("BoxShape3D_d0e8v")
+[node name="Collision" type="CollisionShape3D" parent="Props/Crate1" unique_id=150762412]
+shape = SubResource("BoxShape3D_ct54r")
 
-[node name="Crate2" type="RigidBody3D" parent="Props" unique_id=1086476504]
+[node name="Crate2" type="RigidBody3D" parent="Props" unique_id=1842591599]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.4, 14)
 mass = 8.0
 
-[node name="Mesh" type="MeshInstance3D" parent="Props/Crate2" unique_id=283696378]
-material_override = SubResource("ShaderMaterial_rdhiq")
-mesh = SubResource("BoxMesh_ss3vs")
+[node name="Mesh" type="MeshInstance3D" parent="Props/Crate2" unique_id=1703771636]
+material_override = SubResource("ShaderMaterial_63s7i")
+mesh = SubResource("BoxMesh_sx4ul")
 
-[node name="Collision" type="CollisionShape3D" parent="Props/Crate2" unique_id=829929740]
-shape = SubResource("BoxShape3D_d0e8v")
+[node name="Collision" type="CollisionShape3D" parent="Props/Crate2" unique_id=224712127]
+shape = SubResource("BoxShape3D_ct54r")
 
-[node name="Crate3" type="RigidBody3D" parent="Props" unique_id=1382709976]
+[node name="Crate3" type="RigidBody3D" parent="Props" unique_id=565834826]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.2, 14)
 mass = 8.0
 
-[node name="Mesh" type="MeshInstance3D" parent="Props/Crate3" unique_id=1740201539]
-material_override = SubResource("ShaderMaterial_rdhiq")
-mesh = SubResource("BoxMesh_ss3vs")
+[node name="Mesh" type="MeshInstance3D" parent="Props/Crate3" unique_id=426639550]
+material_override = SubResource("ShaderMaterial_63s7i")
+mesh = SubResource("BoxMesh_sx4ul")
 
-[node name="Collision" type="CollisionShape3D" parent="Props/Crate3" unique_id=26855392]
-shape = SubResource("BoxShape3D_d0e8v")
+[node name="Collision" type="CollisionShape3D" parent="Props/Crate3" unique_id=1103656468]
+shape = SubResource("BoxShape3D_ct54r")
 
-[node name="Crate4" type="RigidBody3D" parent="Props" unique_id=257692283]
+[node name="Crate4" type="RigidBody3D" parent="Props" unique_id=1071426403]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.2, 14)
 mass = 8.0
 
-[node name="Mesh" type="MeshInstance3D" parent="Props/Crate4" unique_id=1899360190]
-material_override = SubResource("ShaderMaterial_rdhiq")
-mesh = SubResource("BoxMesh_ss3vs")
+[node name="Mesh" type="MeshInstance3D" parent="Props/Crate4" unique_id=109605467]
+material_override = SubResource("ShaderMaterial_63s7i")
+mesh = SubResource("BoxMesh_sx4ul")
 
-[node name="Collision" type="CollisionShape3D" parent="Props/Crate4" unique_id=2033612098]
-shape = SubResource("BoxShape3D_d0e8v")
+[node name="Collision" type="CollisionShape3D" parent="Props/Crate4" unique_id=20915599]
+shape = SubResource("BoxShape3D_ct54r")
 
-[node name="Crate5" type="RigidBody3D" parent="Props" unique_id=1531718678]
+[node name="Crate5" type="RigidBody3D" parent="Props" unique_id=1559395850]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 14)
 mass = 8.0
 
-[node name="Mesh" type="MeshInstance3D" parent="Props/Crate5" unique_id=2110742213]
-material_override = SubResource("ShaderMaterial_rdhiq")
-mesh = SubResource("BoxMesh_ss3vs")
+[node name="Mesh" type="MeshInstance3D" parent="Props/Crate5" unique_id=1092778369]
+material_override = SubResource("ShaderMaterial_63s7i")
+mesh = SubResource("BoxMesh_sx4ul")
 
-[node name="Collision" type="CollisionShape3D" parent="Props/Crate5" unique_id=560882164]
-shape = SubResource("BoxShape3D_d0e8v")
+[node name="Collision" type="CollisionShape3D" parent="Props/Crate5" unique_id=127255998]
+shape = SubResource("BoxShape3D_ct54r")
 
-[node name="WeaponDisplay" type="Node3D" parent="." unique_id=721971323]
+[node name="WeaponDisplay" type="Node3D" parent="." unique_id=1335299297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 17)
 
-[node name="Table" type="CSGBox3D" parent="WeaponDisplay" unique_id=874288520]
+[node name="Table" type="CSGBox3D" parent="WeaponDisplay" unique_id=218132867]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 use_collision = true
 size = Vector3(1.2, 0.9, 6)
-material = SubResource("ShaderMaterial_e4hyq")
+material = SubResource("ShaderMaterial_1ukjk")
 
-[node name="Usp" type="Node3D" parent="WeaponDisplay" unique_id=2084320179 instance=ExtResource("13_8nlwg")]
+[node name="Usp" type="Node3D" parent="WeaponDisplay" unique_id=2084320179 instance=ExtResource("13_ixhpj")]
 transform = Transform3D(-2.2500457e-09, 0, 0.051475044, 0, 0.051475044, 0, -0.051475044, 0, -2.2500457e-09, 0.0063920645, 0.9768378, -2.6)
 
-[node name="UspV2" type="Node3D" parent="WeaponDisplay" unique_id=742883116 instance=ExtResource("14_uqyj7")]
+[node name="UspV2" type="Node3D" parent="WeaponDisplay" unique_id=742883116 instance=ExtResource("14_p0gy7")]
 transform = Transform3D(-1.8179525e-09, 0, 0.041589905, 0, 0.041589905, 0, -0.041589905, 0, -1.8179525e-09, 0.0026588936, 0.96761256, -2)
 
-[node name="Mac10" type="Node3D" parent="WeaponDisplay" unique_id=133437066 instance=ExtResource("15_ixhpj")]
+[node name="Mac10" type="Node3D" parent="WeaponDisplay" unique_id=133437066 instance=ExtResource("15_qyr55")]
 transform = Transform3D(-4.0440487e-09, 0, 0.09251705, 0, 0.09251705, 0, -0.09251705, 0, -4.0440487e-09, 0.028635459, 1.0537437, -1.4)
 
-[node name="M1897" type="Node3D" parent="WeaponDisplay" unique_id=1829557834 instance=ExtResource("16_p0gy7")]
+[node name="M1897" type="Node3D" parent="WeaponDisplay" unique_id=1829557834 instance=ExtResource("16_per63")]
 transform = Transform3D(-9.051201e-09, 0, 0.20706733, 0, 0.20706733, 0, -0.20706733, 0, -9.051201e-09, -0.0048248027, 1.0109991, -0.8)
 
-[node name="Akm" type="Node3D" parent="WeaponDisplay" unique_id=694601156 instance=ExtResource("17_qyr55")]
+[node name="Akm" type="Node3D" parent="WeaponDisplay" unique_id=694601156 instance=ExtResource("17_60bxp")]
 transform = Transform3D(-7.968283e-09, 0, 0.18229306, 0, 0.18229306, 0, -0.18229306, 0, -7.968283e-09, -7.4624346e-05, 1.0217046, -0.2)
 
-[node name="M4a1" type="Node3D" parent="WeaponDisplay" unique_id=1450102281 instance=ExtResource("18_per63")]
+[node name="M4a1" type="Node3D" parent="WeaponDisplay" unique_id=1450102281 instance=ExtResource("18_hy7q1")]
 transform = Transform3D(-7.4362525e-09, 0, 0.17012163, 0, 0.17012163, 0, -0.17012163, 0, -7.4362525e-09, -0.00023411322, 1.0294265, 0.4)
 
-[node name="Aug" type="Node3D" parent="WeaponDisplay" unique_id=1898981433 instance=ExtResource("19_60bxp")]
+[node name="Aug" type="Node3D" parent="WeaponDisplay" unique_id=1898981433 instance=ExtResource("19_8tko3")]
 transform = Transform3D(-7.0188317e-09, 0, 0.16057216, 0, 0.16057216, 0, -0.16057216, 0, -7.0188317e-09, 0.0008230162, 1.0199621, 1)
 
-[node name="Xm8" type="Node3D" parent="WeaponDisplay" unique_id=35005462 instance=ExtResource("20_hy7q1")]
+[node name="Xm8" type="Node3D" parent="WeaponDisplay" unique_id=35005462 instance=ExtResource("20_s4jpd")]
 transform = Transform3D(-7.093655e-09, 0, 0.16228391, 0, 0.16228391, 0, -0.16228391, 0, -7.093655e-09, 0.010009839, 1.0277339, 1.6)
 
-[node name="Scar" type="Node3D" parent="WeaponDisplay" unique_id=801857098 instance=ExtResource("21_8tko3")]
+[node name="Scar" type="Node3D" parent="WeaponDisplay" unique_id=801857098 instance=ExtResource("21_31s0r")]
 transform = Transform3D(-8.319083e-09, 0, 0.19031844, 0, 0.19031844, 0, -0.19031844, 0, -8.319083e-09, -0.012744013, 1.0438837, 2.2)
 
-[node name="KnifeGeneric01" type="MeshInstance3D" parent="WeaponDisplay" unique_id=499237754]
+[node name="KnifeGeneric01" type="MeshInstance3D" parent="WeaponDisplay" unique_id=11689813]
 transform = Transform3D(0.010430683, 0, 0, 0, 0.010430683, 0, 0, 0, 0.010430683, -0.39169508, 1.0517508, 2.75)
-material_override = ExtResource("22_s4jpd")
-mesh = ExtResource("23_31s0r")
+material_override = ExtResource("22_27klo")
+mesh = ExtResource("23_833k3")
 
-[node name="KnifeMisc01" type="MeshInstance3D" parent="WeaponDisplay" unique_id=1602566423]
+[node name="KnifeMisc01" type="MeshInstance3D" parent="WeaponDisplay" unique_id=1071592601]
 transform = Transform3D(0.022365527, 0, 0, 0, 0.022365527, 0, 0, 0, 0.022365527, -0.11783874, 1.0472524, 2.75)
-material_override = ExtResource("22_s4jpd")
-mesh = ExtResource("24_27klo")
+material_override = ExtResource("22_27klo")
+mesh = ExtResource("24_40kq4")
 
-[node name="KnifeMisc02" type="MeshInstance3D" parent="WeaponDisplay" unique_id=1918484079]
+[node name="KnifeMisc02" type="MeshInstance3D" parent="WeaponDisplay" unique_id=2135356393]
 transform = Transform3D(0.01295225, 0, 0, 0, 0.01295225, 0, 0, 0, 0.01295225, 0.13272926, 1.0486296, 2.75)
-material_override = ExtResource("22_s4jpd")
-mesh = ExtResource("25_833k3")
+material_override = ExtResource("22_27klo")
+mesh = ExtResource("25_36whc")
 
-[node name="KnifeCleaver01" type="MeshInstance3D" parent="WeaponDisplay" unique_id=1635070001]
+[node name="KnifeCleaver01" type="MeshInstance3D" parent="WeaponDisplay" unique_id=755524091]
 transform = Transform3D(0.0097164735, 0, 0, 0, 0.0097164735, 0, 0, 0, 0.0097164735, 0.41839164, 1.0507413, 2.7499995)
-material_override = ExtResource("22_s4jpd")
-mesh = ExtResource("26_40kq4")
+material_override = ExtResource("22_27klo")
+mesh = ExtResource("26_xslfa")
 
-[node name="CombatArea" type="Node3D" parent="." unique_id=886829789]
+[node name="CombatArea" type="Node3D" parent="." unique_id=854021916]
 
-[node name="PracticeTarget0" type="Node3D" parent="CombatArea" unique_id=1998818331]
+[node name="PracticeTarget0" type="Node3D" parent="CombatArea" unique_id=1964921333]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -22)
-script = ExtResource("27_36whc")
+script = ExtResource("27_5wyga")
 
-[node name="PracticeTarget1" type="Node3D" parent="CombatArea" unique_id=885560995]
+[node name="PracticeTarget1" type="Node3D" parent="CombatArea" unique_id=340549840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -25)
-script = ExtResource("27_36whc")
+script = ExtResource("27_5wyga")
 
-[node name="PracticeTarget2" type="Node3D" parent="CombatArea" unique_id=1410387046]
+[node name="PracticeTarget2" type="Node3D" parent="CombatArea" unique_id=873854684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -28)
-script = ExtResource("27_36whc")
+script = ExtResource("27_5wyga")
 
-[node name="PracticeTarget3" type="Node3D" parent="CombatArea" unique_id=1597250855]
+[node name="PracticeTarget3" type="Node3D" parent="CombatArea" unique_id=1502945896]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, -25)
-script = ExtResource("27_36whc")
+script = ExtResource("27_5wyga")
 
-[node name="PracticeTarget4" type="Node3D" parent="CombatArea" unique_id=1286720891]
+[node name="PracticeTarget4" type="Node3D" parent="CombatArea" unique_id=1760764192]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -22)
-script = ExtResource("27_36whc")
+script = ExtResource("27_5wyga")
 
-[node name="FiringLine" type="CSGBox3D" parent="CombatArea" unique_id=1034457135]
+[node name="FiringLine" type="CSGBox3D" parent="CombatArea" unique_id=1114650534]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.012, -16)
 size = Vector3(14, 0.02, 0.3)
-material = SubResource("ShaderMaterial_63s7i")
+material = SubResource("ShaderMaterial_f451i")
 
-[node name="HazardZone" type="Area3D" parent="CombatArea" unique_id=1267392614]
+[node name="HazardZone" type="Area3D" parent="CombatArea" unique_id=1563881663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 1, -27)
-script = ExtResource("29_5wyga")
+script = ExtResource("29_krlq1")
 
-[node name="Shape" type="CollisionShape3D" parent="CombatArea/HazardZone" unique_id=33596417]
-shape = SubResource("BoxShape3D_sx4ul")
+[node name="Shape" type="CollisionShape3D" parent="CombatArea/HazardZone" unique_id=1249821138]
+shape = SubResource("BoxShape3D_t5rin")
 
-[node name="HazardFloor" type="CSGBox3D" parent="CombatArea" unique_id=1815752054]
+[node name="HazardFloor" type="CSGBox3D" parent="CombatArea" unique_id=1351645972]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.012, -27)
 size = Vector3(4, 0.02, 4)
-material = SubResource("ShaderMaterial_ct54r")
+material = SubResource("ShaderMaterial_prry1")
 
-[node name="PitKillZone" type="Area3D" parent="CombatArea" unique_id=1261199538]
+[node name="PitKillZone" type="Area3D" parent="CombatArea" unique_id=1393340723]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, -6, -27)
-script = ExtResource("29_5wyga")
+script = ExtResource("29_krlq1")
 instant_kill = true
 cause = &"vacío"
 
-[node name="Shape" type="CollisionShape3D" parent="CombatArea/PitKillZone" unique_id=180789927]
-shape = SubResource("BoxShape3D_1ukjk")
+[node name="Shape" type="CollisionShape3D" parent="CombatArea/PitKillZone" unique_id=1808839490]
+shape = SubResource("BoxShape3D_y4eix")
 
-[node name="PitEdge" type="CSGBox3D" parent="CombatArea" unique_id=544833544]
+[node name="PitEdge" type="CSGBox3D" parent="CombatArea" unique_id=1260988698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.012, -27)
 size = Vector3(4.2, 0.02, 4.2)
-material = SubResource("ShaderMaterial_f451i")
+material = SubResource("ShaderMaterial_sknub")
 
-[node name="Hole" type="CSGBox3D" parent="CombatArea/PitEdge" unique_id=636375771]
+[node name="Hole" type="CSGBox3D" parent="CombatArea/PitEdge" unique_id=188631149]
 operation = 2
 size = Vector3(2.9999998, 0.12, 2.9999998)
 
-[node name="SpawnPoints" type="Node3D" parent="." unique_id=1962398544]
+[node name="SpawnPoints" type="Node3D" parent="." unique_id=2005801747]
 
-[node name="Spawn0" type="Marker3D" parent="SpawnPoints" unique_id=357027050]
+[node name="Spawn0" type="Marker3D" parent="SpawnPoints" unique_id=1071656108]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 22)
-script = ExtResource("32_k7sb5")
+script = ExtResource("32_ofisw")
 
-[node name="SpawnMark0" type="CSGBox3D" parent="SpawnPoints" unique_id=10738239]
+[node name="SpawnMark0" type="CSGBox3D" parent="SpawnPoints" unique_id=790216585]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 22)
 size = Vector3(1, 0.02, 1)
-material = SubResource("ShaderMaterial_t5rin")
+material = SubResource("ShaderMaterial_8014x")
 
-[node name="Spawn1" type="Marker3D" parent="SpawnPoints" unique_id=1964175192]
+[node name="Spawn1" type="Marker3D" parent="SpawnPoints" unique_id=767250026]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -26, 0.05, 26)
-script = ExtResource("32_k7sb5")
+script = ExtResource("32_ofisw")
 
-[node name="SpawnMark1" type="CSGBox3D" parent="SpawnPoints" unique_id=1969167669]
+[node name="SpawnMark1" type="CSGBox3D" parent="SpawnPoints" unique_id=30050856]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0.012, 26)
 size = Vector3(1, 0.02, 1)
-material = SubResource("ShaderMaterial_t5rin")
+material = SubResource("ShaderMaterial_8014x")
 
-[node name="Spawn2" type="Marker3D" parent="SpawnPoints" unique_id=83425503]
+[node name="Spawn2" type="Marker3D" parent="SpawnPoints" unique_id=915582390]
 transform = Transform3D(0.8944272, 0, 0.4472136, 0, 1, 0, -0.4472136, 0, 0.8944272, 14, 0.05, 28)
-script = ExtResource("32_k7sb5")
+script = ExtResource("32_ofisw")
 
-[node name="SpawnMark2" type="CSGBox3D" parent="SpawnPoints" unique_id=547110625]
+[node name="SpawnMark2" type="CSGBox3D" parent="SpawnPoints" unique_id=1084332654]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.012, 28)
 size = Vector3(1, 0.02, 1)
-material = SubResource("ShaderMaterial_t5rin")
+material = SubResource("ShaderMaterial_8014x")
 
-[node name="Spawn3" type="Marker3D" parent="SpawnPoints" unique_id=1764872544]
+[node name="Spawn3" type="Marker3D" parent="SpawnPoints" unique_id=211065342]
 transform = Transform3D(0.07124708, 0, -0.9974587, 0, 1, 0, 0.9974587, 0, 0.07124708, -28, 0.05, 2)
-script = ExtResource("32_k7sb5")
+script = ExtResource("32_ofisw")
 
-[node name="SpawnMark3" type="CSGBox3D" parent="SpawnPoints" unique_id=1129340896]
+[node name="SpawnMark3" type="CSGBox3D" parent="SpawnPoints" unique_id=1915236239]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.012, 2)
 size = Vector3(1, 0.02, 1)
-material = SubResource("ShaderMaterial_t5rin")
+material = SubResource("ShaderMaterial_8014x")
 
-[node name="Spawn4" type="Marker3D" parent="SpawnPoints" unique_id=1003412375]
+[node name="Spawn4" type="Marker3D" parent="SpawnPoints" unique_id=1780457279]
 transform = Transform3D(0.20952913, 0, 0.9778024, 0, 1, 0, -0.9778024, 0, 0.20952913, 28, 0.05, 6)
-script = ExtResource("32_k7sb5")
+script = ExtResource("32_ofisw")
 
-[node name="SpawnMark4" type="CSGBox3D" parent="SpawnPoints" unique_id=634545784]
+[node name="SpawnMark4" type="CSGBox3D" parent="SpawnPoints" unique_id=285017335]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.012, 6)
 size = Vector3(1, 0.02, 1)
-material = SubResource("ShaderMaterial_t5rin")
+material = SubResource("ShaderMaterial_8014x")
 
-[node name="Spawn5" type="Marker3D" parent="SpawnPoints" unique_id=88655412]
+[node name="Spawn5" type="Marker3D" parent="SpawnPoints" unique_id=1243900566]
 transform = Transform3D(-0.9883717, 0, -0.15205717, 0, 1, 0, 0.15205717, 0, -0.9883717, -4, 0.05, -26)
-script = ExtResource("32_k7sb5")
+script = ExtResource("32_ofisw")
 
-[node name="SpawnMark5" type="CSGBox3D" parent="SpawnPoints" unique_id=1866970005]
+[node name="SpawnMark5" type="CSGBox3D" parent="SpawnPoints" unique_id=1486391742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.012, -26)
 size = Vector3(1, 0.02, 1)
-material = SubResource("ShaderMaterial_t5rin")
+material = SubResource("ShaderMaterial_8014x")
 
-[node name="Spawn6" type="Marker3D" parent="SpawnPoints" unique_id=2134074877]
+[node name="Spawn6" type="Marker3D" parent="SpawnPoints" unique_id=1642009269]
 transform = Transform3D(-0.6000001, 0, 0.79999995, 0, 1, 0, -0.79999995, 0, -0.6000001, 16, 0.05, -12)
-script = ExtResource("32_k7sb5")
+script = ExtResource("32_ofisw")
 
-[node name="SpawnMark6" type="CSGBox3D" parent="SpawnPoints" unique_id=1358507255]
+[node name="SpawnMark6" type="CSGBox3D" parent="SpawnPoints" unique_id=1666082140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.012, -12)
 size = Vector3(1, 0.02, 1)
-material = SubResource("ShaderMaterial_t5rin")
+material = SubResource("ShaderMaterial_8014x")
 
-[node name="Spawn7" type="Marker3D" parent="SpawnPoints" unique_id=1736242394]
+[node name="Spawn7" type="Marker3D" parent="SpawnPoints" unique_id=1901296954]
 transform = Transform3D(0.496139, 0, -0.8682431, 0, 1, 0, 0.8682431, 0, 0.496139, -14, 0.05, 8)
-script = ExtResource("32_k7sb5")
+script = ExtResource("32_ofisw")
 
-[node name="SpawnMark7" type="CSGBox3D" parent="SpawnPoints" unique_id=327290067]
+[node name="SpawnMark7" type="CSGBox3D" parent="SpawnPoints" unique_id=519406268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.012, 8)
 size = Vector3(1, 0.02, 1)
-material = SubResource("ShaderMaterial_t5rin")
+material = SubResource("ShaderMaterial_8014x")
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=302728001 groups=["player"] instance=ExtResource("34_ofisw")]
+[node name="GunGame" type="Node" parent="." unique_id=464101617]
+script = ExtResource("34_xw4tv")
+ladder = ExtResource("35_yaq1t")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=893817103 groups=["player"] instance=ExtResource("36_rcp4o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 22)
-script = ExtResource("35_mbs8e")
+script = ExtResource("37_48oj8")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=303956312 instance=ExtResource("36_xw4tv")]
-script = ExtResource("37_yaq1t")
+[node name="HUD" type="CanvasLayer" parent="." unique_id=83809019 instance=ExtResource("38_vxa77")]
+script = ExtResource("39_1vpnj")

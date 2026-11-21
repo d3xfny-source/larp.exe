@@ -28,6 +28,7 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 | Esc | Menú de pausa y opciones: sensibilidad, campo de visión, sombras, SSAO y filtro retro |
 | F1 | Mostrar u ocultar la ayuda |
 | F2 | Activar o quitar el filtro retro |
+| F3 | Empezar o terminar el Gun Game contra los blancos de práctica |
 
 ## Estado actual: fase 1, moverse, mirar y disparar
 
