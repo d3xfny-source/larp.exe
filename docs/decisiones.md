@@ -2,6 +2,14 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-010 · 2026-11-21 · Juego base "Dexgar's Classic Gun Game"
+**Decisión:** el primer juego dentro de la plataforma se llama "Dexgar's Classic Gun Game". Sus sistemas base se definen y prueban primero en el mapa de prototipo (`scenes/maps/test_map.tscn`), antes de tener mapas propios.
+**Motivo:** tener un juego concreto donde probar armas, daño y partidas mientras se construye la plataforma.
+
+## D-009 · 2026-11-21 · Todo el prototipo vive en la serie 0.1.x
+**Decisión:** mientras dure el prototipo, todas las versiones son `0.1.Z`. Las fases del roadmap ya no suben el segundo número; se anotan en cada entrada del changelog. El changelog se divide por series: el del prototipo es `docs/changelog/0.1-prototipo.md`.
+**Reemplaza:** la regla de D-007 que subía Y al empezar cada fase.
+
 ## D-008 · 2026-11-21 · Texturas de prototipo de Emerald Eel
 **Decisión:** los mapas de prueba usan el pack "Prototyping Textures 32px" (CC0), a 2 m por repetición (cuadrícula de 1 m), proyectado en coordenadas de mundo.
 **Motivo:** 32 px encaja con la estética retro, la cuadrícula de 1 m sirve para medir y la licencia permite cualquier uso. Ver [CREDITOS.md](CREDITOS.md).
