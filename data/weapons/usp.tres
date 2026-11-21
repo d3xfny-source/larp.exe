@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/usp.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"usp"
+display_name = "USP"
+model = ExtResource("2_model")
+length = 0.2
+damage = 34.0
+head_multiplier = 2.5
+pellets = 1
+max_range = 120.0
+falloff_per_10m = 0.94
+fire_rate = 400.0
+automatic = false
+magazine = 12
+reload_time = 2.2
+draw_time = 0.4
+spread = 0.5
+move_spread = 1.5
+air_spread = 5.0
+bloom_per_shot = 0.6
+recoil_pitch = 2.2
+recoil_yaw = 0.4
+move_speed_factor = 1.0
+view_position = Vector3(0.15, -0.13, -0.32)
+view_rotation = Vector3(0, 6, 0)

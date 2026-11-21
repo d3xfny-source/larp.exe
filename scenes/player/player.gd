@@ -76,6 +76,8 @@ const UNITS_PER_METER := 1.0 / 0.01905
 var is_crouching := false
 var noclip := false
 var is_dead := false
+## Multiplicador de velocidad del arma en mano (lo pone WeaponHolder).
+var weapon_speed_factor := 1.0
 ## Última causa de muerte, para el HUD.
 var last_death: DamageInfo
 
@@ -89,11 +91,14 @@ var _camera_y_ready := false
 var _spawn_transform: Transform3D
 var _respawn_timer := 0.0
 var _protection_timer := 0.0
+## Golpe de cámara por retroceso (grados: arriba, lado). Vuelve solo a cero.
+var _punch := Vector2.ZERO
 
 @onready var _collider: CollisionShape3D = $Collider
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera
 @onready var health: Health = $Health
+@onready var weapons: WeaponHolder = $Head/Camera/Weapons
 
 
 func _ready() -> void:
@@ -297,6 +302,17 @@ func _dead_physics(delta: float) -> void:
 		respawn()
 
 
+## Retroceso: mueve la cámara hacia arriba (y a un lado) y vuelve sola.
+func add_view_punch(pitch_degrees: float, yaw_degrees: float) -> void:
+	_punch += Vector2(pitch_degrees, yaw_degrees)
+	_punch.x = minf(_punch.x, 12.0)
+	_update_head(0.0)
+
+
+func get_camera() -> Camera3D:
+	return _camera
+
+
 ## Segundos que faltan para reaparecer.
 func get_respawn_time_left() -> float:
 	return maxf(_respawn_timer, 0.0) if is_dead else 0.0
@@ -306,10 +322,10 @@ func get_respawn_time_left() -> float:
 
 func _max_speed() -> float:
 	if is_crouching:
-		return walk_speed * crouch_speed_factor
+		return walk_speed * crouch_speed_factor * weapon_speed_factor
 	if _pressed("sprint"):
-		return sprint_speed
-	return walk_speed
+		return sprint_speed * weapon_speed_factor
+	return walk_speed * weapon_speed_factor
 
 
 func _accelerate(dir: Vector3, wish_speed: float, accel: float, delta: float) -> void:
@@ -491,9 +507,11 @@ func _update_head(delta: float) -> void:
 		_camera_y = target_y
 	_camera_y_ready = true
 	_head.global_position = Vector3(origin.x, _camera_y, origin.z)
-	_head.global_rotation = Vector3(0.0, _yaw, 0.0)
+	_punch = _punch.lerp(Vector2.ZERO, minf(delta * 7.0, 1.0))
+	_head.global_rotation = Vector3(0.0, _yaw + deg_to_rad(_punch.y), 0.0)
 	var roll := deg_to_rad(35.0) if is_dead else 0.0
-	_camera.rotation = Vector3(_pitch, 0.0, lerp_angle(_camera.rotation.z, roll, minf(delta * 8.0, 1.0)))
+	var pitch := clampf(_pitch + deg_to_rad(_punch.x), deg_to_rad(-89.0), deg_to_rad(89.0))
+	_camera.rotation = Vector3(pitch, 0.0, lerp_angle(_camera.rotation.z, roll, minf(delta * 8.0, 1.0)))
 
 
 func _apply_settings() -> void:

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/m4a1.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"m4a1"
+display_name = "M4A1"
+model = ExtResource("2_model")
+length = 0.84
+damage = 30.0
+head_multiplier = 2.5
+pellets = 1
+max_range = 180.0
+falloff_per_10m = 0.97
+fire_rate = 750.0
+automatic = true
+magazine = 30
+reload_time = 2.6
+draw_time = 0.6
+spread = 0.35
+move_spread = 2.6
+air_spread = 6.0
+bloom_per_shot = 0.3
+recoil_pitch = 1.4
+recoil_yaw = 0.5
+move_speed_factor = 0.94
+view_position = Vector3(0.15, -0.16, -0.56)
+view_rotation = Vector3(0, 3, 0)
