@@ -299,7 +299,7 @@ func _update_match(mode: GunGameMode, delta: float) -> void:
 			Sfx.play(self, "go", -2.0, 0.0)
 		if phase == GunGameMode.Phase.ENDED:
 			_end_window.show_results(mode, _player)
-			Sfx.play(self, "win" if mode.winner == _player else "level_down", 0.0, 0.0)
+			Sfx.play(self, "win" if mode.winner == _player else "lose", 0.0, 0.0)
 		if phase == GunGameMode.Phase.COUNTDOWN or phase == GunGameMode.Phase.IDLE:
 			_shown_level = 0 if phase == GunGameMode.Phase.COUNTDOWN else -1
 		_shown_phase = phase
@@ -312,7 +312,8 @@ func _update_match(mode: GunGameMode, delta: float) -> void:
 		var count := ceili(mode.phase_time_left)
 		if count != _shown_count:
 			_shown_count = count
-			Sfx.play(self, "countdown", -3.0, 0.0)
+			# Voz de locutor para 5..1 (Kenney); más largo, el pitido de siempre.
+			Sfx.play(self, "voice_%d" % count if count >= 1 and count <= 5 else "countdown", -3.0, 0.0)
 		_center_label.text = str(count)
 	elif _go_timer > 0.0:
 		_center_label.text = "¡A JUGAR!"

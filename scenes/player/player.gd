@@ -306,11 +306,11 @@ func _update_footsteps(delta: float) -> void:
 
 func _on_damaged(amount: float, _info: DamageInfo) -> void:
 	if not health.is_dead() and amount >= 1.0:
-		Sfx.play(self, "hurt", -2.0, 0.08)
+		Sfx.play(self, Sfx.pick("hurt", 6), -2.0, 0.08)
 
 
 func _on_died(info: DamageInfo) -> void:
-	Sfx.play(self, "death")
+	Sfx.play(self, Sfx.pick("death", 2))
 	is_dead = true
 	last_death = info
 	_respawn_timer = respawn_delay

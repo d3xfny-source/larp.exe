@@ -19,7 +19,12 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 | PSX Knives A (4 cuchillos) | Archive-94 | Archive-94 Asset License (`LICENCIA_Archive-94.pdf`): uso comercial y modificación permitidos; prohibido redistribuir los archivos originales | No, pero se agradece: "Assets by Archive-94" | `assets/models/weapons/archive94_knives/` (textura reducida a 512 px) | [itch.io](https://archive94.itch.io/psx-knives-a) · [autor](https://archive94.itch.io/) |
 | PSX First Person Arms Free | Drillimpact | Uso comercial permitido sin crédito obligatorio (texto de la página de itch.io) | No, pero se agradece (@Drillimpact_dev en X) | `assets/models/arms/drillimpact_psx_arms/` | [itch.io](https://drillimpact.itch.io/psx-first-person-arms-free) |
 | Retro Windows GUI (botones, ventanas, casillas, deslizadores, iconos) | Comp-3 Interactive | Sin licencia escrita en la página. En los comentarios, respondiendo a "¿qué licencia tiene?", el autor (comp3interactive) responde "Just use it however you like, credit isn't required but always appreciated". Connie verificó el 2026-11-21 que el comentario está firmado por el autor | No, pero se agradece | `assets/ui/retro_windows_gui/` (menú de pausa); no se incluyen el `.unitypackage` ni las imágenes de ejemplo | [itch.io](https://comp3interactive.itch.io/retro-windows-gui) |
-| Sonidos del prototipo (31 efectos: disparos, recargas, impactos, pasos, interfaz) | Hechos para LARP.EXE | Propios del proyecto, generados por código con `tools/audio/generate_sounds.py` (sin muestras de terceros) | No | `assets/sounds/` | — |
+| The Free Firearm Sound Library (disparos) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney | CC0 / dominio público ("CC0 NO RIGHTS RESERVED") | No, pero se agradece | `assets/sounds/shot_*.wav` (recortados a un tiro, mono 44,1 kHz) | [OpenGameArt](https://opengameart.org/content/the-free-firearm-sound-library) |
+| Voiceover Pack: Fighter | Kenney | CC0 (`License.txt` del pack) | No, pero se agradece: "Kenney.nl" | `assets/sounds/voice_1..5.wav`, `go.wav`, `win.wav`, `lose.wav` | [OpenGameArt](https://opengameart.org/content/voiceover-pack-fighter-40-taunts) · [kenney.nl](https://kenney.nl) |
+| Jump Landing Sound | MentalSanityOff (subido a OpenGameArt por qubodup) | CC0 | No | `assets/sounds/land.wav` | [OpenGameArt](https://opengameart.org/content/jump-landing-sound) · [Freesound](https://freesound.org/people/MentalSanityOff/sounds/148796/) |
+| Gun reload sounds (grabados con armas de airsoft) | SpringySpringo | CC0 | No, pero se agradece | `assets/sounds/reload.wav`, `reload_rifle.wav`, `pump.wav` | [OpenGameArt](https://opengameart.org/content/gun-reload-sounds) |
+| 11 male human pain/death sounds | Michel Baradari (subido por qubodup) | CC-BY 3.0 | **Sí**: "Michel Baradari" | `assets/sounds/hurt_1..6.wav`, `death_1..2.wav` | [OpenGameArt](https://opengameart.org/content/11-male-human-paindeath-sounds) |
+| Sonidos del prototipo (impactos, pasos, interfaz) | Hechos para LARP.EXE | Propios del proyecto, generados por código con `tools/audio/generate_sounds.py` (sin muestras de terceros) | No | `assets/sounds/` (el resto) | — |
 | Pixel Art Cursors (v2, claros y oscuros) | Aspecs Gaming | Uso personal y comercial permitido sin crédito ("It can be used personally and commercially with no crediting required"). El autor pide no revenderlos | No | `assets/ui/cursors/` (cursor del menú) | [itch.io](https://aspecsgaming.itch.io/pixel-art-cursors) |
 
 ## Herramientas y motor
@@ -29,10 +34,21 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 | Godot Engine 4.7 | MIT | Sí, aviso de licencia al distribuir el juego | [godotengine.org/license](https://godotengine.org/license) |
 | Jolt Physics (incluido en Godot) | MIT | Incluido en el aviso de licencias de Godot | [github.com/jrouwe/JoltPhysics](https://github.com/jrouwe/JoltPhysics) |
 
+## Aprobados, todavía sin usar (no están en el repo)
+
+| Asset | Autor | Licencia | ¿Exige crédito? | Para qué | Enlace |
+| --- | --- | --- | --- | --- | --- |
+| Big Explosion (`DeathFlash.flac`, del juego Yo Frankie!) | Blender Foundation | CC-BY 3.0 | **Sí** | Explosiones, cuando haya | [OpenGameArt](https://opengameart.org/content/big-explosion) |
+| Nature Sounds Pack | Antoinemax (Antoine Goumain) | CC-BY 4.0 | **Sí** | Pasos en pasto y ambiente de mapas abiertos | [OpenGameArt](https://opengameart.org/content/nature-sounds-pack) |
+| 13 Ambient Machine Sounds | Michael Brigida y alumnos de Berklee | CC-BY 3.0 | **Sí** (texto completo en la página) | Ambiente de mapas | [OpenGameArt](https://opengameart.org/content/13-ambient-machine-sounds) |
+| Postive Sounds | remaxim | CC-BY-SA 3.0 (o GPL) | **Sí** | Subir de nivel | [OpenGameArt](https://opengameart.org/content/postive-sounds) |
+| Female Hurt Grunts & Groans | Nocturnal_Vanguard (voz de AuraVoice) | CC0 | No | Personajes femeninos | [OpenGameArt](https://opengameart.org/content/female-hurt-grunts-groans) |
+
 ## En espera (no están en el repo)
 
 | Asset | Autor | Motivo |
 | --- | --- | --- |
+| Menu selection click, pasos de jute, 100 CC0 SFX #2, heartbeat, picked coin, voz de computadora (cydark), lava loop | Varios | No se pudo leer la página para confirmar la licencia. |
 | PSX Subway Station (`train.blend`) | JoeTheBox | La página no indica licencia ni si se permite uso comercial, y en los comentarios el autor dice que usó texturas de textures.com que no son libres. Falta su permiso por escrito. |
 
 ## Notas para la pantalla de créditos futura
@@ -40,4 +56,5 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 - Godot exige incluir su aviso de licencia (y el de sus librerías) al distribuir el juego. Se puede mostrar con `Engine.get_license_text()` y `Engine.get_copyright_info()`.
 - Los assets CC0 no exigen crédito, pero la idea es mencionarlos igual.
 - **Radint exige crédito**: su perfil de itch.io tiene que aparecer en la pantalla de créditos.
+- **Michel Baradari exige crédito** (CC-BY 3.0) por los sonidos de daño y muerte.
 - **El repo debe seguir privado** mientras contenga los archivos originales de Archive-94 (su licencia prohíbe redistribuirlos tal cual). Si algún día se hace público, esos archivos se sacan del repo.
