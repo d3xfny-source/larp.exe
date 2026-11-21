@@ -57,12 +57,25 @@ const UNITS_PER_METER := 1.0 / 0.01905
 ## Impulso máximo por tick al empujar objetos con física.
 @export var push_force := 8.0
 
+@export_group("Vida")
+## Segundos entre morir y reaparecer.
+@export var respawn_delay := 2.5
+## Daño por caída, como en los shooters de la época.
+@export var fall_damage := true
+## Velocidad de caída (m/s) a partir de la que hay daño (580 u/s ≈ 11 m/s, unos 4 m).
+@export var fall_safe_speed := 11.05
+## Velocidad de caída (m/s) que mata de golpe (1024 u/s ≈ 19,5 m/s, unos 12,5 m).
+@export var fall_fatal_speed := 19.5
+
 @export_group("Cámara")
 ## Altura bajo la que el jugador reaparece.
 @export var kill_height := -50.0
 
 var is_crouching := false
 var noclip := false
+var is_dead := false
+## Última causa de muerte, para el HUD.
+var last_death: DamageInfo
 
 var _shape: CylinderShape3D
 var _yaw := 0.0
@@ -72,10 +85,12 @@ var _eye_height := 0.0
 var _camera_y := 0.0
 var _camera_y_ready := false
 var _spawn_transform: Transform3D
+var _respawn_timer := 0.0
 
 @onready var _collider: CollisionShape3D = $Collider
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera
+@onready var health: Health = $Health
 
 
 func _ready() -> void:
@@ -93,6 +108,7 @@ func _ready() -> void:
 	_spawn_transform.basis = Basis(Vector3.UP, _yaw)
 	global_transform.basis = Basis.IDENTITY
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	health.died.connect(_on_died)
 	Settings.changed.connect(_apply_settings)
 	_apply_settings()
 	_update_head(0.0)
@@ -100,6 +116,8 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Settings.menu_open:
+		return
+	if is_dead:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
@@ -115,6 +133,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_dead:
+		_dead_physics(delta)
+		return
+
 	var input := Vector2.ZERO if Settings.menu_open else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
 	if noclip:
@@ -148,11 +170,15 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 
 	velocity = velocity.limit_length(max_velocity)
+	var was_on_floor := is_on_floor()
+	var fall_speed := -velocity.y
 	_move_with_steps(delta)
 	_push_rigid_bodies(wish_dir * wish_speed)
+	if not was_on_floor and is_on_floor():
+		_apply_fall_damage(fall_speed)
 
 	if global_position.y < kill_height:
-		respawn()
+		health.kill(DamageInfo.make(health.max_health, DamageInfo.CAUSE_VOID))
 
 
 func _process(delta: float) -> void:
@@ -176,6 +202,9 @@ func set_noclip(enabled: bool) -> void:
 
 
 func respawn() -> void:
+	is_dead = false
+	_respawn_timer = 0.0
+	health.revive()
 	set_noclip(false)
 	if is_crouching and _stand_space_free(_spawn_transform.origin):
 		is_crouching = false
@@ -185,6 +214,54 @@ func respawn() -> void:
 	_pitch = 0.0
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
+
+
+# --- Vida y muerte -----------------------------------------------------------
+
+## Daño de caída según la velocidad al tocar el suelo (fórmula clásica).
+func fall_damage_for(speed: float) -> float:
+	if not fall_damage or speed <= fall_safe_speed:
+		return 0.0
+	return (speed - fall_safe_speed) * health.max_health / (fall_fatal_speed - fall_safe_speed)
+
+
+func _apply_fall_damage(speed: float) -> void:
+	var amount := fall_damage_for(speed)
+	if amount > 0.0:
+		var info := DamageInfo.make(amount, DamageInfo.CAUSE_FALL)
+		info.position = global_position
+		health.take_damage(info)
+
+
+func _on_died(info: DamageInfo) -> void:
+	is_dead = true
+	last_death = info
+	_respawn_timer = respawn_delay
+	_jump_buffer = 0.0
+	if noclip:
+		set_noclip(false)
+
+
+func _dead_physics(delta: float) -> void:
+	# El cuerpo cae y se frena en el suelo; el jugador no lo controla.
+	if is_on_floor():
+		velocity.y = 0.0
+		_apply_friction(delta)
+	else:
+		velocity.y -= gravity * delta
+	velocity = velocity.limit_length(max_velocity)
+	move_and_slide()
+	_respawn_timer -= delta
+	# En el vacío no hace falta seguir cayendo para siempre.
+	if global_position.y < kill_height:
+		velocity = Vector3.ZERO
+	if _respawn_timer <= 0.0:
+		respawn()
+
+
+## Segundos que faltan para reaparecer.
+func get_respawn_time_left() -> float:
+	return maxf(_respawn_timer, 0.0) if is_dead else 0.0
 
 
 # --- Movimiento ---------------------------------------------------------------
@@ -360,6 +437,8 @@ func _set_body_height(height: float) -> void:
 
 func _update_head(delta: float) -> void:
 	var target_eye := (crouch_height if is_crouching else stand_height) - eye_offset
+	if is_dead:
+		target_eye = 0.25
 	var crouch_rate := (stand_height - crouch_height) / maxf(crouch_transition_time, 0.001)
 	_eye_height = move_toward(_eye_height, target_eye, crouch_rate * delta)
 
@@ -375,7 +454,8 @@ func _update_head(delta: float) -> void:
 	_camera_y_ready = true
 	_head.global_position = Vector3(origin.x, _camera_y, origin.z)
 	_head.global_rotation = Vector3(0.0, _yaw, 0.0)
-	_camera.rotation = Vector3(_pitch, 0.0, 0.0)
+	var roll := deg_to_rad(35.0) if is_dead else 0.0
+	_camera.rotation = Vector3(_pitch, 0.0, lerp_angle(_camera.rotation.z, roll, minf(delta * 8.0, 1.0)))
 
 
 func _apply_settings() -> void:
@@ -384,8 +464,8 @@ func _apply_settings() -> void:
 
 ## Teclas del jugador; con un menú abierto cuentan como sueltas.
 func _pressed(action: StringName) -> bool:
-	return not Settings.menu_open and Input.is_action_pressed(action)
+	return not Settings.menu_open and not is_dead and Input.is_action_pressed(action)
 
 
 func _just_pressed(action: StringName) -> bool:
-	return not Settings.menu_open and Input.is_action_just_pressed(action)
+	return not Settings.menu_open and not is_dead and Input.is_action_just_pressed(action)

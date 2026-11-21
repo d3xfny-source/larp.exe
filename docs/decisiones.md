@@ -2,6 +2,10 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-015 · 2026-11-21 · Vida como componente y zonas de golpe por colisionador
+**Decisión:** la vida es un nodo `Health` que se agrega a cualquier cosa que pueda recibir daño. Cada golpe viaja como `DamageInfo`. Las zonas de golpe (cabeza, cuerpo, piernas) se marcan en cada colisionador con el metadato `hit_zone`, y cada arma decidirá cuánto multiplica cada zona. El daño por caída usa la fórmula clásica de la época (sin daño hasta 11 m/s, mortal a 19,5 m/s).
+**Motivo:** el mismo sistema sirve para jugadores, blancos de práctica y NPC civiles, y en red el host solo tiene que aplicar `DamageInfo` en un sitio.
+
 ## D-014 · 2026-11-21 · Menú de pausa que no detiene el juego
 **Decisión:** ESC abre un menú de opciones con estilo Windows de los 2000. El mundo sigue corriendo; solo se bloquea el control del jugador. Las opciones se guardan en `user://opciones.cfg` y las maneja el autoload `Settings`.
 **Motivo:** en una partida en red no se puede pausar el mundo para los demás, así que conviene que funcione así desde ahora. El estilo Windows encaja con la estética de la época y con el nombre LARP.EXE.
