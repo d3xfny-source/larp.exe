@@ -1,7 +1,9 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/weapon_data.gd" id="1_data"]
 [ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/usp_v2.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://assets/sounds/shot_heavy_pistol.wav" id="8_fire"]
+[ext_resource type="AudioStream" path="res://assets/sounds/reload.wav" id="9_reload"]
 
 [resource]
 script = ExtResource("1_data")
@@ -28,3 +30,5 @@ recoil_yaw = 0.5
 move_speed_factor = 1.0
 view_position = Vector3(0.15, -0.13, -0.32)
 view_rotation = Vector3(0, 6, 0)
+fire_sound = ExtResource("8_fire")
+reload_sound = ExtResource("9_reload")

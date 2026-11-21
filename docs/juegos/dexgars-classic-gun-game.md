@@ -44,7 +44,7 @@ Se definen en el mapa de prototipo en este orden. Cada uno entra en su propio PR
 | 5 | Progresión | Cada baja sube un nivel de arma; la baja con cuchillo baja un nivel a la víctima | 3, 4 | Hecho (0.1.13) |
 | 6 | Partida | Inicio, condición de victoria (baja con la última arma), pantalla de fin y reinicio | 5 | Hecho (0.1.14) |
 | 7 | HUD de juego | Vida, munición, arma actual y siguiente, nivel, registro de bajas | 1, 3, 5 | Hecho (0.1.15) |
-| 8 | Sonido | Disparos, impactos, pasos, bajas, con estilo de la época | 3 | Pendiente |
+| 8 | Sonido | Disparos, impactos, pasos, bajas, con estilo de la época | 3 | Hecho (0.1.16), sonidos provisionales |
 | 9 | Multijugador | Todo lo anterior sincronizado en red; el host decide los impactos | Fase 2 del roadmap | Pendiente |
 | 10 | Modos y reglas | Reglas de cada modo como piezas intercambiables, requisitos de jugadores, selección al crear partida | 6, 9 | Pendiente |
 | 11 | Equipos | Bandos, colores, aparición por bando, fuego amigo; armamento distinto por bando (FBI) | 9, 10 | Pendiente |

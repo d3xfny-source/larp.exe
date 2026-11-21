@@ -1,8 +1,10 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/weapon_data.gd" id="1_data"]
 [ext_resource type="ArrayMesh" path="res://assets/models/weapons/archive94_knives/generic_01.obj" id="2_mesh"]
 [ext_resource type="Material" path="res://assets/models/weapons/archive94_knives/knives_material.tres" id="3_mat"]
+[ext_resource type="AudioStream" path="res://assets/sounds/knife_swing.wav" id="8_fire"]
+[ext_resource type="AudioStream" path="res://assets/sounds/knife_hit.wav" id="9_reload"]
 
 [resource]
 script = ExtResource("1_data")
@@ -32,3 +34,5 @@ alt_damage = 65.0
 alt_fire_rate = 60.0
 view_position = Vector3(0, 0, 0)
 view_kick = 0.0
+fire_sound = ExtResource("8_fire")
+reload_sound = ExtResource("9_reload")

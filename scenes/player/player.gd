@@ -7,6 +7,12 @@ extends CharacterBody3D
 ## Inspector de Godot sin tocar código.
 
 const UNITS_PER_METER := 1.0 / 0.01905
+## Metros entre pasos que suenan.
+const STEP_LENGTH := 1.7
+## Por debajo de esta velocidad (m/s) los pasos no suenan.
+const STEP_MIN_SPEED := 1.5
+## Velocidad de caída (m/s) a partir de la que suena el aterrizaje.
+const LAND_SOUND_SPEED := 4.0
 
 @export_group("Velocidades")
 ## Velocidad al caminar normal (m/s).
@@ -93,6 +99,8 @@ var _respawn_timer := 0.0
 var _protection_timer := 0.0
 ## Golpe de cámara por retroceso (grados: arriba, lado). Vuelve solo a cero.
 var _punch := Vector2.ZERO
+## Metros andados desde el último paso que sonó.
+var _step_distance := 0.0
 
 @onready var _collider: CollisionShape3D = $Collider
 @onready var _head: Node3D = $Head
@@ -117,6 +125,7 @@ func _ready() -> void:
 	global_transform.basis = Basis.IDENTITY
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	health.died.connect(_on_died)
+	health.damaged.connect(_on_damaged)
 	Settings.changed.connect(_apply_settings)
 	_apply_settings()
 	_update_head(0.0)
@@ -187,7 +196,11 @@ func _physics_process(delta: float) -> void:
 	_move_with_steps(delta)
 	_push_rigid_bodies(wish_dir * wish_speed)
 	if not was_on_floor and is_on_floor():
+		if fall_speed > LAND_SOUND_SPEED:
+			Sfx.play(self, "land", linear_to_db(clampf(fall_speed / fall_safe_speed, 0.35, 1.0)))
+			_step_distance = 0.0
 		_apply_fall_damage(fall_speed)
+	_update_footsteps(delta)
 
 	if global_position.y < kill_height:
 		health.kill(DamageInfo.make(health.max_health, DamageInfo.CAUSE_VOID))
@@ -278,7 +291,26 @@ func _apply_fall_damage(speed: float) -> void:
 		health.take_damage(info)
 
 
+## Pasos: suenan cada STEP_LENGTH metros en el suelo. Agachado no suenan
+## (como andar en silencio en los clásicos).
+func _update_footsteps(delta: float) -> void:
+	var speed := get_horizontal_speed()
+	if not is_on_floor() or is_crouching or speed < STEP_MIN_SPEED:
+		_step_distance = minf(_step_distance, STEP_LENGTH * 0.5)
+		return
+	_step_distance += speed * delta
+	if _step_distance >= STEP_LENGTH:
+		_step_distance -= STEP_LENGTH
+		Sfx.play(self, Sfx.pick("step", 4), -8.0 if speed <= walk_speed + 0.5 else -4.0, 0.08)
+
+
+func _on_damaged(amount: float, _info: DamageInfo) -> void:
+	if not health.is_dead() and amount >= 1.0:
+		Sfx.play(self, "hurt", -2.0, 0.08)
+
+
 func _on_died(info: DamageInfo) -> void:
+	Sfx.play(self, "death")
 	is_dead = true
 	last_death = info
 	_respawn_timer = respawn_delay

@@ -25,7 +25,7 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 | 1-9 o rueda del ratón | Cambiar de arma (0 saca el cuchillo) |
 | Q | Volver al arma anterior |
 | K | Reaparecer |
-| Esc | Menú de pausa y opciones: sensibilidad, campo de visión, sombras, SSAO y filtro retro |
+| Esc | Menú de pausa y opciones: sensibilidad, campo de visión, volumen, sombras, SSAO y filtro retro |
 | F1 | Mostrar u ocultar la ayuda |
 | F2 | Activar o quitar el filtro retro |
 | F3 | Empezar o terminar el Gun Game contra los blancos de práctica |
@@ -72,7 +72,7 @@ Regenerar el mapa de prueba (borra los cambios hechos a mano en `test_map.tscn`)
 godot --headless --script tools/build_test_map.gd
 ```
 
-Ejecutar las pruebas de movimiento, opciones, vida, armas, Gun Game y HUD:
+Ejecutar las pruebas de movimiento, opciones, vida, armas, Gun Game, HUD y sonido:
 
 ```
 godot --headless --script tests/test_movement.gd
@@ -81,4 +81,5 @@ godot --headless --script tests/test_health.gd
 godot --headless --script tests/test_weapons.gd
 godot --headless --script tests/test_gun_game.gd
 godot --headless --script tests/test_hud.gd
+godot --headless --script tests/test_sound.gd
 ```

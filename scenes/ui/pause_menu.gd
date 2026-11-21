@@ -11,6 +11,8 @@ var _sensitivity: HSlider
 var _sensitivity_value: Label
 var _fov: HSlider
 var _fov_value: Label
+var _volume: HSlider
+var _volume_value: Label
 var _shadow_buttons: Array[CheckBox] = []
 var _ssao: CheckBox
 var _retro: CheckBox
@@ -107,7 +109,7 @@ func _build_window() -> void:
 	layout.add_child(body_margin)
 
 	# Ratón y vista.
-	var mouse := _group(body, "Ratón y vista")
+	var mouse := _group(body, "Ratón, vista y sonido")
 	var sens := _slider_row(mouse, "Sensibilidad", 0.2, 10.0, 0.1)
 	_sensitivity = sens[0]
 	_sensitivity_value = sens[1]
@@ -117,6 +119,11 @@ func _build_window() -> void:
 	_fov = fov[0]
 	_fov_value = fov[1]
 	_fov.value_changed.connect(func(v: float) -> void: _change("fov", v))
+
+	var vol := _slider_row(mouse, "Volumen", 0.0, 1.0, 0.05)
+	_volume = vol[0]
+	_volume_value = vol[1]
+	_volume.value_changed.connect(func(v: float) -> void: _change("volume", v))
 
 	# Gráficos.
 	var gfx := _group(body, "Gráficos")
@@ -210,6 +217,7 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(func() -> void: Sfx.play(self, "ui_click", -4.0, 0.0))
 	button.pressed.connect(action)
 	_pointer(button)
 	parent.add_child(button)
@@ -222,6 +230,8 @@ func _pointer(control: Control) -> void:
 
 func _change(key: String, value: Variant) -> void:
 	if not _syncing:
+		if value is bool or value is int:
+			Sfx.play(self, "ui_click", -4.0, 0.0)
 		Settings.set_value(key, value)
 
 
@@ -233,6 +243,8 @@ func _sync_from_settings() -> void:
 	_sensitivity_value.text = "%.1f" % Settings.sensitivity
 	_fov.value = Settings.fov
 	_fov_value.text = "%d°" % roundi(Settings.fov)
+	_volume.value = Settings.volume
+	_volume_value.text = "%d%%" % roundi(Settings.volume * 100.0)
 	_shadow_buttons[Settings.shadows].button_pressed = true
 	_ssao.button_pressed = Settings.ssao
 	_retro.button_pressed = Settings.retro_filter

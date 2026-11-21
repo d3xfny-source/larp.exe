@@ -77,6 +77,14 @@ enum Kind { HITSCAN, MELEE }
 @export var attack_animation: StringName = &"knife_hit_01"
 @export var alt_attack_animation: StringName = &"knife_hit_02"
 
+@export_group("Sonido")
+## Sonido de cada disparo (o de cada golpe al aire, cuerpo a cuerpo).
+@export var fire_sound: AudioStream
+## Sonido de la recarga (o de acertar, cuerpo a cuerpo).
+@export var reload_sound: AudioStream
+## Volumen del disparo en dB.
+@export_range(-20.0, 6.0) var fire_volume_db := 0.0
+
 @export_group("Vista en primera persona")
 ## Posición del arma respecto a la cámara (metros: derecha, arriba, adelante = -Z).
 @export var view_position := Vector3(0.16, -0.16, -0.36)

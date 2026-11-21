@@ -60,6 +60,8 @@ var _decals: Array[Decal] = []
 var _impact_texture: Texture2D
 var _rng := RandomNumberGenerator.new()
 var _arms_animation: AnimationPlayer
+## Solo un sonido de impacto por disparo (las escopetas lanzan muchos perdigones).
+var _impact_sound_done := false
 
 
 func _ready() -> void:
@@ -116,6 +118,8 @@ func equip(index: int) -> void:
 	_cooldown = maxf(_cooldown, SWAP_TIME)
 	_bloom = 0.0
 	_build_view_model()
+	if is_inside_tree():
+		Sfx.play(self, "draw", -6.0)
 	if _player != null:
 		_player.melee_equipped = current.is_melee()
 		_player.weapon_speed_factor = current.move_speed_factor
@@ -185,6 +189,10 @@ func try_fire(alt := false) -> bool:
 		return false
 	if not current.is_melee() and ammo[current.id].mag <= 0:
 		start_reload()
+		if not is_reloading and _cooldown <= 0.0:
+			# Sin balas ni reserva: solo suena el gatillo.
+			_cooldown = 0.3
+			Sfx.play(self, "dry_fire")
 		return false
 	if _cooldown > 0.0 or _draw_timer > 0.0:
 		return false
@@ -203,6 +211,7 @@ func start_reload() -> void:
 		return
 	is_reloading = true
 	_reload_timer = current.reload_time
+	Sfx.play(self, current.reload_sound, -3.0)
 
 
 func _finish_reload() -> void:
@@ -228,6 +237,8 @@ func _fire() -> void:
 	var origin := _camera.global_position
 	var basis := _camera.global_basis
 	var cone := get_current_spread()
+	Sfx.play(self, current.fire_sound, current.fire_volume_db)
+	_impact_sound_done = false
 	for i in current.pellets:
 		var dir := _spread_direction(basis, cone)
 		_trace(origin, dir)
@@ -249,6 +260,8 @@ func _melee_attack(alt: bool) -> void:
 	var origin := _camera.global_position
 	var basis := _camera.global_basis
 	var space := get_world_3d().direct_space_state
+	Sfx.play(self, current.fire_sound, -2.0, 0.1)
+	_impact_sound_done = false
 	# El primer rayo que toque algo decide el golpe (primero el del centro).
 	for offset: Vector2 in MELEE_SWEEP:
 		var dir := (basis * Basis.from_euler(Vector3(deg_to_rad(offset.y), deg_to_rad(offset.x), 0.0)) * Vector3.FORWARD).normalized()
@@ -318,10 +331,19 @@ func _apply_hit(result: Dictionary, origin: Vector3, dir: Vector3, base_damage: 
 		if not was_dead and target.is_dead():
 			killed.emit(target, info)
 		_spawn_impact(point, normal, Color(0.7, 0.05, 0.05), null)
+		_impact_sound(point, current.reload_sound if current.is_melee() else Sfx.stream("impact_flesh"))
 	else:
 		if collider is RigidBody3D:
 			(collider as RigidBody3D).apply_impulse(dir * base_damage * 0.15, point - (collider as Node3D).global_position)
 		_spawn_impact(point, normal, Color(0.55, 0.5, 0.45), collider as Node3D)
+		_impact_sound(point, Sfx.stream(Sfx.pick("impact_concrete", 3)))
+
+
+func _impact_sound(point: Vector3, sound: AudioStream) -> void:
+	if _impact_sound_done:
+		return
+	_impact_sound_done = true
+	Sfx.play_at(self, sound, point, -4.0)
 
 
 # --- Efectos ------------------------------------------------------------------

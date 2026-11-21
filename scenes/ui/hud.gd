@@ -40,6 +40,8 @@ var _crosshair: Crosshair
 var _kill_feed: KillFeed
 var _level_label: Label
 var _level_timer := 0.0
+var _shown_level := -1
+var _shown_count := -1
 var _help_hint: Label
 var _version := str(ProjectSettings.get_setting("application/config/version", "dev"))
 
@@ -205,8 +207,8 @@ func _process(_delta: float) -> void:
 		_kill_feed.local_player = _player
 	if _connected_weapons != _player.weapons and _player.weapons != null:
 		_connected_weapons = _player.weapons
-		_connected_weapons.hit.connect(func(_t: Health, _a: float, _i: DamageInfo) -> void: _crosshair.flash_hit(false))
-		_connected_weapons.killed.connect(func(_t: Health, _i: DamageInfo) -> void: _crosshair.flash_hit(true))
+		_connected_weapons.hit.connect(_on_hit)
+		_connected_weapons.killed.connect(_on_kill)
 	_help_hint.visible = not _help_label.visible
 	_crosshair.visible = not _player.is_dead and not Settings.menu_open
 	if _player.weapons != null and _player.weapons.current != null:
@@ -266,9 +268,23 @@ func _process(_delta: float) -> void:
 	_status_label.text = "  ".join(flags)
 
 
+func _on_hit(target: Health, _amount: float, _info: DamageInfo) -> void:
+	_crosshair.flash_hit(false)
+	if not target.is_dead():  # Si murió suena la baja, no los dos.
+		Sfx.play(self, "hitmarker", -6.0, 0.0)
+
+
+func _on_kill(_target: Health, _info: DamageInfo) -> void:
+	_crosshair.flash_hit(true)
+	Sfx.play(self, "kill", -3.0, 0.0)
+
+
 func _on_level_changed(player: Player, level: int) -> void:
 	if player != _player:
 		return
+	if _shown_level >= 0 and level != _shown_level:
+		Sfx.play(self, "level_up" if level > _shown_level else "level_down", -2.0, 0.0)
+	_shown_level = level
 	var mode := _connected_mode
 	_level_label.text = "NIVEL %d  //  %s" % [level + 1, mode.ladder.weapon_at(level).display_name.to_upper()]
 	_level_timer = 2.0
@@ -280,8 +296,12 @@ func _update_match(mode: GunGameMode, delta: float) -> void:
 	if phase != _shown_phase:
 		if phase == GunGameMode.Phase.PLAYING and _shown_phase == GunGameMode.Phase.COUNTDOWN:
 			_go_timer = 1.0
+			Sfx.play(self, "go", -2.0, 0.0)
 		if phase == GunGameMode.Phase.ENDED:
 			_end_window.show_results(mode, _player)
+			Sfx.play(self, "win" if mode.winner == _player else "level_down", 0.0, 0.0)
+		if phase == GunGameMode.Phase.COUNTDOWN or phase == GunGameMode.Phase.IDLE:
+			_shown_level = 0 if phase == GunGameMode.Phase.COUNTDOWN else -1
 		_shown_phase = phase
 	_end_window.visible = phase == GunGameMode.Phase.ENDED
 	if _end_window.visible:
@@ -289,11 +309,17 @@ func _update_match(mode: GunGameMode, delta: float) -> void:
 
 	_go_timer = maxf(_go_timer - delta, 0.0)
 	if phase == GunGameMode.Phase.COUNTDOWN:
-		_center_label.text = str(ceili(mode.phase_time_left))
+		var count := ceili(mode.phase_time_left)
+		if count != _shown_count:
+			_shown_count = count
+			Sfx.play(self, "countdown", -3.0, 0.0)
+		_center_label.text = str(count)
 	elif _go_timer > 0.0:
 		_center_label.text = "¡A JUGAR!"
 	else:
 		_center_label.text = ""
+	if phase != GunGameMode.Phase.COUNTDOWN:
+		_shown_count = -1
 	_clock_label.visible = playing and phase == GunGameMode.Phase.PLAYING and mode.time_limit > 0.0
 	if _clock_label.visible:
 		_clock_label.text = MatchEndWindow.format_time(mode.get_time_left())
