@@ -40,7 +40,7 @@ Se definen en el mapa de prototipo en este orden. Cada uno entra en su propio PR
 | 1 | Vida y daño | Puntos de vida, recibir daño, morir, caída al vacío | — | Hecho (0.1.8) |
 | 2 | Reaparición | Puntos de aparición en el mapa, tiempo de espera, protección breve al reaparecer | 1 | Hecho (0.1.9) |
 | 3 | Armas | Arma en mano (modelo de vista), disparo instantáneo (hitscan), cadencia, munición y recarga, retroceso de cámara | 1 | Hecho (0.1.10 armas de fuego, 0.1.11 cuchillo) |
-| 4 | Lista de armas | Orden de armas del Gun Game como datos editables, sin tocar código | 3 | Pendiente |
+| 4 | Lista de armas | Orden de armas del Gun Game como datos editables, sin tocar código | 3 | Hecho (0.1.12), orden provisional |
 | 5 | Progresión | Cada baja sube un nivel de arma; la baja con cuchillo baja un nivel a la víctima | 3, 4 | Pendiente |
 | 6 | Partida | Inicio, condición de victoria (baja con la última arma), pantalla de fin y reinicio | 5 | Pendiente |
 | 7 | HUD de juego | Vida, munición, arma actual y siguiente, nivel, registro de bajas | 1, 3, 5 | Pendiente |
@@ -54,9 +54,28 @@ Se definen en el mapa de prototipo en este orden. Cada uno entra en su propio PR
 
 Hasta que exista el multijugador, los sistemas 1 a 8 se prueban contra **blancos de práctica** (muñecos con vida que reaparecen) en el mapa de prototipo.
 
+## Lista de armas
+
+La lista vive en `data/gun_game/clasica.tres`. Para cambiarla, ábrela en Godot y, en el Inspector, arrastra armas de `data/weapons/` a **Weapons** y ordénalas. Quien consigue una baja con la última arma gana. También se puede cambiar cuántas bajas hacen falta para subir de nivel, el arma cuerpo a cuerpo que se lleva siempre y si una baja con ella baja un nivel a la víctima.
+
+Orden provisional (hasta que Connie decida el definitivo):
+
+| Nivel | Arma |
+| --- | --- |
+| 1 | USP |
+| 2 | USP Táctica |
+| 3 | MAC-10 |
+| 4 | Escopeta M1897 |
+| 5 | XM8 |
+| 6 | M4A1 |
+| 7 | AUG |
+| 8 | AKM |
+| 9 | SCAR-H |
+| 10 | Cuchillo |
+
 ## Preguntas abiertas
 
-- [ ] ¿Cuántas armas tiene la lista y cuáles? Por ejemplo: pistola, escopeta, subfusil, rifle, francotirador y cuchillo.
+- [ ] ¿Cuántas armas tiene la lista y en qué orden? Hay una lista provisional de 10 niveles (arriba).
 - [ ] ¿Armas con disparo instantáneo, proyectiles o una mezcla? Por ahora todas son de disparo instantáneo (D-017).
 - [ ] Red vs Blue, Juggernaut, 1v1 y FBI: ¿siguen la progresión de armas del Gun Game o usan armas fijas? ¿Cómo se gana?
 - [ ] Juggernaut: ¿cuánta vida y qué arma tiene? ¿Quien mata al Juggernaut pasa a serlo?
