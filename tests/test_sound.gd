@@ -9,7 +9,8 @@ const SOUNDS := [
 	"dry_fire", "reload", "pump", "draw", "knife_swing", "knife_hit",
 	"impact_concrete_1", "impact_concrete_2", "impact_concrete_3", "impact_flesh",
 	"step_1", "step_2", "step_3", "step_4", "land", "hurt", "death",
-	"hitmarker", "kill", "level_up", "level_down", "countdown", "go", "win", "ui_click",
+	"hitmarker", "kill", "level_up", "level_down", "countdown", "go", "win", "lose", "ui_click",
+	"voice_1", "voice_2", "voice_3", "voice_4", "voice_5",
 ]
 const WEAPONS := ["usp", "usp_v2", "mac10", "m1897", "akm", "m4a1", "aug", "xm8", "scar", "knife"]
 

@@ -2,6 +2,11 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-019 · 2026-11-21 · Primeros sonidos de terceros: solo CC0 con licencia confirmada
+**Decisión:** se reemplazan los disparos, el aterrizaje y los avisos de partida por grabaciones CC0 (The Free Firearm Sound Library, Kenney Voiceover Pack: Fighter y Jump Landing Sound de OpenGameArt). Los demás sonidos que Connie juntó quedan en espera hasta confirmar su licencia. El generador de D-018 sigue haciendo el resto y ya no pisa los sonidos reemplazados.
+**Motivo:** disparos reales suenan mucho más a la época de Source que los sintetizados, y CC0 no pone condiciones. Las páginas sin licencia escrita, o con autor dudoso, no entran (regla de `CREDITOS.md`).
+**Alternativas descartadas:** meter todos los packs de una vez; usar las recargas de airsoft que solo dicen "Free to use!" sin licencia.
+
 ## D-018 · 2026-11-21 · Sonidos provisionales generados por código
 **Decisión:** los 31 sonidos del prototipo (disparos por tipo de arma, recargas, impactos, pasos, daño, interfaz y avisos del Gun Game) se generan con `tools/audio/generate_sounds.py`, un script de Python sin dependencias, a 22 050 Hz en mono para que suenen ásperos como en la época. Cada arma elige su sonido en su `.tres`, así que cambiarlos por sonidos mejores no requiere tocar código. Hay un control de volumen general en el menú de pausa.
 **Motivo:** no hay ningún pack de sonidos con licencia clara aún, y la regla del repo es que lo que no tiene licencia clara no entra. Generarlos da sonidos 100 % propios ya mismo.

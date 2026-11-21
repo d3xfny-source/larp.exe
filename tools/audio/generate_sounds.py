@@ -117,7 +117,17 @@ def normalize(samples, peak=0.9):
     return [s * peak / m for s in samples]
 
 
+# Sonidos que ya se reemplazaron por grabaciones de terceros (ver docs/CREDITOS.md).
+# El script no los vuelve a escribir para no pisarlas.
+REPLACED = {
+    "shot_pistol", "shot_heavy_pistol", "shot_smg", "shot_rifle", "shot_rifle_light", "shot_shotgun",
+    "land", "go", "win",
+}
+
+
 def save(name, samples, peak=0.9):
+    if name in REPLACED:
+        return
     samples = normalize(samples, peak)
     path = os.path.join(OUT, name + ".wav")
     with wave.open(path, "wb") as f:

@@ -1,8 +1,8 @@
 class_name Sfx
 extends RefCounted
 ## Sonidos de un solo uso. Cada llamada crea un reproductor que se borra solo
-## al terminar. Los sonidos son originales, generados con
-## tools/audio/generate_sounds.py (ver docs/CREDITOS.md).
+## al terminar. Parte de los sonidos son grabaciones CC0 de terceros y el resto se
+## generan con tools/audio/generate_sounds.py (ver docs/CREDITOS.md).
 
 const DIR := "res://assets/sounds/"
 ## Bus de audio de los efectos; su volumen lo cambia Opciones > Ratón, vista y sonido.
