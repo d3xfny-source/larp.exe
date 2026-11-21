@@ -39,7 +39,7 @@ Se definen en el mapa de prototipo en este orden. Cada uno entra en su propio PR
 | --- | --- | --- | --- | --- |
 | 1 | Vida y daño | Puntos de vida, recibir daño, morir, caída al vacío | — | Hecho (0.1.8) |
 | 2 | Reaparición | Puntos de aparición en el mapa, tiempo de espera, protección breve al reaparecer | 1 | Hecho (0.1.9) |
-| 3 | Armas | Arma en mano (modelo de vista), disparo instantáneo (hitscan), cadencia, munición y recarga, retroceso de cámara | 1 | Pendiente |
+| 3 | Armas | Arma en mano (modelo de vista), disparo instantáneo (hitscan), cadencia, munición y recarga, retroceso de cámara | 1 | Armas de fuego hechas (0.1.10); cuchillo pendiente |
 | 4 | Lista de armas | Orden de armas del Gun Game como datos editables, sin tocar código | 3 | Pendiente |
 | 5 | Progresión | Cada baja sube un nivel de arma; la baja con cuchillo baja un nivel a la víctima | 3, 4 | Pendiente |
 | 6 | Partida | Inicio, condición de victoria (baja con la última arma), pantalla de fin y reinicio | 5 | Pendiente |
@@ -57,7 +57,7 @@ Hasta que exista el multijugador, los sistemas 1 a 8 se prueban contra **blancos
 ## Preguntas abiertas
 
 - [ ] ¿Cuántas armas tiene la lista y cuáles? Por ejemplo: pistola, escopeta, subfusil, rifle, francotirador y cuchillo.
-- [ ] ¿Armas con disparo instantáneo, proyectiles o una mezcla?
+- [ ] ¿Armas con disparo instantáneo, proyectiles o una mezcla? Por ahora todas son de disparo instantáneo (D-017).
 - [ ] Red vs Blue, Juggernaut, 1v1 y FBI: ¿siguen la progresión de armas del Gun Game o usan armas fijas? ¿Cómo se gana?
 - [ ] Juggernaut: ¿cuánta vida y qué arma tiene? ¿Quien mata al Juggernaut pasa a serlo?
 - [ ] Hidden and Seek: ¿cuántos buscadores por jugadores?, ¿cuánta vida pierde un buscador al matar a un civil?, ¿cuánto tiempo por jugador?

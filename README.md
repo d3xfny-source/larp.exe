@@ -19,15 +19,21 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 | Shift | Correr |
 | Ctrl o C | Agacharse |
 | V | Noclip (volar atravesando paredes) |
+| Clic izquierdo | Disparar |
+| R | Recargar |
+| 1-9 o rueda del ratón | Cambiar de arma |
+| Q | Volver al arma anterior |
 | K | Reaparecer |
 | Esc | Menú de pausa y opciones: sensibilidad, campo de visión, sombras, SSAO y filtro retro |
 | F1 | Mostrar u ocultar la ayuda |
 | F2 | Activar o quitar el filtro retro |
 
-## Estado actual: fase 1, moverse y mirar
+## Estado actual: fase 1, moverse, mirar y disparar
 
 - Movimiento en primera persona al estilo de los shooters de los 2000: aceleración y fricción clásicas, control en el aire con "strafe", bunny hop solo con arma cuerpo a cuerpo, salto agachado que recoge las piernas, subir escalones y noclip.
 - Mapa de prueba con escalera, rampa suave, rampa demasiado empinada, túnel bajo, bloques de parkour, un edificio y cajas que se pueden empujar.
+- Vida, daño por caída, zonas de daño, muerte y reaparición en ocho puntos del mapa con protección corta.
+- Nueve armas de fuego con disparo instantáneo, recarga y retroceso, y una galería de tiro con blancos de práctica. Las armas se ajustan en `data/weapons/*.tres` desde el Inspector.
 - Texturas de prototipo de 32 px ([Emerald Eel](https://emerald-eel.itch.io/prototyping-textures-32px), CC0) y un filtro de pantalla con viñeta, grano y leve corrimiento de color.
 
 ### Ajustar cómo se siente el movimiento
@@ -64,10 +70,11 @@ Regenerar el mapa de prueba (borra los cambios hechos a mano en `test_map.tscn`)
 godot --headless --script tools/build_test_map.gd
 ```
 
-Ejecutar las pruebas de movimiento, opciones y vida:
+Ejecutar las pruebas de movimiento, opciones, vida y armas:
 
 ```
 godot --headless --script tests/test_movement.gd
 godot --headless --script tests/test_options.gd
 godot --headless --script tests/test_health.gd
+godot --headless --script tests/test_weapons.gd
 ```

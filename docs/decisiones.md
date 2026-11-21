@@ -2,6 +2,10 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-017 · 2026-11-21 · Armas de disparo instantáneo definidas como datos
+**Decisión:** todas las armas de fuego usan disparo instantáneo (hitscan) y sus valores viven en archivos `data/weapons/*.tres` que se editan desde el Inspector. La reserva de balas es infinita (`reserve = -1`). El arma en primera persona se dibuja a un cuarto de su tamaño y a un cuarto de distancia de la cámara para que no atraviese paredes.
+**Motivo:** es como funcionaban los shooters de la época, es lo más fácil de sincronizar en red (el host solo comprueba un rayo) y permite ajustar daño, cadencia o retroceso sin programar. En Gun Game nadie se queda sin balas.
+
 ## D-016 · 2026-11-21 · Reaparecer en el punto más lejano, con protección corta
 **Decisión:** se reaparece en uno de los puntos más alejados de los demás jugadores (al azar entre la mitad más lejana), con 2 s de protección que se pierde al disparar. Reaparecer a mano pasa a la tecla K; la R será recargar, como en los shooters de la época.
 **Motivo:** en Gun Game la partida es rápida y aparecer al lado de alguien es frustrante. La protección evita bajas al aparecer sin servir de escudo para atacar.

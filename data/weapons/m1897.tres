@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/radint_psx_guns/guns/m1897.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"m1897"
+display_name = "Escopeta M1897"
+model = ExtResource("2_model")
+length = 1.0
+damage = 16.0
+head_multiplier = 1.5
+pellets = 8
+max_range = 45.0
+falloff_per_10m = 0.75
+fire_rate = 70.0
+automatic = false
+magazine = 6
+reload_time = 3.6
+draw_time = 0.6
+spread = 4.5
+move_spread = 1.0
+air_spread = 3.0
+bloom_per_shot = 0.0
+recoil_pitch = 5.0
+recoil_yaw = 1.0
+move_speed_factor = 0.9
+view_position = Vector3(0.15, -0.15, -0.62)
+view_rotation = Vector3(0, 3, 0)

@@ -6,6 +6,10 @@ ESPACIO  saltar
 SHIFT  correr
 CTRL / C  agacharse
 V  noclip (volar)
+CLIC  disparar
+R  recargar
+1-9 / RUEDA  cambiar de arma
+Q  arma anterior
 K  reaparecer
 ESC  menú de pausa y opciones
 F1  mostrar u ocultar ayuda
@@ -19,6 +23,8 @@ var _post: ColorRect
 var _damage_flash: ColorRect
 var _health_label: Label
 var _death_label: Label
+var _ammo_label: Label
+var _weapon_label: Label
 var _connected_health: Health
 var _version := str(ProjectSettings.get_setting("application/config/version", "dev"))
 
@@ -88,6 +94,24 @@ func _ready() -> void:
 	_death_label.visible = false
 	add_child(_death_label)
 
+	_ammo_label = Label.new()
+	_ammo_label.name = "Ammo"
+	_ammo_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_ammo_label.position = Vector2(-264, -64)
+	_ammo_label.size = Vector2(240, 48)
+	_style(_ammo_label, 32, Color(1.0, 0.85, 0.2))
+	add_child(_ammo_label)
+
+	_weapon_label = Label.new()
+	_weapon_label.name = "WeaponName"
+	_weapon_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_weapon_label.position = Vector2(-264, -88)
+	_weapon_label.size = Vector2(240, 28)
+	_style(_weapon_label, 16, Color(0.9, 0.9, 0.9))
+	add_child(_weapon_label)
+
 	var pause_menu := PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
@@ -127,6 +151,19 @@ func _process(_delta: float) -> void:
 		var cause := str(_player.last_death.cause) if _player.last_death != null else ""
 		_death_label.text = "HAS MUERTO%s\nreapareces en %.1f s" % [
 			"  //  " + cause.to_upper() if cause != "" else "", _player.get_respawn_time_left()]
+
+	var weapons := _player.weapons
+	if weapons != null and weapons.current != null:
+		_weapon_label.text = weapons.current.display_name.to_upper()
+		if weapons.current.is_melee():
+			_ammo_label.text = ""
+		elif weapons.is_reloading:
+			_ammo_label.text = "RECARGANDO"
+		else:
+			var reserve: int = weapons.get_reserve()
+			_ammo_label.text = "%d / %s" % [weapons.get_mag(), "∞" if reserve < 0 else str(reserve)]
+		_ammo_label.add_theme_color_override("font_color",
+			Color(0.95, 0.2, 0.2) if weapons.get_mag() <= weapons.current.magazine / 4 else Color(1.0, 0.85, 0.2))
 
 	var speed := _player.get_horizontal_speed()
 	_speed_label.text = "%d u/s   %.1f m/s" % [roundi(speed * Player.UNITS_PER_METER), speed]
