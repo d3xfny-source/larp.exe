@@ -12,7 +12,7 @@ const ACTIONS := {
 	"sprint": [KEY_SHIFT],
 	"noclip": [KEY_V],
 	"respawn": [KEY_R],
-	"toggle_mouse": [KEY_ESCAPE],
+	"pause_menu": [KEY_ESCAPE],
 	"toggle_help": [KEY_F1],
 	"toggle_post": [KEY_F2],
 }
