@@ -13,7 +13,8 @@ Q  arma anterior
 K  reaparecer
 ESC  menú de pausa y opciones
 F1  mostrar u ocultar ayuda
-F2  filtro retro"""
+F2  filtro retro
+F3  empezar o terminar el Gun Game"""
 
 var _player: Player
 var _speed_label: Label
@@ -24,6 +25,7 @@ var _damage_flash: ColorRect
 var _health_label: Label
 var _death_label: Label
 var _ammo_label: Label
+var _game_label: Label
 var _weapon_label: Label
 var _connected_health: Health
 var _version := str(ProjectSettings.get_setting("application/config/version", "dev"))
@@ -112,6 +114,15 @@ func _ready() -> void:
 	_style(_weapon_label, 16, Color(0.9, 0.9, 0.9))
 	add_child(_weapon_label)
 
+	_game_label = Label.new()
+	_game_label.name = "GunGame"
+	_game_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_game_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_game_label.position = Vector2(-300, 12)
+	_game_label.size = Vector2(600, 30)
+	_style(_game_label, 18, Color(1.0, 0.85, 0.2))
+	add_child(_game_label)
+
 	var pause_menu := PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
@@ -164,6 +175,15 @@ func _process(_delta: float) -> void:
 			_ammo_label.text = "%d / %s" % [weapons.get_mag(), "∞" if reserve < 0 else str(reserve)]
 		_ammo_label.add_theme_color_override("font_color",
 			Color(0.95, 0.2, 0.2) if weapons.get_mag() <= weapons.current.magazine / 4 else Color(1.0, 0.85, 0.2))
+
+	var mode := get_tree().get_first_node_in_group(&"game_mode") as GunGameMode
+	_game_label.visible = mode != null and mode.is_playing(_player)
+	if _game_label.visible:
+		var level := mode.get_level(_player)
+		var count := mode.ladder.level_count()
+		var next := "ÚLTIMA ARMA: UNA BAJA PARA GANAR" if mode.ladder.is_last_level(level) \
+			else "SIGUIENTE: " + mode.ladder.weapon_at(level + 1).display_name.to_upper()
+		_game_label.text = "GUN GAME  //  NIVEL %d/%d  //  %s" % [level + 1, count, next]
 
 	var speed := _player.get_horizontal_speed()
 	_speed_label.text = "%d u/s   %.1f m/s" % [roundi(speed * Player.UNITS_PER_METER), speed]

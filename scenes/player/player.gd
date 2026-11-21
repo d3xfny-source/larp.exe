@@ -233,6 +233,8 @@ func respawn() -> void:
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
 	_camera_y_ready = false
+	if weapons != null:
+		weapons.refill_all()
 	start_spawn_protection()
 
 

@@ -41,7 +41,7 @@ Se definen en el mapa de prototipo en este orden. Cada uno entra en su propio PR
 | 2 | Reaparición | Puntos de aparición en el mapa, tiempo de espera, protección breve al reaparecer | 1 | Hecho (0.1.9) |
 | 3 | Armas | Arma en mano (modelo de vista), disparo instantáneo (hitscan), cadencia, munición y recarga, retroceso de cámara | 1 | Hecho (0.1.10 armas de fuego, 0.1.11 cuchillo) |
 | 4 | Lista de armas | Orden de armas del Gun Game como datos editables, sin tocar código | 3 | Hecho (0.1.12), orden provisional |
-| 5 | Progresión | Cada baja sube un nivel de arma; la baja con cuchillo baja un nivel a la víctima | 3, 4 | Pendiente |
+| 5 | Progresión | Cada baja sube un nivel de arma; la baja con cuchillo baja un nivel a la víctima | 3, 4 | Hecho (0.1.13) |
 | 6 | Partida | Inicio, condición de victoria (baja con la última arma), pantalla de fin y reinicio | 5 | Pendiente |
 | 7 | HUD de juego | Vida, munición, arma actual y siguiente, nivel, registro de bajas | 1, 3, 5 | Pendiente |
 | 8 | Sonido | Disparos, impactos, pasos, bajas, con estilo de la época | 3 | Pendiente |
@@ -72,6 +72,10 @@ Orden provisional (hasta que Connie decida el definitivo):
 | 8 | AKM |
 | 9 | SCAR-H |
 | 10 | Cuchillo |
+
+## Cómo probarlo ahora
+
+En el mapa de prototipo, **F3** empieza el Gun Game contra los blancos de práctica: se lleva el arma del nivel y el cuchillo, cada baja sube un nivel y una baja con la última arma gana. F3 otra vez vuelve a tener todas las armas.
 
 ## Preguntas abiertas
 
