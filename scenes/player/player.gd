@@ -32,10 +32,16 @@ const UNITS_PER_METER := 1.0 / 0.01905
 
 @export_group("Salto y gravedad")
 @export var gravity := 15.24
-@export var jump_velocity := 5.1
+## Velocidad inicial del salto. 5.45 m/s ≈ 0.97 m de altura.
+@export var jump_velocity := 5.45
 ## Si está activo, saltar justo al tocar el suelo conserva la velocidad (bunny hop).
 ## Si no, al saltar la velocidad horizontal se limita a la de correr.
 @export var allow_bunnyhop := true
+## El bunny hop solo funciona con un arma cuerpo a cuerpo en la mano.
+@export var bunnyhop_requires_melee := true
+## Lo activa el sistema de armas cuando el arma en mano es cuerpo a cuerpo.
+## Se puede marcar a mano en el Inspector para probar el bunny hop.
+@export var melee_equipped := false
 ## Margen para aceptar un salto pulsado un poco antes de tocar el suelo (s).
 @export var jump_buffer_time := 0.1
 
@@ -128,7 +134,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		if _jump_buffer > 0.0:
 			_jump_buffer = 0.0
-			if not allow_bunnyhop:
+			if not can_bunnyhop():
 				_clamp_horizontal(_max_speed())
 			velocity.y = jump_velocity
 			_air_accelerate(wish_dir, wish_speed, delta)
@@ -155,6 +161,11 @@ func _process(delta: float) -> void:
 ## Velocidad horizontal actual en m/s.
 func get_horizontal_speed() -> float:
 	return Vector2(velocity.x, velocity.z).length()
+
+
+## Si ahora mismo saltar conserva la velocidad (bunny hop).
+func can_bunnyhop() -> bool:
+	return allow_bunnyhop and (melee_equipped or not bunnyhop_requires_melee)
 
 
 func set_noclip(enabled: bool) -> void:

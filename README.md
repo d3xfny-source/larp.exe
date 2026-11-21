@@ -26,13 +26,13 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 
 ## Estado actual: fase 1, moverse y mirar
 
-- Movimiento en primera persona al estilo de los shooters de los 2000: aceleración y fricción clásicas, control en el aire con "strafe", bunny hop opcional, salto agachado que recoge las piernas, subir escalones y noclip.
+- Movimiento en primera persona al estilo de los shooters de los 2000: aceleración y fricción clásicas, control en el aire con "strafe", bunny hop solo con arma cuerpo a cuerpo, salto agachado que recoge las piernas, subir escalones y noclip.
 - Mapa de prueba con escalera, rampa suave, rampa demasiado empinada, túnel bajo, bloques de parkour, un edificio y cajas que se pueden empujar.
 - Texturas de prototipo de 32 px ([Emerald Eel](https://emerald-eel.itch.io/prototyping-textures-32px), CC0) y un filtro de pantalla con viñeta, grano y leve corrimiento de color.
 
 ### Ajustar cómo se siente el movimiento
 
-Abre `scenes/player/player.tscn`, selecciona el nodo **Player** y cambia los valores en el Inspector. Están agrupados en Velocidades, Aceleración, Salto y gravedad, Cuerpo y Cámara, y cada uno tiene una descripción al pasar el ratón por encima. Por ejemplo, `allow_bunnyhop` activa o desactiva el bunny hop.
+Abre `scenes/player/player.tscn`, selecciona el nodo **Player** y cambia los valores en el Inspector. Están agrupados en Velocidades, Aceleración, Salto y gravedad, Cuerpo y Cámara, y cada uno tiene una descripción al pasar el ratón por encima. Por ejemplo, `jump_velocity` cambia la altura del salto. El bunny hop solo funciona con arma cuerpo a cuerpo; para probarlo sin armas, marca `melee_equipped`.
 
 ## Documentación
 

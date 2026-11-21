@@ -2,17 +2,34 @@
 
 Primer juego dentro de LARP.EXE y el lugar donde empieza el trabajo jugable. Por ahora todos sus sistemas base se definen y prueban en el **mapa de prototipo** (`scenes/maps/test_map.tscn`). Los mapas propios del juego llegan después.
 
-> **Supuesto a confirmar:** se toma "Gun Game" como el modo clásico de los shooters de los 2000. Todos empiezan con la primera arma de una lista, cada baja te pasa a la siguiente y gana quien consigue una baja con la última. Si la idea es otra, esta ficha se ajusta.
+"Dexgar" es el sobrenombre de Connie, creadora del juego.
 
 ## Concepto
 
 | Campo | Valor |
 | --- | --- |
-| Género | Shooter en primera persona, todos contra todos |
+| Género | Shooter en primera persona con varios modos |
 | Jugadores | 2 a 8, en el servidor de un jugador (ver roadmap, fase 2) |
 | Duración de partida | 5 a 10 minutos |
 | Estética | La de LARP.EXE: 2000-2010, texturas de 32 px, filtro retro |
 | Mapa actual | Mapa de prototipo |
+
+## Modos de juego
+
+| Modo | Jugadores | Equipos | Resumen | Victoria |
+| --- | --- | --- | --- | --- |
+| **FFA** (Gun Game clásico) | 2 o más | Todos contra todos | Todos empiezan con la primera arma de la lista; cada baja da la siguiente | Primera baja con la última arma |
+| **Red vs Blue** | Número par mayor que 2 (4, 6, 8) | Rojo contra azul | Gun Game por equipos | Por definir |
+| **Juggernaut** | 3 o más | Uno contra todos | Un jugador es el Juggernaut (más vida, arma propia) contra el resto | Por definir |
+| **1v1** | Exactamente 2 | Uno contra uno | Duelo | Por definir |
+| **Hidden and Seek** | Por definir | Buscadores contra escondidos | El mapa se llena de NPC civiles con comportamiento simple. Los escondidos imitan a los civiles; los buscadores los cazan y pierden vida si matan a un civil | Escondidos: sobrevivir hasta que acabe el tiempo, que depende del número de jugadores. Buscadores: eliminar a todos antes |
+| **FBI** | Por definir | Agentes del FBI contra insurgentes | Como Red vs Blue, pero con armamento distinto para cada bando | Por definir |
+
+El modo se elige al crear la partida, y el juego avisa si el número de jugadores no cumple sus requisitos.
+
+## Movimiento propio del juego
+
+- **Bunny hop solo con arma cuerpo a cuerpo:** saltar conserva la velocidad solo si el arma en mano es cuerpo a cuerpo. Con cualquier otra arma, cada salto limita la velocidad a la de correr. Está implementado desde 0.1.5 (`melee_equipped` en el jugador); lo activará el sistema de armas.
 
 ## Sistemas base
 
@@ -29,12 +46,19 @@ Se definen en el mapa de prototipo en este orden. Cada uno entra en su propio PR
 | 7 | HUD de juego | Vida, munición, arma actual y siguiente, nivel, registro de bajas | 1, 3, 5 | Pendiente |
 | 8 | Sonido | Disparos, impactos, pasos, bajas, con estilo de la época | 3 | Pendiente |
 | 9 | Multijugador | Todo lo anterior sincronizado en red; el host decide los impactos | Fase 2 del roadmap | Pendiente |
+| 10 | Modos y reglas | Reglas de cada modo como piezas intercambiables, requisitos de jugadores, selección al crear partida | 6, 9 | Pendiente |
+| 11 | Equipos | Bandos, colores, aparición por bando, fuego amigo; armamento distinto por bando (FBI) | 9, 10 | Pendiente |
+| 12 | Juggernaut | Rol especial con más vida y arma propia | 10 | Pendiente |
+| 13 | NPC civiles | Civiles con comportamiento simple (caminar, detenerse, sentarse, huir), penalización al buscador que mata a uno | 1, 10 | Pendiente |
+| 14 | Hidden and Seek | Roles buscador y escondido, tiempo según jugadores, condición de victoria | 11, 13 | Pendiente |
 
 Hasta que exista el multijugador, los sistemas 1 a 8 se prueban contra **blancos de práctica** (muñecos con vida que reaparecen) en el mapa de prototipo.
 
 ## Preguntas abiertas
 
-- [ ] ¿Se confirma el modo Gun Game clásico o es otra idea?
 - [ ] ¿Cuántas armas tiene la lista y cuáles? Por ejemplo: pistola, escopeta, subfusil, rifle, francotirador y cuchillo.
 - [ ] ¿Armas con disparo instantáneo, proyectiles o una mezcla?
-- [ ] ¿Quién es Dexgar? ¿Aparece en el juego, por ejemplo como presentador o en el logo?
+- [ ] Red vs Blue, Juggernaut, 1v1 y FBI: ¿siguen la progresión de armas del Gun Game o usan armas fijas? ¿Cómo se gana?
+- [ ] Juggernaut: ¿cuánta vida y qué arma tiene? ¿Quien mata al Juggernaut pasa a serlo?
+- [ ] Hidden and Seek: ¿cuántos buscadores por jugadores?, ¿cuánta vida pierde un buscador al matar a un civil?, ¿cuánto tiempo por jugador?
+- [ ] FBI: ¿qué armas tiene cada bando?
