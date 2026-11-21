@@ -64,9 +64,10 @@ Regenerar el mapa de prueba (borra los cambios hechos a mano en `test_map.tscn`)
 godot --headless --script tools/build_test_map.gd
 ```
 
-Ejecutar las pruebas de movimiento y de opciones:
+Ejecutar las pruebas de movimiento, opciones y vida:
 
 ```
 godot --headless --script tests/test_movement.gd
 godot --headless --script tests/test_options.gd
+godot --headless --script tests/test_health.gd
 ```

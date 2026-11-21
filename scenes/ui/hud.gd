@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Interfaz mínima: mira, velocímetro, ayuda de controles y filtro retro.
+## Interfaz: mira, vida, velocímetro, ayuda de controles y filtro retro.
 
 const HELP_TEXT := """WASD  moverse
 ESPACIO  saltar
@@ -16,6 +16,10 @@ var _speed_label: Label
 var _status_label: Label
 var _help_label: Label
 var _post: ColorRect
+var _damage_flash: ColorRect
+var _health_label: Label
+var _death_label: Label
+var _connected_health: Health
 var _version := str(ProjectSettings.get_setting("application/config/version", "dev"))
 
 
@@ -28,6 +32,14 @@ func _ready() -> void:
 	material.shader = load("res://assets/shaders/retro_post.gdshader")
 	_post.material = material
 	add_child(_post)
+
+	# Destello rojo al recibir daño.
+	_damage_flash = ColorRect.new()
+	_damage_flash.name = "DamageFlash"
+	_damage_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_damage_flash.color = Color(0.8, 0.0, 0.0, 0.0)
+	add_child(_damage_flash)
 
 	var crosshair := Label.new()
 	crosshair.text = "+"
@@ -58,6 +70,24 @@ func _ready() -> void:
 	_style(_help_label, 14, Color(0.9, 0.9, 0.9, 0.8))
 	add_child(_help_label)
 
+	_health_label = Label.new()
+	_health_label.name = "Health"
+	_health_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_health_label.position = Vector2(24, -64)
+	_health_label.size = Vector2(200, 48)
+	_style(_health_label, 32, Color(1.0, 0.85, 0.2))
+	add_child(_health_label)
+
+	_death_label = Label.new()
+	_death_label.name = "Death"
+	_death_label.set_anchors_preset(Control.PRESET_CENTER)
+	_death_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_death_label.size = Vector2(600, 90)
+	_death_label.position = Vector2(-300, 60)
+	_style(_death_label, 24, Color(0.95, 0.2, 0.2))
+	_death_label.visible = false
+	add_child(_death_label)
+
 	var pause_menu := PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
@@ -81,6 +111,19 @@ func _process(_delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player") as Player
 		if _player == null:
 			return
+	if _connected_health != _player.health:
+		_connected_health = _player.health
+		_connected_health.damaged.connect(_on_player_damaged)
+	_damage_flash.color.a = move_toward(_damage_flash.color.a, 0.0, _delta * 1.5)
+	_health_label.text = "+ %d" % ceili(_player.health.health)
+	_health_label.add_theme_color_override("font_color",
+		Color(0.95, 0.2, 0.2) if _player.health.health <= 25.0 else Color(1.0, 0.85, 0.2))
+	_death_label.visible = _player.is_dead
+	if _player.is_dead:
+		var cause := str(_player.last_death.cause) if _player.last_death != null else ""
+		_death_label.text = "HAS MUERTO%s\nreapareces en %.1f s" % [
+			"  //  " + cause.to_upper() if cause != "" else "", _player.get_respawn_time_left()]
+
 	var speed := _player.get_horizontal_speed()
 	_speed_label.text = "%d u/s   %.1f m/s" % [roundi(speed * Player.UNITS_PER_METER), speed]
 	var flags: PackedStringArray = ["LARP.EXE v%s  //  %d FPS" % [_version, Engine.get_frames_per_second()]]
@@ -89,6 +132,10 @@ func _process(_delta: float) -> void:
 	if _player.is_crouching:
 		flags.append("AGACHADO")
 	_status_label.text = "  ".join(flags)
+
+
+func _on_player_damaged(amount: float, _info: DamageInfo) -> void:
+	_damage_flash.color.a = clampf(_damage_flash.color.a + 0.15 + amount / 200.0, 0.0, 0.55)
 
 
 func _style(label: Label, size: int, color: Color) -> void:

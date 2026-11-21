@@ -24,6 +24,7 @@ func _initialize() -> void:
 	_add_geometry()
 	_add_props()
 	_add_weapon_display()
+	_add_combat_area()
 	_add_player_and_hud()
 
 	var packed := PackedScene.new()
@@ -180,6 +181,14 @@ func _add_geometry() -> void:
 	_box(building, "Window", Vector3(-15, 1.9, -10.9), Vector3(3, 1.2, 1.0), building_mat, CSGShape3D.OPERATION_SUBTRACTION)
 	_box(world, "BuildingFloor", Vector3(-13, 0.01, -16), Vector3(13.4, 0.02, 9.4), _tex("checkers_01"))
 
+	# Pozo de 3 x 3 m que lleva al vacío (zona de muerte al fondo).
+	_box(world, "PitHole", PIT_CENTER + Vector3(0, -0.5, 0), Vector3(3, 1.2, 3), floor_mat, CSGShape3D.OPERATION_SUBTRACTION)
+	var shaft_mat := _tex("black")
+	for side in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
+		var offset: Vector3 = side * 1.75
+		var size := Vector3(0.5, 8, 4) if side.x != 0.0 else Vector3(4, 8, 0.5)
+		_box(world, "PitWall", PIT_CENTER + offset + Vector3(0, -4.5, 0), size, shaft_mat)
+
 
 func _box(parent: Node, box_name: String, pos: Vector3, size: Vector3, material: Material,
 		operation := CSGShape3D.OPERATION_UNION) -> CSGBox3D:
@@ -331,6 +340,79 @@ func _local_aabb(node: Node, xform: Transform3D) -> AABB:
 				result = child_box if not has else result.merge(child_box)
 				has = true
 	return result
+
+
+# --- Zona de combate (vida y daño) --------------------------------------------
+
+const PIT_CENTER := Vector3(-24, 0, -27)
+const HAZARD_CENTER := Vector3(-14, 0, -27)
+const RANGE_TARGETS := [
+	Vector3(16, 0, -22), Vector3(19, 0, -25), Vector3(22, 0, -28),
+	Vector3(25, 0, -25), Vector3(28, 0, -22),
+]
+
+
+## Galería de tiro con blancos de práctica, una zona de daño y un pozo mortal.
+func _add_combat_area() -> void:
+	var area := Node3D.new()
+	area.name = "CombatArea"
+	_add(area)
+
+	# Blancos de práctica mirando hacia la línea de tiro (z = -16).
+	var target_script: Script = load("res://scenes/game/practice_target.gd")
+	for i in RANGE_TARGETS.size():
+		var target := Node3D.new()
+		target.name = "PracticeTarget%d" % i
+		target.set_script(target_script)
+		target.position = RANGE_TARGETS[i]
+		area.add_child(target)
+		target.owner = _root
+	_floor_mark(area, "FiringLine", Vector3(22, 0, -16), Vector3(14, 0.02, 0.3), _tex("yellow"))
+
+	# Zona de daño: 25 de vida por segundo.
+	var hazard := _zone(area, "HazardZone", HAZARD_CENTER + Vector3(0, 1, 0), Vector3(4, 2, 4))
+	hazard.damage_per_second = 25.0
+	_floor_mark(area, "HazardFloor", HAZARD_CENTER, Vector3(4, 0.02, 4), _tex("symbol_skull", Color(1, 0.5, 0.5), false, 1.0))
+
+	# Fondo del pozo: muerte instantánea.
+	var pit := _zone(area, "PitKillZone", PIT_CENTER + Vector3(0, -6, 0), Vector3(3, 2, 3))
+	pit.instant_kill = true
+	pit.cause = &"vacío"
+	_floor_mark(area, "PitEdge", PIT_CENTER, Vector3(4.2, 0.02, 4.2), _tex("symbol_no", Color.WHITE, false, 1.0), true)
+
+
+func _zone(parent: Node, zone_name: String, center: Vector3, size: Vector3) -> DamageZone:
+	var zone := DamageZone.new()
+	zone.name = zone_name
+	zone.position = center
+	parent.add_child(zone)
+	zone.owner = _root
+	var shape := CollisionShape3D.new()
+	shape.name = "Shape"
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	zone.add_child(shape)
+	shape.owner = _root
+	return zone
+
+
+## Marca pintada en el suelo (sin colisión). Con `ring`, se deja hueco el centro.
+func _floor_mark(parent: Node, mark_name: String, center: Vector3, size: Vector3, material: Material, ring := false) -> void:
+	var mark := CSGBox3D.new()
+	mark.name = mark_name
+	mark.position = center + Vector3(0, size.y * 0.5 + 0.002, 0)
+	mark.size = size
+	mark.material = material
+	parent.add_child(mark)
+	mark.owner = _root
+	if ring:
+		var hole := CSGBox3D.new()
+		hole.name = "Hole"
+		hole.size = Vector3(size.x - 1.2, size.y + 0.1, size.z - 1.2)
+		hole.operation = CSGShape3D.OPERATION_SUBTRACTION
+		mark.add_child(hole)
+		hole.owner = _root
 
 
 # --- Jugador ------------------------------------------------------------------
