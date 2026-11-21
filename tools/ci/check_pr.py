@@ -3,7 +3,8 @@
 
 Reglas (ver docs/versionado.md):
   1. El título empieza con "[X.Y.Z] ".
-  2. docs/CHANGELOG.md tiene como primera entrada "## [X.Y.Z] - AAAA-MM-DD".
+  2. El changelog de la serie (docs/changelog/X.Y-*.md) tiene como primera
+     entrada "## [X.Y.Z] - AAAA-MM-DD".
   3. project.godot tiene config/version="X.Y.Z".
   4. X.Y.Z es mayor que la versión de la rama base.
 
@@ -67,21 +68,26 @@ def main() -> int:
     elif version and godot_version != version:
         errors.append(f'project.godot dice config/version="{godot_version}", pero el título del PR dice {version}.')
 
-    changelog_path = ROOT / "docs" / "CHANGELOG.md"
-    if not changelog_path.exists():
-        errors.append("No existe docs/CHANGELOG.md.")
-    else:
-        entries = ENTRY_RE.findall(changelog_path.read_text(encoding="utf-8"))
-        if not entries:
-            errors.append('docs/CHANGELOG.md no tiene ninguna entrada con el formato "## [X.Y.Z] - AAAA-MM-DD".')
-        elif version:
-            if entries[0][0] != version:
-                errors.append(
-                    f'La primera entrada de docs/CHANGELOG.md es [{entries[0][0]}]; debe ser la de este PR, [{version}].'
-                )
-            seen = [entry[0] for entry in entries]
-            if seen.count(version) > 1:
-                errors.append(f"docs/CHANGELOG.md tiene la versión [{version}] repetida.")
+    if version:
+        series = ".".join(version.split(".")[:2])
+        candidates = sorted((ROOT / "docs" / "changelog").glob(f"{series}-*.md"))
+        if not candidates:
+            errors.append(f"No existe el changelog de la serie {series}: se espera docs/changelog/{series}-*.md.")
+        elif len(candidates) > 1:
+            errors.append(f"Hay más de un changelog para la serie {series}: {', '.join(c.name for c in candidates)}.")
+        else:
+            changelog_path = candidates[0]
+            rel = changelog_path.relative_to(ROOT)
+            print(f"Changelog de la serie: {rel}")
+            entries = ENTRY_RE.findall(changelog_path.read_text(encoding="utf-8"))
+            if not entries:
+                errors.append(f'{rel} no tiene ninguna entrada con el formato "## [X.Y.Z] - AAAA-MM-DD".')
+            else:
+                if entries[0][0] != version:
+                    errors.append(f"La primera entrada de {rel} es [{entries[0][0]}]; debe ser la de este PR, [{version}].")
+                seen = [entry[0] for entry in entries]
+                if seen.count(version) > 1:
+                    errors.append(f"{rel} tiene la versión [{version}] repetida.")
 
     if version:
         previous = base_version(base_ref)

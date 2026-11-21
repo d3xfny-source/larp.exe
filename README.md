@@ -36,9 +36,9 @@ Abre `scenes/player/player.tscn`, selecciona el nodo **Player** y cambia los val
 
 ## Documentación
 
-Toda la documentación está en [`docs/`](docs/README.md): [changelog](docs/CHANGELOG.md), [reglas de versionado](docs/versionado.md), [roadmap](docs/roadmap.md), [decisiones](docs/decisiones.md) y [créditos](docs/CREDITOS.md).
+Toda la documentación está en [`docs/`](docs/README.md): [changelog del prototipo](docs/changelog/0.1-prototipo.md), [reglas de versionado](docs/versionado.md), [roadmap](docs/roadmap.md), [decisiones](docs/decisiones.md) y [créditos](docs/CREDITOS.md).
 
-Cada PR lleva la versión en el título, por ejemplo `[0.1.2] Mi cambio`, y actualiza el changelog. GitHub lo comprueba automáticamente.
+Todo el prototipo vive en la serie 0.1.x. Cada PR lleva la versión en el título, por ejemplo `[0.1.4] Mi cambio`, y actualiza el changelog. GitHub lo comprueba automáticamente.
 
 ## Estructura
 
