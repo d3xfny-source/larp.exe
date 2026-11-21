@@ -42,7 +42,7 @@ Se definen en el mapa de prototipo en este orden. Cada uno entra en su propio PR
 | 3 | Armas | Arma en mano (modelo de vista), disparo instantáneo (hitscan), cadencia, munición y recarga, retroceso de cámara | 1 | Hecho (0.1.10 armas de fuego, 0.1.11 cuchillo) |
 | 4 | Lista de armas | Orden de armas del Gun Game como datos editables, sin tocar código | 3 | Hecho (0.1.12), orden provisional |
 | 5 | Progresión | Cada baja sube un nivel de arma; la baja con cuchillo baja un nivel a la víctima | 3, 4 | Hecho (0.1.13) |
-| 6 | Partida | Inicio, condición de victoria (baja con la última arma), pantalla de fin y reinicio | 5 | Pendiente |
+| 6 | Partida | Inicio, condición de victoria (baja con la última arma), pantalla de fin y reinicio | 5 | Hecho (0.1.14) |
 | 7 | HUD de juego | Vida, munición, arma actual y siguiente, nivel, registro de bajas | 1, 3, 5 | Pendiente |
 | 8 | Sonido | Disparos, impactos, pasos, bajas, con estilo de la época | 3 | Pendiente |
 | 9 | Multijugador | Todo lo anterior sincronizado en red; el host decide los impactos | Fase 2 del roadmap | Pendiente |
@@ -75,7 +75,14 @@ Orden provisional (hasta que Connie decida el definitivo):
 
 ## Cómo probarlo ahora
 
-En el mapa de prototipo, **F3** empieza el Gun Game contra los blancos de práctica: se lleva el arma del nivel y el cuchillo, cada baja sube un nivel y una baja con la última arma gana. F3 otra vez vuelve a tener todas las armas.
+En el mapa de prototipo, **F3** empieza el Gun Game contra los blancos de práctica:
+
+1. Todos reaparecen y hay una cuenta atrás de 3 s sin poder disparar.
+2. Se lleva el arma del nivel y el cuchillo; cada baja sube un nivel.
+3. Una baja con la última arma gana. Si se acaban los 10 minutos, gana quien vaya más alto (y si empatan, quien tenga más bajas).
+4. Sale la ventana de fin con el ganador, el tiempo y una tabla de nivel, bajas y muertes. A los 8 s empieza otra partida.
+
+F3 otra vez termina el Gun Game y devuelve todas las armas. La cuenta atrás, el límite de tiempo y la pantalla de fin se ajustan en el nodo **GunGame** del mapa.
 
 ## Preguntas abiertas
 
