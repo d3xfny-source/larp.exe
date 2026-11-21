@@ -22,7 +22,7 @@ Cada PR que se hace merge a `main` es una versión nueva. No hay dos PR con la m
 2. **Changelog:** agrega una sección nueva arriba de todo en el changelog de su serie, con el formato `## [X.Y.Z] - AAAA-MM-DD`. Para el prototipo es [changelog/0.1-prototipo.md](changelog/0.1-prototipo.md). El índice de series está en [CHANGELOG.md](CHANGELOG.md).
 3. **Versión del juego:** cambia `config/version="X.Y.Z"` en `project.godot`. Es la versión que se ve en el HUD del juego.
 4. **Créditos:** si entra cualquier asset o código de terceros, se anota en [CREDITOS.md](CREDITOS.md) con su licencia.
-5. **Pruebas:** `godot --headless --script tests/test_movement.gd` `godot --headless --script tests/test_options.gd` `godot --headless --script tests/test_health.gd` `godot --headless --script tests/test_weapons.gd` y `godot --headless --script tests/test_gun_game.gd` tienen que terminar en "TODAS LAS PRUEBAS PASARON".
+5. **Pruebas:** `godot --headless --script tests/test_movement.gd` `godot --headless --script tests/test_options.gd` `godot --headless --script tests/test_health.gd` `godot --headless --script tests/test_weapons.gd` `godot --headless --script tests/test_gun_game.gd` y `godot --headless --script tests/test_hud.gd` tienen que terminar en "TODAS LAS PRUEBAS PASARON".
 
 ## Comprobación automática
 

@@ -1,5 +1,6 @@
 extends CanvasLayer
-## Interfaz: mira, vida, velocímetro, ayuda de controles y filtro retro.
+## Interfaz del juego: mira dinámica, marcador de impacto, vida, munición,
+## arma y nivel del Gun Game, registro de bajas, velocímetro, ayuda y filtro retro.
 
 const HELP_TEXT := """WASD  moverse
 ESPACIO  saltar
@@ -33,6 +34,13 @@ var _shown_phase := -1
 var _go_timer := 0.0
 var _weapon_label: Label
 var _connected_health: Health
+var _connected_weapons: WeaponHolder
+var _connected_mode: GunGameMode
+var _crosshair: Crosshair
+var _kill_feed: KillFeed
+var _level_label: Label
+var _level_timer := 0.0
+var _help_hint: Label
 var _version := str(ProjectSettings.get_setting("application/config/version", "dev"))
 
 
@@ -54,15 +62,22 @@ func _ready() -> void:
 	_damage_flash.color = Color(0.8, 0.0, 0.0, 0.0)
 	add_child(_damage_flash)
 
-	var crosshair := Label.new()
-	crosshair.text = "+"
-	crosshair.set_anchors_preset(Control.PRESET_CENTER)
-	crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	crosshair.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	crosshair.position -= Vector2(20, 20)
-	crosshair.size = Vector2(40, 40)
-	_style(crosshair, 22, Color(1, 1, 1, 0.85))
-	add_child(crosshair)
+	_crosshair = Crosshair.new()
+	_crosshair.name = "Crosshair"
+	add_child(_crosshair)
+
+	_kill_feed = KillFeed.new()
+	_kill_feed.name = "KillFeed"
+	add_child(_kill_feed)
+
+	_level_label = Label.new()
+	_level_label.name = "LevelUp"
+	_level_label.set_anchors_preset(Control.PRESET_CENTER)
+	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_level_label.position = Vector2(-300, 40)
+	_level_label.size = Vector2(600, 40)
+	_style(_level_label, 26, Color(1.0, 0.85, 0.2))
+	add_child(_level_label)
 
 	_speed_label = Label.new()
 	_speed_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -73,14 +88,22 @@ func _ready() -> void:
 	add_child(_speed_label)
 
 	_status_label = Label.new()
-	_status_label.position = Vector2(16, 12)
-	_style(_status_label, 16, Color(0.95, 0.2, 0.2))
+	_status_label.position = Vector2(16, 10)
+	_style(_status_label, 13, Color(0.95, 0.2, 0.2))
 	add_child(_status_label)
 
+	_help_hint = Label.new()
+	_help_hint.text = "F1  ayuda"
+	_help_hint.position = Vector2(16, 30)
+	_style(_help_hint, 13, Color(0.9, 0.9, 0.9, 0.7))
+	add_child(_help_hint)
+
+	# La ayuda empieza oculta: F1 la muestra.
 	_help_label = Label.new()
 	_help_label.text = HELP_TEXT
-	_help_label.position = Vector2(16, 40)
-	_style(_help_label, 14, Color(0.9, 0.9, 0.9, 0.8))
+	_help_label.position = Vector2(16, 52)
+	_style(_help_label, 14, Color(0.9, 0.9, 0.9, 0.85))
+	_help_label.visible = false
 	add_child(_help_label)
 
 	_health_label = Label.new()
@@ -179,6 +202,18 @@ func _process(_delta: float) -> void:
 	if _connected_health != _player.health:
 		_connected_health = _player.health
 		_connected_health.damaged.connect(_on_player_damaged)
+		_kill_feed.local_player = _player
+	if _connected_weapons != _player.weapons and _player.weapons != null:
+		_connected_weapons = _player.weapons
+		_connected_weapons.hit.connect(func(_t: Health, _a: float, _i: DamageInfo) -> void: _crosshair.flash_hit(false))
+		_connected_weapons.killed.connect(func(_t: Health, _i: DamageInfo) -> void: _crosshair.flash_hit(true))
+	_help_hint.visible = not _help_label.visible
+	_crosshair.visible = not _player.is_dead and not Settings.menu_open
+	if _player.weapons != null and _player.weapons.current != null:
+		_crosshair.dot_only = _player.weapons.current.is_melee()
+		_crosshair.set_spread(_player.weapons.get_current_spread(), Settings.fov)
+	_level_timer = maxf(_level_timer - _delta, 0.0)
+	_level_label.modulate.a = clampf(_level_timer * 2.0, 0.0, 1.0)
 	_damage_flash.color.a = move_toward(_damage_flash.color.a, 0.0, _delta * 1.5)
 	_health_label.text = "+ %d" % ceili(_player.health.health)
 	var health_color := Color(1.0, 0.85, 0.2)
@@ -207,6 +242,9 @@ func _process(_delta: float) -> void:
 			Color(0.95, 0.2, 0.2) if weapons.get_mag() <= weapons.current.magazine / 4 else Color(1.0, 0.85, 0.2))
 
 	var mode := get_tree().get_first_node_in_group(&"game_mode") as GunGameMode
+	if mode != _connected_mode and mode != null:
+		_connected_mode = mode
+		mode.level_changed.connect(_on_level_changed)
 	_update_match(mode, _delta)
 	_game_label.visible = mode != null and mode.is_playing(_player)
 	if _game_label.visible:
@@ -226,6 +264,14 @@ func _process(_delta: float) -> void:
 	if _player.is_spawn_protected():
 		flags.append("PROTEGIDO")
 	_status_label.text = "  ".join(flags)
+
+
+func _on_level_changed(player: Player, level: int) -> void:
+	if player != _player:
+		return
+	var mode := _connected_mode
+	_level_label.text = "NIVEL %d  //  %s" % [level + 1, mode.ladder.weapon_at(level).display_name.to_upper()]
+	_level_timer = 2.0
 
 
 func _update_match(mode: GunGameMode, delta: float) -> void:

@@ -35,6 +35,8 @@ func take_damage(info: DamageInfo) -> float:
 	if health <= 0.0:
 		health = 0.0
 		died.emit(info)
+		if is_inside_tree():
+			get_tree().call_group(&"kill_feed", &"report_death", get_parent(), info)
 	return dealt
 
 
