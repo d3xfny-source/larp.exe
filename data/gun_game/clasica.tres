@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="GunGameLadder" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/gun_game_ladder.gd" id="1_ladder"]
+[ext_resource type="Script" path="res://scripts/game/weapon_data.gd" id="2_data"]
+[ext_resource type="Resource" path="res://data/weapons/usp.tres" id="w_usp"]
+[ext_resource type="Resource" path="res://data/weapons/usp_v2.tres" id="w_usp_v2"]
+[ext_resource type="Resource" path="res://data/weapons/mac10.tres" id="w_mac10"]
+[ext_resource type="Resource" path="res://data/weapons/m1897.tres" id="w_m1897"]
+[ext_resource type="Resource" path="res://data/weapons/xm8.tres" id="w_xm8"]
+[ext_resource type="Resource" path="res://data/weapons/m4a1.tres" id="w_m4a1"]
+[ext_resource type="Resource" path="res://data/weapons/aug.tres" id="w_aug"]
+[ext_resource type="Resource" path="res://data/weapons/akm.tres" id="w_akm"]
+[ext_resource type="Resource" path="res://data/weapons/scar.tres" id="w_scar"]
+[ext_resource type="Resource" path="res://data/weapons/knife.tres" id="w_knife"]
+
+[resource]
+script = ExtResource("1_ladder")
+display_name = "Clásica (provisional)"
+weapons = Array[ExtResource("2_data")]([ExtResource("w_usp"), ExtResource("w_usp_v2"), ExtResource("w_mac10"), ExtResource("w_m1897"), ExtResource("w_xm8"), ExtResource("w_m4a1"), ExtResource("w_aug"), ExtResource("w_akm"), ExtResource("w_scar"), ExtResource("w_knife")])
+kills_per_level = 1
+melee = ExtResource("w_knife")
+melee_steals_level = true
