@@ -2,6 +2,11 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-008 · 2026-11-21 · Texturas de prototipo de Emerald Eel
+**Decisión:** los mapas de prueba usan el pack "Prototyping Textures 32px" (CC0), a 2 m por repetición (cuadrícula de 1 m), proyectado en coordenadas de mundo.
+**Motivo:** 32 px encaja con la estética retro, la cuadrícula de 1 m sirve para medir y la licencia permite cualquier uso. Ver [CREDITOS.md](CREDITOS.md).
+**Reemplaza:** el material de cuadrícula procedural de la versión 0.1.0.
+
 ## D-007 · 2026-11-20 · Documentación centralizada y versionado estricto
 **Decisión:** toda la documentación vive en `docs/`. Cada PR lleva `[X.Y.Z]` en el título, actualiza `docs/CHANGELOG.md` y la versión de `project.godot`, y GitHub lo comprueba automáticamente.
 **Motivo:** poder seguir cada cambio y tener la historia del proyecto ordenada desde el principio.

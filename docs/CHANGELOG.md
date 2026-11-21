@@ -17,6 +17,19 @@ PR: #N · Título del PR
 
 Solo se incluyen las secciones que apliquen.
 
+## [0.1.3] - 2026-11-21
+PR: #4 · Texturas de prototipo en el mapa de prueba
+
+### Agregado
+- Pack "Prototyping Textures 32px" de Emerald Eel (CC0) en `assets/textures/prototype/`, con mipmaps y sin compresión.
+- Shader `proto_texture.gdshader`: proyecta la textura en coordenadas de mundo (sin UVs), con opción de pegarla al objeto para las cajas con física.
+
+### Cambiado
+- El mapa de prueba usa las texturas nuevas: cada tipo de elemento tiene su color (escalera ocre, rampa azul, rampa empinada roja, túnel a cuadros, edificio blanco, cajas amarillas).
+
+### Eliminado
+- El material de cuadrícula procedural (`dev_grid.gdshader`), reemplazado por las texturas.
+
 ## [0.1.2] - 2026-11-20
 PR: #3 · Sistema de documentación y versionado
 
