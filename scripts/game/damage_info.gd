@@ -10,8 +10,10 @@ const CAUSE_HAZARD := &"zona de daño"
 var amount := 0.0
 ## Nodo que causó el daño (un jugador, o null para el mapa).
 var attacker: Node = null
-## Arma o causa del daño, para el registro de bajas.
+## Arma o causa del daño (id del arma o una de las causas de arriba).
 var cause: StringName = &""
+## Nombre para mostrar de la causa ("AKM"); si está vacío se usa `cause`.
+var cause_name := ""
 ## Zona golpeada: &"head", &"body" o &"legs".
 var zone: StringName = &"body"
 var position := Vector3.ZERO

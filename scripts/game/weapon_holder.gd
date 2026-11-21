@@ -144,7 +144,7 @@ func _refill(weapon: WeaponData) -> void:
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	_draw_timer = maxf(_draw_timer - delta, 0.0)
-	_bloom = move_toward(_bloom, 0.0, delta * 6.0)
+	_bloom = move_toward(_bloom, 0.0, delta * 2.5)
 	if current == null or _player == null:
 		return
 
@@ -307,6 +307,7 @@ func _apply_hit(result: Dictionary, origin: Vector3, dir: Vector3, base_damage: 
 		var distance := origin.distance_to(point)
 		var falloff := pow(current.falloff_per_10m, distance / 10.0) if use_falloff else 1.0
 		var info := DamageInfo.make(base_damage * current.get_zone_multiplier(zone) * falloff, current.id, _player)
+		info.cause_name = current.display_name
 		info.zone = zone
 		info.position = point
 		info.direction = dir
