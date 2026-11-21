@@ -23,7 +23,7 @@ func _run() -> void:
 		quit(1)
 		return
 	_weapons = _player.weapons
-	_check(_weapons != null and _weapons.loadout.size() >= 9, "el jugador tiene las 9 armas de fuego")
+	_check(_weapons != null and _weapons.loadout.size() >= 10, "el jugador tiene 9 armas de fuego y el cuchillo")
 	_check(_weapons.current != null and _weapons.current.id == &"usp", "empieza con la USP")
 	_check(_weapons.get_mag() == 12, "la USP tiene 12 balas en el cargador")
 	await _frames(40)
@@ -109,6 +109,31 @@ func _run() -> void:
 		var fired: bool = _weapons.try_fire()
 		await _frames(2)
 		_check(fired and crate.linear_velocity.length() > 0.1, "un disparo empuja una caja (%.2f m/s)" % crate.linear_velocity.length())
+
+	# Cuchillo: cuerpo a cuerpo, brazos animados y bunny hop.
+	_weapons.equip(9)
+	_check(_weapons.current.id == &"knife" and _weapons.current.is_melee(), "la tecla 0 saca el cuchillo")
+	_check(_player.melee_equipped and _player.can_bunnyhop(), "con el cuchillo hay bunny hop")
+	_check(current_scene.find_child("MeleeWeapon", true, false) != null, "el cuchillo se ve en la mano de los brazos")
+	# Espera a que el blanco se levante (lo mató la escopeta).
+	await _frames(int(4.5 * 66))
+	_teleport(target.global_position + Vector3(0, 0.05, 1.1))
+	await _frames(20)
+	_aim_at(target.global_position + Vector3(0, 0.84, 0))
+	_check(_weapons.try_fire(), "el cuchillo ataca")
+	_check(is_equal_approx(100.0 - target_health.health, 40.0), "un corte quita 40 (quitó %.1f)" % (100.0 - target_health.health))
+	await _frames(int(_weapons.current.get_fire_interval() * 66) + 2)
+	_aim_at(target.global_position + Vector3(0, 0.84, 0))
+	_weapons.try_fire(true)
+	_check(target_health.is_dead(), "el ataque fuerte (clic derecho) remata")
+	await _frames(int(4.5 * 66))
+	_teleport(target.global_position + Vector3(0, 0.05, 3.0))
+	await _frames(20)
+	_aim_at(target.global_position + Vector3(0, 0.84, 0))
+	_weapons.try_fire()
+	_check(is_equal_approx(target_health.health, 100.0), "a 3 m el cuchillo no llega")
+	_weapons.equip(0)
+	_check(not _player.melee_equipped, "al guardar el cuchillo se acaba el bunny hop")
 
 	# Muerto o con el menú abierto no se dispara.
 	root.get_node("Settings").menu_open = true

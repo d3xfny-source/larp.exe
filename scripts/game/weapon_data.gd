@@ -60,6 +60,23 @@ enum Kind { HITSCAN, MELEE }
 ## Multiplicador de velocidad del jugador con el arma en mano.
 @export_range(0.5, 1.2) var move_speed_factor := 1.0
 
+@export_group("Cuerpo a cuerpo")
+## Modelo del arma cuerpo a cuerpo; se pone en la mano derecha de los brazos.
+@export var melee_mesh: Mesh
+@export var melee_material: Material
+## Largo real del arma cuerpo a cuerpo en metros.
+@export var melee_length := 0.3
+## Alcance del golpe en metros.
+@export var melee_range := 1.6
+## Daño del ataque secundario (clic derecho), más lento y más fuerte.
+@export var alt_damage := 65.0
+## Ataques secundarios por minuto.
+@export var alt_fire_rate := 60.0
+@export var draw_animation: StringName = &"knife_draw"
+@export var idle_animation: StringName = &"knife_idle"
+@export var attack_animation: StringName = &"knife_hit_01"
+@export var alt_attack_animation: StringName = &"knife_hit_02"
+
 @export_group("Vista en primera persona")
 ## Posición del arma respecto a la cámara (metros: derecha, arriba, adelante = -Z).
 @export var view_position := Vector3(0.16, -0.16, -0.36)

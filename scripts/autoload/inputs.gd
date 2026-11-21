@@ -22,6 +22,7 @@ const ACTIONS := {
 	"weapon_7": [KEY_7],
 	"weapon_8": [KEY_8],
 	"weapon_9": [KEY_9],
+	"weapon_10": [KEY_0],
 	"weapon_last": [KEY_Q],
 	"pause_menu": [KEY_ESCAPE],
 	"toggle_help": [KEY_F1],

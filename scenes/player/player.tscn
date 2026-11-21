@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/game/health.gd" id="2_health"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://data/weapons/aug.tres" id="w_aug"]
 [ext_resource type="Resource" path="res://data/weapons/xm8.tres" id="w_xm8"]
 [ext_resource type="Resource" path="res://data/weapons/scar.tres" id="w_scar"]
+[ext_resource type="Resource" path="res://data/weapons/knife.tres" id="w_knife"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_body"]
 radius = 0.31
@@ -39,4 +40,4 @@ script = ExtResource("2_health")
 
 [node name="Weapons" type="Node3D" parent="Head/Camera"]
 script = ExtResource("3_weapons")
-loadout = Array[ExtResource("3_weapons_data")]([ExtResource("w_usp"), ExtResource("w_usp_v2"), ExtResource("w_mac10"), ExtResource("w_m1897"), ExtResource("w_akm"), ExtResource("w_m4a1"), ExtResource("w_aug"), ExtResource("w_xm8"), ExtResource("w_scar")])
+loadout = Array[ExtResource("3_weapons_data")]([ExtResource("w_usp"), ExtResource("w_usp_v2"), ExtResource("w_mac10"), ExtResource("w_m1897"), ExtResource("w_akm"), ExtResource("w_m4a1"), ExtResource("w_aug"), ExtResource("w_xm8"), ExtResource("w_scar"), ExtResource("w_knife")])

@@ -29,7 +29,7 @@ El modo se elige al crear la partida, y el juego avisa si el número de jugadore
 
 ## Movimiento propio del juego
 
-- **Bunny hop solo con arma cuerpo a cuerpo:** saltar conserva la velocidad solo si el arma en mano es cuerpo a cuerpo. Con cualquier otra arma, cada salto limita la velocidad a la de correr. Está implementado desde 0.1.5 (`melee_equipped` en el jugador); lo activará el sistema de armas.
+- **Bunny hop solo con arma cuerpo a cuerpo:** saltar conserva la velocidad solo si el arma en mano es cuerpo a cuerpo. Con cualquier otra arma, cada salto limita la velocidad a la de correr. Está implementado desde 0.1.5 (`melee_equipped` en el jugador) y desde 0.1.11 lo activa el cuchillo.
 
 ## Sistemas base
 
@@ -39,7 +39,7 @@ Se definen en el mapa de prototipo en este orden. Cada uno entra en su propio PR
 | --- | --- | --- | --- | --- |
 | 1 | Vida y daño | Puntos de vida, recibir daño, morir, caída al vacío | — | Hecho (0.1.8) |
 | 2 | Reaparición | Puntos de aparición en el mapa, tiempo de espera, protección breve al reaparecer | 1 | Hecho (0.1.9) |
-| 3 | Armas | Arma en mano (modelo de vista), disparo instantáneo (hitscan), cadencia, munición y recarga, retroceso de cámara | 1 | Armas de fuego hechas (0.1.10); cuchillo pendiente |
+| 3 | Armas | Arma en mano (modelo de vista), disparo instantáneo (hitscan), cadencia, munición y recarga, retroceso de cámara | 1 | Hecho (0.1.10 armas de fuego, 0.1.11 cuchillo) |
 | 4 | Lista de armas | Orden de armas del Gun Game como datos editables, sin tocar código | 3 | Pendiente |
 | 5 | Progresión | Cada baja sube un nivel de arma; la baja con cuchillo baja un nivel a la víctima | 3, 4 | Pendiente |
 | 6 | Partida | Inicio, condición de victoria (baja con la última arma), pantalla de fin y reinicio | 5 | Pendiente |

@@ -6,9 +6,9 @@ ESPACIO  saltar
 SHIFT  correr
 CTRL / C  agacharse
 V  noclip (volar)
-CLIC  disparar
+CLIC  disparar  (cuchillo: clic derecho, ataque fuerte)
 R  recargar
-1-9 / RUEDA  cambiar de arma
+1-9 / RUEDA  cambiar de arma, 0 cuchillo
 Q  arma anterior
 K  reaparecer
 ESC  menú de pausa y opciones
