@@ -28,7 +28,7 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 
 - Movimiento en primera persona al estilo de los shooters de los 2000: aceleración y fricción clásicas, control en el aire con "strafe", bunny hop opcional, salto agachado que recoge las piernas, subir escalones y noclip.
 - Mapa de prueba con escalera, rampa suave, rampa demasiado empinada, túnel bajo, bloques de parkour, un edificio y cajas que se pueden empujar.
-- Materiales de cuadrícula procedurales (sin imágenes) y un filtro de pantalla con viñeta, grano y leve corrimiento de color.
+- Texturas de prototipo de 32 px ([Emerald Eel](https://emerald-eel.itch.io/prototyping-textures-32px), CC0) y un filtro de pantalla con viñeta, grano y leve corrimiento de color.
 
 ### Ajustar cómo se siente el movimiento
 
@@ -47,7 +47,8 @@ Cada PR lleva la versión en el título, por ejemplo `[0.1.2] Mi cambio`, y actu
 | `scenes/player/` | Jugador y su lógica de movimiento |
 | `scenes/maps/` | Mapas. `test_map.tscn` es el mapa de prueba |
 | `scenes/ui/` | Interfaz (mira, velocímetro, ayuda, filtro retro) |
-| `assets/shaders/` | Material de cuadrícula y filtro de pantalla |
+| `assets/shaders/` | Material de texturas de prototipo y filtro de pantalla |
+| `assets/textures/` | Texturas (ver créditos en `docs/CREDITOS.md`) |
 | `scripts/autoload/` | Registro de controles |
 | `tools/` | Scripts de apoyo, como el generador del mapa de prueba |
 | `tests/` | Pruebas automáticas |

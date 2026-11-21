@@ -8,7 +8,8 @@ extends SceneTree
 ## Si se vuelve a ejecutar este script, los cambios manuales se pierden.
 
 const OUTPUT := "res://scenes/maps/test_map.tscn"
-const DEV_GRID := "res://assets/shaders/dev_grid.gdshader"
+const PROTO_SHADER := "res://assets/shaders/proto_texture.gdshader"
+const PROTO_TEXTURES := "res://assets/textures/prototype/"
 
 var _root: Node3D
 var _materials := {}
@@ -109,11 +110,16 @@ func _add_geometry() -> void:
 	world.use_collision = true
 	_add(world)
 
-	var floor_mat := _grid("floor", Color(0.36, 0.36, 0.35), Color(0.29, 0.29, 0.28), Color(0.21, 0.21, 0.2))
-	var wall_mat := _grid("wall", Color(0.5, 0.44, 0.36), Color(0.41, 0.36, 0.29), Color(0.3, 0.26, 0.21))
-	var orange_mat := _grid("orange", Color(0.78, 0.42, 0.16), Color(0.62, 0.32, 0.12), Color(0.45, 0.22, 0.08))
-	var blue_mat := _grid("blue", Color(0.3, 0.42, 0.58), Color(0.23, 0.33, 0.47), Color(0.16, 0.24, 0.35))
-	var dark_mat := _grid("dark", Color(0.28, 0.28, 0.3), Color(0.22, 0.22, 0.24), Color(0.15, 0.15, 0.17))
+	# Texturas de prototipo de Emerald Eel (CC0), ver docs/CREDITOS.md.
+	var floor_mat := _tex("grey_dark")
+	var wall_mat := _tex("grey")
+	var orange_mat := _tex("orange_ochre")
+	var blue_mat := _tex("blue_persian")
+	var dark_mat := _tex("red_carmine")
+	var pillar_mat := _tex("black")
+	var building_mat := _tex("white", Color(0.85, 0.8, 0.72))
+	var tunnel_mat := _tex("checkers_03")
+	var parkour_mat := _tex("orange", Color(0.9, 0.9, 0.9))
 
 	# Suelo de 64 x 64 m con la cara de arriba en y = 0.
 	_box(world, "Floor", Vector3(0, -0.5, 0), Vector3(64, 1, 64), floor_mat)
@@ -143,9 +149,9 @@ func _add_geometry() -> void:
 	steep.rotation_degrees = Vector3(0, 0, 60.0)
 
 	# Túnel bajo (1 m de alto) que obliga a agacharse.
-	_box(world, "TunnelLeft", Vector3(2.5, 1.5, -14), Vector3(1, 3, 8), wall_mat)
-	_box(world, "TunnelRight", Vector3(5.5, 1.5, -14), Vector3(1, 3, 8), wall_mat)
-	_box(world, "TunnelRoof", Vector3(4, 2.0, -14), Vector3(2, 2, 8), wall_mat)
+	_box(world, "TunnelLeft", Vector3(2.5, 1.5, -14), Vector3(1, 3, 8), tunnel_mat)
+	_box(world, "TunnelRight", Vector3(5.5, 1.5, -14), Vector3(1, 3, 8), tunnel_mat)
+	_box(world, "TunnelRoof", Vector3(4, 2.0, -14), Vector3(2, 2, 8), tunnel_mat)
 
 	# Bloques de parkour a distintas alturas.
 	var parkour := [
@@ -156,22 +162,22 @@ func _add_geometry() -> void:
 		[Vector3(26.5, 2.4, 21), Vector3(2, 4.8, 2)],
 	]
 	for i in parkour.size():
-		_box(world, "Parkour%d" % i, parkour[i][0], parkour[i][1], orange_mat)
+		_box(world, "Parkour%d" % i, parkour[i][0], parkour[i][1], parkour_mat)
 
 	# Columnas.
 	for x: float in [-20.0, -8.0, 8.0, 20.0]:
-		_box(world, "Pillar", Vector3(x, 4, 24), Vector3(1.2, 8, 1.2), dark_mat)
+		_box(world, "Pillar", Vector3(x, 4, 24), Vector3(1.2, 8, 1.2), pillar_mat)
 
 	# Edificio con puerta y ventana.
 	var building := CSGCombiner3D.new()
 	building.name = "Building"
 	world.add_child(building)
 	building.owner = _root
-	_box(building, "Shell", Vector3(-13, 2, -16), Vector3(14, 4, 10), wall_mat)
-	_box(building, "Inside", Vector3(-13, 1.85, -16), Vector3(13.4, 3.7, 9.4), wall_mat, CSGShape3D.OPERATION_SUBTRACTION)
-	_box(building, "Door", Vector3(-9, 1.1, -10.9), Vector3(1.6, 2.2, 1.0), wall_mat, CSGShape3D.OPERATION_SUBTRACTION)
-	_box(building, "Window", Vector3(-15, 1.9, -10.9), Vector3(3, 1.2, 1.0), wall_mat, CSGShape3D.OPERATION_SUBTRACTION)
-	_box(world, "BuildingFloor", Vector3(-13, 0.01, -16), Vector3(13.4, 0.02, 9.4), dark_mat)
+	_box(building, "Shell", Vector3(-13, 2, -16), Vector3(14, 4, 10), building_mat)
+	_box(building, "Inside", Vector3(-13, 1.85, -16), Vector3(13.4, 3.7, 9.4), building_mat, CSGShape3D.OPERATION_SUBTRACTION)
+	_box(building, "Door", Vector3(-9, 1.1, -10.9), Vector3(1.6, 2.2, 1.0), building_mat, CSGShape3D.OPERATION_SUBTRACTION)
+	_box(building, "Window", Vector3(-15, 1.9, -10.9), Vector3(3, 1.2, 1.0), building_mat, CSGShape3D.OPERATION_SUBTRACTION)
+	_box(world, "BuildingFloor", Vector3(-13, 0.01, -16), Vector3(13.4, 0.02, 9.4), _tex("checkers_01"))
 
 
 func _box(parent: Node, box_name: String, pos: Vector3, size: Vector3, material: Material,
@@ -187,15 +193,17 @@ func _box(parent: Node, box_name: String, pos: Vector3, size: Vector3, material:
 	return box
 
 
-func _grid(key: String, base: Color, line: Color, major: Color) -> ShaderMaterial:
+func _tex(texture_name: String, tint := Color.WHITE, object_space := false, meters_per_tile := 2.0) -> ShaderMaterial:
+	var key := "%s_%s_%s_%s" % [texture_name, tint.to_html(), object_space, meters_per_tile]
 	if _materials.has(key):
 		return _materials[key]
 	var mat := ShaderMaterial.new()
-	mat.resource_name = key
-	mat.shader = load(DEV_GRID)
-	mat.set_shader_parameter("base_color", base)
-	mat.set_shader_parameter("line_color", line)
-	mat.set_shader_parameter("major_color", major)
+	mat.resource_name = texture_name
+	mat.shader = load(PROTO_SHADER)
+	mat.set_shader_parameter("albedo_texture", load(PROTO_TEXTURES + texture_name + ".png"))
+	mat.set_shader_parameter("tint", tint)
+	mat.set_shader_parameter("object_space", object_space)
+	mat.set_shader_parameter("meters_per_tile", meters_per_tile)
 	_materials[key] = mat
 	return mat
 
@@ -207,7 +215,7 @@ func _add_props() -> void:
 	props.name = "Props"
 	_add(props)
 
-	var crate_mat := _grid("crate", Color(0.6, 0.45, 0.28), Color(0.45, 0.32, 0.18), Color(0.3, 0.2, 0.1))
+	var crate_mat := _tex("yellow_gold", Color(0.9, 0.9, 0.9), true, 0.8)
 	var positions := [
 		Vector3(-1.0, 0.4, 14), Vector3(0.0, 0.4, 14), Vector3(1.0, 0.4, 14),
 		Vector3(-0.5, 1.2, 14), Vector3(0.5, 1.2, 14),

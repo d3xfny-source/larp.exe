@@ -14,7 +14,7 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 
 | Asset | Autor | Licencia | ¿Exige crédito? | Dónde se usa | Enlace |
 | --- | --- | --- | --- | --- | --- |
-| _Todavía no hay assets de terceros._ | | | | | |
+| Prototyping Textures 32px | Emerald Eel | CC0 / dominio público | No, pero se agradece | `assets/textures/prototype/` (mapas de prueba) | [itch.io](https://emerald-eel.itch.io/prototyping-textures-32px) · [autor](https://emerald-eel.itch.io/) |
 
 ## Herramientas y motor
 
