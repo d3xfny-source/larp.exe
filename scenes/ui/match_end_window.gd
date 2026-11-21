@@ -46,7 +46,8 @@ func _ready() -> void:
 
 	_winner_label = Label.new()
 	_winner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_winner_label.add_theme_font_size_override("font_size", 14)
+	UiFonts.apply(_winner_label, UiFonts.TITLE)
+	_winner_label.add_theme_font_size_override("font_size", 18)
 	body.add_child(_winner_label)
 	_time_label = Label.new()
 	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

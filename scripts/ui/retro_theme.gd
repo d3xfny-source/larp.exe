@@ -18,6 +18,7 @@ const CURSOR_PIXEL_SCALE := 2
 static func build(font_size := 14) -> Theme:
 	var theme := Theme.new()
 	theme.default_font_size = font_size
+	theme.default_font = UiFonts.get_font(UiFonts.MENU)
 
 	var button := _box("windows_button.png", 2, Vector4(8, 4, 8, 4))
 	theme.set_stylebox("normal", "Button", button)

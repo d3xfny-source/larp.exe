@@ -31,7 +31,7 @@ Regla: en la marca solo negro, rojo y blanco hueso; el gris y el azul de Windows
 
 ## Tipografías y UI
 
-Hoy el juego usa la fuente por defecto de Godot en todo; estas son las elegidas, todas de Google Fonts con licencia libre para juegos comerciales (OFL o Apache 2.0, que permiten incluir el archivo en el juego).
+Estas son las fuentes del juego (en `assets/fonts/` desde 0.1.19, cargadas con `scripts/ui/ui_fonts.gd`), todas de Google Fonts con licencia libre para juegos comerciales (OFL o Apache 2.0, que permiten incluir el archivo en el juego).
 
 | Rol | Fuente elegida | Alternativa | Licencia | Dónde |
 | --- | --- | --- | --- | --- |
@@ -117,11 +117,10 @@ También en OpenGameArt, todos CC0: Bullet Decal (ya en el juego desde 0.1.18), 
 
 ## Assets que faltan
 
-Lo más urgente es el modelo de jugador y las fuentes, porque la etapa C (red) necesita ver a los demás y un menú principal. Ordenado por la etapa del roadmap que lo pide.
+Lo más urgente es el modelo de jugador y el logo, porque la etapa C (red) necesita ver a los demás y un menú principal. Ordenado por la etapa del roadmap que lo pide.
 
 | Asset | Para qué | Etapa | Dónde buscar primero |
 | --- | --- | --- | --- |
-| Archivos de las 4 fuentes | Menú principal, HUD, consola | C1 | Google Fonts; Connie los pasa |
 | Logo e ícono de LARP.EXE | Menú principal, ejecutable, Itch.io, Discord | C1 | Hecho por nosotros con las fuentes elegidas |
 | Fondo del menú principal | Pantalla de crear servidor o unirse | C1 | Captura propia del mapa con el filtro retro |
 | Modelo de jugador con animaciones (quieto, caminar, correr, agacharse, saltar, morir) | Ver a los demás jugadores | C2 | Characters PSX y Extras; si no, Quaternius o Kenney |

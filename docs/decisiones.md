@@ -2,6 +2,11 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-021 · 2026-11-21 · Fuentes del juego
+**Decisión:** el juego deja la fuente por defecto de Godot y usa las elegidas en `docs/arte.md`: Oswald en el HUD, el registro de bajas y los menús estilo Windows; Oswald Bold en la vida, la munición y la cuenta atrás; VT323 en los datos (versión, FPS, velocidad); Special Elite solo en títulos cortos (por ahora el ganador en la ventana de fin de partida). Courier Prime entra para las futuras tarjetas tipo diccionario. Todas se cargan desde `scripts/ui/ui_fonts.gd`, y cada carpeta lleva su licencia. Rubik Distressed queda fuera del repo hasta que haga falta.
+**Motivo:** Connie eligió las fuentes al revisar la guía de arte. Son OFL o Apache 2.0, que permiten incluirlas en un juego comercial.
+**Alternativas descartadas:** Rubik Distressed para los títulos; seguir con la fuente de Godot.
+
 ## D-020 · 2026-11-21 · Splash estilo Half-Life 2, provisional
 **Decisión:** el juego arranca con el video "Powered by Godot" estilo Half-Life 2 de enderprism, que se puede saltar con cualquier tecla. Es provisional hasta encontrar o hacer un reemplazo.
 **Motivo:** encaja con la estética de la era Source y su licencia permite usarlo con crédito. Connie sabe que la música es un remix de un tema de Valve y acepta el riesgo mientras el repo sea privado; otros juegos ya lo usan sin problemas según los comentarios de itch.io. Se deja un contacto para pedidos de retiro.
