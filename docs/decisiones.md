@@ -2,6 +2,10 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-016 · 2026-11-21 · Reaparecer en el punto más lejano, con protección corta
+**Decisión:** se reaparece en uno de los puntos más alejados de los demás jugadores (al azar entre la mitad más lejana), con 2 s de protección que se pierde al disparar. Reaparecer a mano pasa a la tecla K; la R será recargar, como en los shooters de la época.
+**Motivo:** en Gun Game la partida es rápida y aparecer al lado de alguien es frustrante. La protección evita bajas al aparecer sin servir de escudo para atacar.
+
 ## D-015 · 2026-11-21 · Vida como componente y zonas de golpe por colisionador
 **Decisión:** la vida es un nodo `Health` que se agrega a cualquier cosa que pueda recibir daño. Cada golpe viaja como `DamageInfo`. Las zonas de golpe (cabeza, cuerpo, piernas) se marcan en cada colisionador con el metadato `hit_zone`, y cada arma decidirá cuánto multiplica cada zona. El daño por caída usa la fórmula clásica de la época (sin daño hasta 11 m/s, mortal a 19,5 m/s).
 **Motivo:** el mismo sistema sirve para jugadores, blancos de práctica y NPC civiles, y en red el host solo tiene que aplicar `DamageInfo` en un sitio.

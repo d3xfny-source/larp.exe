@@ -60,6 +60,8 @@ const UNITS_PER_METER := 1.0 / 0.01905
 @export_group("Vida")
 ## Segundos entre morir y reaparecer.
 @export var respawn_delay := 2.5
+## Segundos sin recibir daño al reaparecer. Se acaba antes si el jugador dispara.
+@export var spawn_protection_time := 2.0
 ## Daño por caída, como en los shooters de la época.
 @export var fall_damage := true
 ## Velocidad de caída (m/s) a partir de la que hay daño (580 u/s ≈ 11 m/s, unos 4 m).
@@ -86,6 +88,7 @@ var _camera_y := 0.0
 var _camera_y_ready := false
 var _spawn_transform: Transform3D
 var _respawn_timer := 0.0
+var _protection_timer := 0.0
 
 @onready var _collider: CollisionShape3D = $Collider
 @onready var _head: Node3D = $Head
@@ -136,6 +139,10 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		_dead_physics(delta)
 		return
+	if _protection_timer > 0.0:
+		_protection_timer -= delta
+		if _protection_timer <= 0.0:
+			end_spawn_protection()
 
 	var input := Vector2.ZERO if Settings.menu_open else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
@@ -201,19 +208,50 @@ func set_noclip(enabled: bool) -> void:
 	velocity = Vector3.ZERO
 
 
+## Reaparece en un punto de aparición del mapa (el más alejado de los demás
+## jugadores) o, si el mapa no tiene, en el punto de inicio.
 func respawn() -> void:
 	is_dead = false
 	_respawn_timer = 0.0
 	health.revive()
 	set_noclip(false)
-	if is_crouching and _stand_space_free(_spawn_transform.origin):
+	var spawn := _spawn_transform
+	var point := SpawnPoint.pick(get_tree(), _other_player_positions())
+	if point != null:
+		spawn = Transform3D(Basis(Vector3.UP, point.get_spawn_yaw()), point.global_position)
+	if is_crouching and _stand_space_free(spawn.origin):
 		is_crouching = false
 		_set_body_height(stand_height)
-	global_position = _spawn_transform.origin
-	_yaw = _spawn_transform.basis.get_euler().y
+	global_position = spawn.origin
+	_yaw = spawn.basis.get_euler().y
 	_pitch = 0.0
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
+	_camera_y_ready = false
+	start_spawn_protection()
+
+
+func start_spawn_protection() -> void:
+	_protection_timer = spawn_protection_time
+	health.invulnerable = _protection_timer > 0.0
+
+
+## Lo llaman las armas al disparar: atacar quita la protección.
+func end_spawn_protection() -> void:
+	_protection_timer = 0.0
+	health.invulnerable = false
+
+
+func is_spawn_protected() -> bool:
+	return _protection_timer > 0.0
+
+
+func _other_player_positions() -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	for node in get_tree().get_nodes_in_group("player"):
+		if node != self and node is Player and not (node as Player).is_dead:
+			result.append((node as Node3D).global_position)
+	return result
 
 
 # --- Vida y muerte -----------------------------------------------------------
