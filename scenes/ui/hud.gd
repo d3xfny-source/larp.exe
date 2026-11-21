@@ -7,7 +7,7 @@ SHIFT  correr
 CTRL / C  agacharse
 V  noclip (volar)
 R  reaparecer
-ESC  soltar el ratón
+ESC  menú de pausa y opciones
 F1  mostrar u ocultar ayuda
 F2  filtro retro"""
 
@@ -58,12 +58,22 @@ func _ready() -> void:
 	_style(_help_label, 14, Color(0.9, 0.9, 0.9, 0.8))
 	add_child(_help_label)
 
+	var pause_menu := PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	add_child(pause_menu)
+	Settings.changed.connect(_apply_settings)
+	_apply_settings()
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_help"):
 		_help_label.visible = not _help_label.visible
 	elif event.is_action_pressed("toggle_post"):
-		_post.visible = not _post.visible
+		Settings.set_value("retro_filter", not Settings.retro_filter)
+
+
+func _apply_settings() -> void:
+	_post.visible = Settings.retro_filter
 
 
 func _process(_delta: float) -> void:

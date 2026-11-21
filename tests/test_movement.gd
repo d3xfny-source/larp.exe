@@ -5,7 +5,7 @@ extends SceneTree
 ## Termina con código 0 si todo pasa y 1 si algo falla.
 
 var _failures := 0
-var _player: Player
+var _player: CharacterBody3D  # Player (sin tipo de clase: el script usa autoloads)
 
 
 func _initialize() -> void:
@@ -15,7 +15,7 @@ func _initialize() -> void:
 func _run() -> void:
 	change_scene_to_file("res://scenes/maps/test_map.tscn")
 	await _frames(10)
-	_player = get_first_node_in_group("player") as Player
+	_player = get_first_node_in_group("player")
 	_check(_player != null, "el jugador existe en el mapa")
 	if _player == null:
 		quit(1)
@@ -27,7 +27,7 @@ func _run() -> void:
 	# Caminar hacia delante.
 	var start := _player.global_position
 	await _hold(["move_forward"], 2.0)
-	var speed := _player.get_horizontal_speed()
+	var speed: float = _player.get_horizontal_speed()
 	_check(_player.global_position.z < start.z - 5.0, "caminar hacia delante mueve al jugador")
 	_check(absf(speed - _player.walk_speed) < 0.2, "velocidad al caminar ≈ %.1f m/s (fue %.2f)" % [_player.walk_speed, speed])
 	await _hold([], 1.0)

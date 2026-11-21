@@ -2,6 +2,10 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-014 · 2026-11-21 · Menú de pausa que no detiene el juego
+**Decisión:** ESC abre un menú de opciones con estilo Windows de los 2000. El mundo sigue corriendo; solo se bloquea el control del jugador. Las opciones se guardan en `user://opciones.cfg` y las maneja el autoload `Settings`.
+**Motivo:** en una partida en red no se puede pausar el mundo para los demás, así que conviene que funcione así desde ahora. El estilo Windows encaja con la estética de la época y con el nombre LARP.EXE.
+
 ## D-013 · 2026-11-21 · Primeros assets de armas y brazos
 **Decisión:** entran al repo Radint's PSX Gun Pack 1, PSX Knives A (Archive-94) y PSX First Person Arms (Drillimpact), solo en los formatos que usa Godot (glb y obj, sin fbx ni blend). La textura de los cuchillos se reduce de 2048 a 512 px, que encaja con el estilo PSX y ocupa menos. Los modelos de armas del pack vienen todos del mismo tamaño, así que la escala se calcula a partir del largo real de cada arma.
 **En espera:** PSX Subway Station, hasta tener licencia clara del autor (ver [CREDITOS.md](CREDITOS.md)).

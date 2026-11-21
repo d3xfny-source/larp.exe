@@ -20,7 +20,7 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 | Ctrl o C | Agacharse |
 | V | Noclip (volar atravesando paredes) |
 | R | Reaparecer |
-| Esc | Soltar el ratón (clic para volver a capturarlo) |
+| Esc | Menú de pausa y opciones: sensibilidad, campo de visión, sombras, SSAO y filtro retro |
 | F1 | Mostrar u ocultar la ayuda |
 | F2 | Activar o quitar el filtro retro |
 
@@ -32,7 +32,7 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 
 ### Ajustar cómo se siente el movimiento
 
-Abre `scenes/player/player.tscn`, selecciona el nodo **Player** y cambia los valores en el Inspector. Están agrupados en Velocidades, Aceleración, Salto y gravedad, Cuerpo y Cámara, y cada uno tiene una descripción al pasar el ratón por encima. Por ejemplo, `jump_velocity` cambia la altura del salto. El bunny hop solo funciona con arma cuerpo a cuerpo; para probarlo sin armas, marca `melee_equipped`.
+Abre `scenes/player/player.tscn`, selecciona el nodo **Player** y cambia los valores en el Inspector. Están agrupados en Velocidades, Aceleración, Salto y gravedad, Cuerpo y Cámara (la sensibilidad y el campo de visión están en el menú de ESC), y cada uno tiene una descripción al pasar el ratón por encima. Por ejemplo, `jump_velocity` cambia la altura del salto. El bunny hop solo funciona con arma cuerpo a cuerpo; para probarlo sin armas, marca `melee_equipped`.
 
 ## Documentación
 
@@ -64,8 +64,9 @@ Regenerar el mapa de prueba (borra los cambios hechos a mano en `test_map.tscn`)
 godot --headless --script tools/build_test_map.gd
 ```
 
-Ejecutar las pruebas de movimiento:
+Ejecutar las pruebas de movimiento y de opciones:
 
 ```
 godot --headless --script tests/test_movement.gd
+godot --headless --script tests/test_options.gd
 ```

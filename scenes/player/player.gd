@@ -58,8 +58,6 @@ const UNITS_PER_METER := 1.0 / 0.01905
 @export var push_force := 8.0
 
 @export_group("Cámara")
-## Radianes por píxel de ratón.
-@export var mouse_sensitivity := 0.0022
 ## Altura bajo la que el jugador reaparece.
 @export var kill_height := -50.0
 
@@ -95,18 +93,21 @@ func _ready() -> void:
 	_spawn_transform.basis = Basis(Vector3.UP, _yaw)
 	global_transform.basis = Basis.IDENTITY
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Settings.changed.connect(_apply_settings)
+	_apply_settings()
 	_update_head(0.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Settings.menu_open:
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
-		_yaw -= motion.relative.x * mouse_sensitivity
-		_pitch = clampf(_pitch - motion.relative.y * mouse_sensitivity, deg_to_rad(-89.0), deg_to_rad(89.0))
+		var sensitivity := Settings.mouse_radians_per_pixel()
+		_yaw -= motion.relative.x * sensitivity
+		_pitch = clampf(_pitch - motion.relative.y * sensitivity, deg_to_rad(-89.0), deg_to_rad(89.0))
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed("toggle_mouse"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed("noclip"):
 		set_noclip(not noclip)
 	elif event.is_action_pressed("respawn"):
@@ -114,7 +115,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input := Vector2.ZERO if Settings.menu_open else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
 	if noclip:
 		_noclip_move(input, delta)
@@ -122,7 +123,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_crouch()
 
-	if Input.is_action_just_pressed("jump"):
+	if _just_pressed("jump"):
 		_jump_buffer = jump_buffer_time
 	else:
 		_jump_buffer = maxf(_jump_buffer - delta, 0.0)
@@ -191,7 +192,7 @@ func respawn() -> void:
 func _max_speed() -> float:
 	if is_crouching:
 		return walk_speed * crouch_speed_factor
-	if Input.is_action_pressed("sprint"):
+	if _pressed("sprint"):
 		return sprint_speed
 	return walk_speed
 
@@ -290,11 +291,11 @@ func _push_rigid_bodies(wish_velocity: Vector3) -> void:
 func _noclip_move(input: Vector2, delta: float) -> void:
 	var look := _head.global_basis
 	var dir := look * Vector3(input.x, 0.0, input.y)
-	if Input.is_action_pressed("jump"):
+	if _pressed("jump"):
 		dir += Vector3.UP
-	if Input.is_action_pressed("crouch"):
+	if _pressed("crouch"):
 		dir += Vector3.DOWN
-	var speed := noclip_speed * (2.0 if Input.is_action_pressed("sprint") else 1.0)
+	var speed := noclip_speed * (2.0 if _pressed("sprint") else 1.0)
 	velocity = dir.normalized() * speed if dir.length() > 0.0 else Vector3.ZERO
 	global_position += velocity * delta
 
@@ -302,7 +303,7 @@ func _noclip_move(input: Vector2, delta: float) -> void:
 # --- Agacharse ----------------------------------------------------------------
 
 func _update_crouch() -> void:
-	var wants := Input.is_action_pressed("crouch")
+	var wants := _pressed("crouch")
 	if wants and not is_crouching:
 		_crouch()
 	elif not wants and is_crouching:
@@ -375,3 +376,16 @@ func _update_head(delta: float) -> void:
 	_head.global_position = Vector3(origin.x, _camera_y, origin.z)
 	_head.global_rotation = Vector3(0.0, _yaw, 0.0)
 	_camera.rotation = Vector3(_pitch, 0.0, 0.0)
+
+
+func _apply_settings() -> void:
+	_camera.fov = Settings.fov
+
+
+## Teclas del jugador; con un menú abierto cuentan como sueltas.
+func _pressed(action: StringName) -> bool:
+	return not Settings.menu_open and Input.is_action_pressed(action)
+
+
+func _just_pressed(action: StringName) -> bool:
+	return not Settings.menu_open and Input.is_action_just_pressed(action)
