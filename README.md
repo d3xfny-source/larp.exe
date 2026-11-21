@@ -49,6 +49,7 @@ Todo el prototipo vive en la serie 0.1.x. Cada PR lleva la versión en el títul
 | `scenes/ui/` | Interfaz (mira, velocímetro, ayuda, filtro retro) |
 | `assets/shaders/` | Material de texturas de prototipo y filtro de pantalla |
 | `assets/textures/` | Texturas (ver créditos en `docs/CREDITOS.md`) |
+| `assets/models/` | Modelos de armas y brazos (ver créditos en `docs/CREDITOS.md`) |
 | `scripts/autoload/` | Registro de controles |
 | `tools/` | Scripts de apoyo, como el generador del mapa de prueba |
 | `tests/` | Pruebas automáticas |

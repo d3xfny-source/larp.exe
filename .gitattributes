@@ -4,3 +4,6 @@
 *.wav binary
 *.glb binary
 *.larp binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary

@@ -2,6 +2,11 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-013 · 2026-11-21 · Primeros assets de armas y brazos
+**Decisión:** entran al repo Radint's PSX Gun Pack 1, PSX Knives A (Archive-94) y PSX First Person Arms (Drillimpact), solo en los formatos que usa Godot (glb y obj, sin fbx ni blend). La textura de los cuchillos se reduce de 2048 a 512 px, que encaja con el estilo PSX y ocupa menos. Los modelos de armas del pack vienen todos del mismo tamaño, así que la escala se calcula a partir del largo real de cada arma.
+**En espera:** PSX Subway Station, hasta tener licencia clara del autor (ver [CREDITOS.md](CREDITOS.md)).
+**Condición:** el repo se mantiene privado mientras contenga archivos originales de Archive-94.
+
 ## D-012 · 2026-11-21 · Bunny hop solo con arma cuerpo a cuerpo y salto más alto
 **Decisión:** el bunny hop solo funciona con un arma cuerpo a cuerpo en la mano. El salto sube de unos 0,89 m a unos 0,97 m (`jump_velocity` 5.1 → 5.45).
 **Motivo:** pedido de Connie tras probar el movimiento: el salto se sentía corto, y el bunny hop libre rompería el equilibrio de los tiroteos.
