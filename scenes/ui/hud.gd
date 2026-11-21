@@ -16,6 +16,7 @@ var _speed_label: Label
 var _status_label: Label
 var _help_label: Label
 var _post: ColorRect
+var _version := str(ProjectSettings.get_setting("application/config/version", "dev"))
 
 
 func _ready() -> void:
@@ -72,7 +73,7 @@ func _process(_delta: float) -> void:
 			return
 	var speed := _player.get_horizontal_speed()
 	_speed_label.text = "%d u/s   %.1f m/s" % [roundi(speed * Player.UNITS_PER_METER), speed]
-	var flags: PackedStringArray = ["LARP.EXE  //  %d FPS" % Engine.get_frames_per_second()]
+	var flags: PackedStringArray = ["LARP.EXE v%s  //  %d FPS" % [_version, Engine.get_frames_per_second()]]
 	if _player.noclip:
 		flags.append("NOCLIP")
 	if _player.is_crouching:
