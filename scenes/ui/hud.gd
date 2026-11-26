@@ -16,6 +16,7 @@ ESC  menú de pausa y opciones
 F1  mostrar u ocultar ayuda
 F2  filtro retro
 F3  empezar o terminar el Gun Game
+F5  cámara en tercera persona
 
 MANDO (DualSense / Xbox)
 STICK IZQ.  moverse   L3  correr

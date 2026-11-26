@@ -26,7 +26,7 @@ La alpha es Dexgar's Classic Gun Game en red entre amigos, con FFA, Red vs Blue 
 | 0.1.20 | Categorías de armas y orden aleatorio por ronda | Hecho |
 | 0.1.21 | Menú principal: crear servidor, unirse por IP, nombre, opciones | Hecho |
 | 0.1.22 | Identidad del menú: logo, ícono y fondo | Hecho |
-| 0.1.23 | Modelo de jugador en tercera persona con animaciones | Pendiente |
+| 0.1.23 | Modelo de jugador en tercera persona con animaciones | Hecho |
 | 0.1.24 – 0.1.29 | Red: jugadores, chat y lista, combate, Gun Game FFA, robustez, builds y guía para jugar con amigos | Pendiente |
 | — | Prueba 1 con amigos (FFA) | Pendiente |
 | 0.1.30 – 0.1.32 | Sistema de modos, Red vs Blue y 1v1 | Pendiente |

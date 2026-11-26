@@ -29,6 +29,7 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 | F1 | Mostrar u ocultar la ayuda |
 | F2 | Activar o quitar el filtro retro |
 | F3 | Empezar o terminar el Gun Game contra los blancos de práctica |
+| F5 | Cámara en tercera persona (para ver el cuerpo del jugador) |
 
 ### Mando (DualSense de PS5, DualShock 4 o Xbox)
 
