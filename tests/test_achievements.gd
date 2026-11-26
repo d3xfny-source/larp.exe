@@ -150,6 +150,10 @@ func _test_specials(achievements: Node) -> void:
 		player.respawn()
 		await _frames(2)
 	_check(achievements.is_unlocked("bsod"), "morir 7 veces en una partida desbloquea Pantalla azul de la muerte")
+	var gag := current_scene.find_children("BsodGag", "", true, false)
+	_check(gag.size() == 1 and gag[0].find_child("Blue", true, false) != null, "sale la pantalla azul con la carita feliz")
+	await create_timer(2.6).timeout
+	_check(current_scene.find_children("BsodGag", "", true, false).is_empty(), "la pantalla azul se va sola")
 
 	# Jedi, Speedrun y Lag Master: ganar rápido, a cuchillo y con pocos FPS.
 	mode.restart()

@@ -60,6 +60,10 @@ func _exit_tree() -> void:
 
 
 func show_achievement(achievement: Dictionary) -> void:
+	if achievement.get("id") == "bsod":
+		var gag := BsodGag.new()
+		gag.name = "BsodGag"
+		add_child(gag)
 	_queue.append(achievement)
 	if not _window.visible:
 		_next()
