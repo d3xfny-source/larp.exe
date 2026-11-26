@@ -15,6 +15,10 @@ var _volume: HSlider
 var _volume_value: Label
 var _shadow_buttons: Array[CheckBox] = []
 var _ssao: CheckBox
+var _joy_sens: HSlider
+var _joy_sens_value: Label
+var _joy_invert: CheckBox
+var _vibration: CheckBox
 var _retro: CheckBox
 var _continue: Button
 var _syncing := false
@@ -48,6 +52,15 @@ func _ready() -> void:
 	Settings.changed.connect(_sync_from_settings)
 	_sync_from_settings()
 	close()
+
+
+func _input(event: InputEvent) -> void:
+	# Círculo (B en Xbox) cierra el menú, como en consola. Va en _input para
+	# que el botón con el foco no se lo quede.
+	var joy := event as InputEventJoypadButton
+	if visible and joy != null and joy.pressed and joy.button_index == JOY_BUTTON_B:
+		close()
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -124,6 +137,15 @@ func _build_window() -> void:
 	_volume = vol[0]
 	_volume_value = vol[1]
 	_volume.value_changed.connect(func(v: float) -> void: _change("volume", v))
+
+	# Mando.
+	var pad := _group(body, "Mando")
+	var joy := _slider_row(pad, "Sensibilidad", 0.2, 3.0, 0.1)
+	_joy_sens = joy[0]
+	_joy_sens_value = joy[1]
+	_joy_sens.value_changed.connect(func(v: float) -> void: _change("joy_sensitivity", v))
+	_joy_invert = _check(pad, "Invertir vista vertical", "joy_invert_y")
+	_vibration = _check(pad, "Vibración", "vibration")
 
 	# Gráficos.
 	var gfx := _group(body, "Gráficos")
@@ -248,6 +270,10 @@ func _sync_from_settings() -> void:
 	_shadow_buttons[Settings.shadows].button_pressed = true
 	_ssao.button_pressed = Settings.ssao
 	_retro.button_pressed = Settings.retro_filter
+	_joy_sens.value = Settings.joy_sensitivity
+	_joy_sens_value.text = "%.1f" % Settings.joy_sensitivity
+	_joy_invert.button_pressed = Settings.joy_invert_y
+	_vibration.button_pressed = Settings.vibration
 	_syncing = false
 
 

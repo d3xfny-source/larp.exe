@@ -17,7 +17,15 @@ const DEFAULTS := {
 	"ssao": true,
 	"retro_filter": true,
 	"volume": 0.8,
+	"joy_sensitivity": 1.0,
+	"joy_invert_y": false,
+	"vibration": true,
 }
+
+## Giro máximo con el stick derecho a fondo y sensibilidad 1, en grados por segundo.
+const JOY_TURN_SPEED := 200.0
+## El giro vertical es un poco más lento, como en los shooters de consola.
+const JOY_PITCH_FACTOR := 0.7
 
 var sensitivity: float = DEFAULTS.sensitivity
 var fov: float = DEFAULTS.fov
@@ -26,6 +34,10 @@ var ssao: bool = DEFAULTS.ssao
 var retro_filter: bool = DEFAULTS.retro_filter
 ## Volumen general de 0 a 1.
 var volume: float = DEFAULTS.volume
+## Mando: sensibilidad del stick derecho, invertir vertical y vibración.
+var joy_sensitivity: float = DEFAULTS.joy_sensitivity
+var joy_invert_y: bool = DEFAULTS.joy_invert_y
+var vibration: bool = DEFAULTS.vibration
 
 ## Verdadero mientras un menú tiene el control: el jugador no se mueve ni mira.
 var menu_open := false
@@ -41,6 +53,15 @@ func _ready() -> void:
 
 func mouse_radians_per_pixel() -> float:
 	return sensitivity * SENSITIVITY_SCALE
+
+
+## Hace vibrar todos los mandos conectados (si la vibración está activa).
+## weak y strong van de 0 a 1 (motor fino y motor fuerte).
+func vibrate(weak: float, strong: float, duration: float) -> void:
+	if not vibration:
+		return
+	for device in Input.get_connected_joypads():
+		Input.start_joy_vibration(device, clampf(weak, 0.0, 1.0), clampf(strong, 0.0, 1.0), duration)
 
 
 func set_value(key: String, value: Variant) -> void:
@@ -68,6 +89,7 @@ func load_settings() -> void:
 	fov = clampf(fov, 60.0, 110.0)
 	shadows = clampi(shadows, Shadows.OFF, Shadows.HIGH)
 	volume = clampf(volume, 0.0, 1.0)
+	joy_sensitivity = clampf(joy_sensitivity, 0.2, 3.0)
 
 
 func save_settings() -> void:

@@ -1,6 +1,10 @@
 extends Node
 ## Registra los controles del juego al arrancar.
 ## Se usan teclas físicas, así que funcionan igual en teclados QWERTY, AZERTY o en español.
+##
+## Mando: cualquier mando que Godot reconozca (DualSense de PS5, DualShock 4,
+## Xbox…). Los botones usan la posición estándar de Godot/SDL, así que en un
+## DualSense A = Cruz, B = Círculo, X = Cuadrado e Y = Triángulo.
 
 const ACTIONS := {
 	"move_forward": [KEY_W],
@@ -38,6 +42,40 @@ const MOUSE_ACTIONS := {
 }
 
 
+## Botones del mando (nombres de PlayStation entre paréntesis).
+const JOY_BUTTONS := {
+	"jump": [JOY_BUTTON_A],                      # Cruz
+	"crouch": [JOY_BUTTON_B, JOY_BUTTON_RIGHT_STICK],  # Círculo o R3
+	"reload": [JOY_BUTTON_X],                    # Cuadrado
+	"weapon_last": [JOY_BUTTON_Y],               # Triángulo
+	"sprint": [JOY_BUTTON_LEFT_STICK],           # L3
+	"weapon_next": [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_RIGHT],  # R1 o derecha
+	"weapon_prev": [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_DPAD_LEFT],    # L1 o izquierda
+	"weapon_melee": [JOY_BUTTON_DPAD_DOWN],      # Abajo: arma cuerpo a cuerpo
+	"pause_menu": [JOY_BUTTON_START],            # Options
+	"toggle_help": [JOY_BUTTON_BACK],            # Create
+	"toggle_gun_game": [JOY_BUTTON_TOUCHPAD],    # Panel táctil (clic)
+}
+
+## Ejes del mando: [eje, dirección (-1 o 1)].
+const JOY_AXES := {
+	"move_left": [JOY_AXIS_LEFT_X, -1.0],
+	"move_right": [JOY_AXIS_LEFT_X, 1.0],
+	"move_forward": [JOY_AXIS_LEFT_Y, -1.0],
+	"move_back": [JOY_AXIS_LEFT_Y, 1.0],
+	"look_left": [JOY_AXIS_RIGHT_X, -1.0],
+	"look_right": [JOY_AXIS_RIGHT_X, 1.0],
+	"look_up": [JOY_AXIS_RIGHT_Y, -1.0],
+	"look_down": [JOY_AXIS_RIGHT_Y, 1.0],
+	"fire": [JOY_AXIS_TRIGGER_RIGHT, 1.0],       # R2
+	"alt_fire": [JOY_AXIS_TRIGGER_LEFT, 1.0],    # L2
+}
+
+## Zona muerta de los sticks (los gatillos usan TRIGGER_DEADZONE).
+const STICK_DEADZONE := 0.15
+const TRIGGER_DEADZONE := 0.3
+
+
 func _enter_tree() -> void:
 	for action: String in ACTIONS:
 		if InputMap.has_action(action):
@@ -54,4 +92,29 @@ func _enter_tree() -> void:
 		for button: MouseButton in MOUSE_ACTIONS[action]:
 			var event := InputEventMouseButton.new()
 			event.button_index = button
+			InputMap.action_add_event(action, event)
+	_add_joypad_events()
+
+
+func _add_joypad_events() -> void:
+	for action: String in JOY_BUTTONS:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		for button: JoyButton in JOY_BUTTONS[action]:
+			var event := InputEventJoypadButton.new()
+			event.button_index = button
+			event.device = -1  # Cualquier mando.
+			if not InputMap.action_has_event(action, event):
+				InputMap.action_add_event(action, event)
+	for action: String in JOY_AXES:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		var axis: JoyAxis = JOY_AXES[action][0]
+		var trigger := axis == JOY_AXIS_TRIGGER_LEFT or axis == JOY_AXIS_TRIGGER_RIGHT
+		InputMap.action_set_deadzone(action, TRIGGER_DEADZONE if trigger else STICK_DEADZONE)
+		var event := InputEventJoypadMotion.new()
+		event.axis = axis
+		event.axis_value = JOY_AXES[action][1]
+		event.device = -1
+		if not InputMap.action_has_event(action, event):
 			InputMap.action_add_event(action, event)
