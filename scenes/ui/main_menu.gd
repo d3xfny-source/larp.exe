@@ -3,7 +3,7 @@ extends Control
 ## Menú principal: nombre del jugador, crear servidor, unirse por dirección,
 ## practicar sin red, opciones y salir. Estilo Windows retro como el menú de
 ## pausa; se maneja con ratón, teclado o mando (cruceta y Cruz).
-## El logo es texto hasta la 0.1.22, que trae el logo y el fondo definitivos.
+## Logo, ícono y fondo: assets/branding/, generados con tools/art/make_branding.py (D-027).
 
 ## Más chico que el menú de pausa para que la ventana entre entera a 720p.
 const UI_SCALE := 1.5
@@ -13,6 +13,8 @@ const ASPHALT := Color("#2A2A2D")
 const BONE := Color("#E8E2D4")
 const SIGNAL_RED := Color("#F23333")
 ## Logos de la franja de abajo, de izquierda a derecha.
+const LOGO := "res://assets/branding/logo.png"
+const BACKGROUND := "res://assets/branding/menu_background.jpg"
 const LOGOS := ["res://assets/logos/godot_source_like/godot_color_white.png"]
 
 var _window: PanelContainer
@@ -97,9 +99,19 @@ func _build_background() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
+	# Captura del mapa en duotono negro y rojo.
+	if ResourceLoader.exists(BACKGROUND):
+		var picture := TextureRect.new()
+		picture.name = "Background"
+		picture.texture = load(BACKGROUND)
+		picture.set_anchors_preset(Control.PRESET_FULL_RECT)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(picture)
 	# Franja de asfalto detrás del título, como un cartel de servidor de la época.
 	var band := ColorRect.new()
-	band.color = ASPHALT
+	band.color = Color(ASPHALT, 0.82)
 	band.anchor_right = 1.0
 	band.anchor_top = 0.5
 	band.anchor_bottom = 0.5
@@ -126,16 +138,26 @@ func _build_title() -> void:
 	box.offset_top = -92
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 0)
-	box.add_child(row)
-	for part in [["LARP", BONE], [".EXE", SIGNAL_RED]]:
-		var label := Label.new()
-		label.text = part[0]
-		UiFonts.apply(label, UiFonts.TITLE)
-		label.add_theme_font_size_override("font_size", 96)
-		label.add_theme_color_override("font_color", part[1])
-		row.add_child(label)
+	if ResourceLoader.exists(LOGO):
+		var logo := TextureRect.new()
+		logo.name = "Logo"
+		logo.texture = load(LOGO)
+		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		logo.custom_minimum_size = Vector2(560, 560.0 * logo.texture.get_height() / logo.texture.get_width())
+		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(logo)
+	else:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 0)
+		box.add_child(row)
+		for part in [["LARP", BONE], [".EXE", SIGNAL_RED]]:
+			var label := Label.new()
+			label.text = part[0]
+			UiFonts.apply(label, UiFonts.TITLE)
+			label.add_theme_font_size_override("font_size", 96)
+			label.add_theme_color_override("font_color", part[1])
+			row.add_child(label)
 	var subtitle := Label.new()
 	subtitle.text = "DEXGAR'S CLASSIC GUN GAME"
 	UiFonts.apply(subtitle, UiFonts.HUD)

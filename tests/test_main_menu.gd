@@ -30,6 +30,10 @@ func _run() -> void:
 	await _frames(10)
 	_check(current_scene != null and current_scene.name == "MainMenu", "se abre el menú principal")
 	var menu: Node = current_scene
+	_check(menu.has_node("Background") and menu.find_child("Logo", true, false) != null, "el menú tiene el fondo y el logo de LARP.EXE")
+	var icon_path: String = ProjectSettings.get_setting("application/config/icon")
+	_check(icon_path == "res://assets/branding/icon.png" and ResourceLoader.exists(icon_path), "el ícono del juego es el de LARP.EXE")
+	_check(FileAccess.file_exists("res://assets/branding/icon.ico"), "hay ícono .ico para el ejecutable de Windows")
 
 	# Nombre.
 	menu._name.text = "  Dexgar  "
