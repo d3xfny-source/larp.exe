@@ -9,6 +9,7 @@
 script = ExtResource("1_data")
 id = &"aug"
 display_name = "AUG"
+category = 3
 model = ExtResource("2_model")
 length = 0.79
 damage = 31.0

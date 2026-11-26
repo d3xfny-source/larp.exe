@@ -19,9 +19,9 @@ Primer juego dentro de LARP.EXE y el lugar donde empieza el trabajo jugable. Por
 | Modo | Jugadores | Equipos | Resumen | Victoria |
 | --- | --- | --- | --- | --- |
 | **FFA** (Gun Game clásico) | 2 o más | Todos contra todos | Todos empiezan con la primera arma de la lista; cada baja da la siguiente | Primera baja con la última arma |
-| **Red vs Blue** | Número par mayor que 2 (4, 6, 8) | Rojo contra azul | Gun Game por equipos | Por definir |
+| **Red vs Blue** | Número par mayor que 2 (4, 6, 8) | Rojo contra azul | Cada equipo recibe un set de armas aleatorio | Gana el equipo con más bajas |
 | **Juggernaut** | 3 o más | Uno contra todos | Un jugador es el Juggernaut (más vida, arma propia) contra el resto | Por definir |
-| **1v1** | Exactamente 2 | Uno contra uno | Duelo | Por definir |
+| **1v1** | Exactamente 2 | Uno contra uno | Duelo de Gun Game | Al mejor de 3 rondas |
 | **Hidden and Seek** | Por definir | Buscadores contra escondidos | El mapa se llena de NPC civiles con comportamiento simple. Los escondidos imitan a los civiles; los buscadores los cazan y pierden vida si matan a un civil | Escondidos: sobrevivir hasta que acabe el tiempo, que depende del número de jugadores. Buscadores: eliminar a todos antes |
 | **FBI** | Por definir | Agentes del FBI contra insurgentes | Como Red vs Blue, pero con armamento distinto para cada bando | Por definir |
 
@@ -40,7 +40,7 @@ Se definen en el mapa de prototipo en este orden. Cada uno entra en su propio PR
 | 1 | Vida y daño | Puntos de vida, recibir daño, morir, caída al vacío | — | Hecho (0.1.8) |
 | 2 | Reaparición | Puntos de aparición en el mapa, tiempo de espera, protección breve al reaparecer | 1 | Hecho (0.1.9) |
 | 3 | Armas | Arma en mano (modelo de vista), disparo instantáneo (hitscan), cadencia, munición y recarga, retroceso de cámara | 1 | Hecho (0.1.10 armas de fuego, 0.1.11 cuchillo) |
-| 4 | Lista de armas | Orden de armas del Gun Game como datos editables, sin tocar código | 3 | Hecho (0.1.12), orden provisional |
+| 4 | Lista de armas | Orden de armas del Gun Game como datos editables, sin tocar código | 3 | Hecho (0.1.12); orden aleatorio por categorías en 0.1.20 |
 | 5 | Progresión | Cada baja sube un nivel de arma; la baja con cuchillo baja un nivel a la víctima | 3, 4 | Hecho (0.1.13) |
 | 6 | Partida | Inicio, condición de victoria (baja con la última arma), pantalla de fin y reinicio | 5 | Hecho (0.1.14) |
 | 7 | HUD de juego | Vida, munición, arma actual y siguiente, nivel, registro de bajas | 1, 3, 5 | Hecho (0.1.15) |
@@ -58,37 +58,41 @@ Hasta que exista el multijugador, los sistemas 1 a 8 se prueban contra **blancos
 
 La lista vive en `data/gun_game/clasica.tres`. Para cambiarla, ábrela en Godot y, en el Inspector, arrastra armas de `data/weapons/` a **Weapons** y ordénalas. Quien consigue una baja con la última arma gana. También se puede cambiar cuántas bajas hacen falta para subir de nivel, el arma cuerpo a cuerpo que se lleva siempre y si una baja con ella baja un nivel a la víctima.
 
-Orden provisional (hasta que Connie decida el definitivo):
+Cada arma tiene una **categoría** (campo *Category* en su `.tres`): Pistol, SMG, Shotgun, Automatic Rifle, Rifle o Melee. Con **Shuffle Each Round** activo, cada ronda sortea un orden nuevo (D-022 y D-023):
 
-| Nivel | Arma |
+- Las categorías siguen siempre el orden de **Category Order**: Pistol → SMG → Shotgun → Automatic Rifle → Rifle → Melee.
+- Dentro de cada categoría, el orden es al azar. Salen todas las armas de la lista, cada una una vez.
+- El cuchillo es siempre el último nivel, además de llevarse siempre en mano.
+- El sorteo usa una semilla: la misma semilla da el mismo orden, así el host podrá mandarlo a los clientes en red.
+
+Con *Shuffle Each Round* apagado se usa el orden de **Weapons** tal cual.
+
+| Categoría | Armas |
 | --- | --- |
-| 1 | USP |
-| 2 | USP Táctica |
-| 3 | MAC-10 |
-| 4 | Escopeta M1897 |
-| 5 | XM8 |
-| 6 | M4A1 |
-| 7 | AUG |
-| 8 | AKM |
-| 9 | SCAR-H |
-| 10 | Cuchillo |
+| Pistol | USP, USP Táctica |
+| SMG | MAC-10 |
+| Shotgun | Escopeta M1897 |
+| Automatic Rifle | XM8, M4A1, AUG, AKM |
+| Rifle | SCAR-H |
+| Melee | Cuchillo |
 
 ## Cómo probarlo ahora
 
 En el mapa de prototipo, **F3** empieza el Gun Game contra los blancos de práctica:
 
 1. Todos reaparecen y hay una cuenta atrás de 3 s sin poder disparar.
-2. Se lleva el arma del nivel y el cuchillo; cada baja sube un nivel.
+2. Se sortea el orden de armas de la ronda. Se lleva el arma del nivel y el cuchillo; cada baja sube un nivel y suena el aviso de subir de nivel.
 3. Una baja con la última arma gana. Si se acaban los 10 minutos, gana quien vaya más alto (y si empatan, quien tenga más bajas).
-4. Sale la ventana de fin con el ganador, el tiempo y una tabla de nivel, bajas y muertes. A los 8 s empieza otra partida.
+4. Sale la ventana de fin con el ganador, el tiempo y una tabla de nivel, bajas y muertes. A los 8 s empieza otra partida, con un orden de armas nuevo.
 
 F3 otra vez termina el Gun Game y devuelve todas las armas. La cuenta atrás, el límite de tiempo y la pantalla de fin se ajustan en el nodo **GunGame** del mapa.
 
 ## Preguntas abiertas
 
-- [ ] ¿Cuántas armas tiene la lista y en qué orden? Hay una lista provisional de 10 niveles (arriba).
+- [x] ¿Cuántas armas tiene la lista y en qué orden? Las 10 armas, en orden aleatorio por categorías y el cuchillo al final (D-022, D-023).
 - [ ] ¿Armas con disparo instantáneo, proyectiles o una mezcla? Por ahora todas son de disparo instantáneo (D-017).
-- [ ] Red vs Blue, Juggernaut, 1v1 y FBI: ¿siguen la progresión de armas del Gun Game o usan armas fijas? ¿Cómo se gana?
+- [x] Red vs Blue: set de armas aleatorio por equipo, gana el equipo con más bajas. 1v1: al mejor de 3 rondas de Gun Game.
+- [ ] Juggernaut y FBI: ¿siguen la progresión de armas del Gun Game o usan armas fijas? ¿Cómo se gana?
 - [ ] Juggernaut: ¿cuánta vida y qué arma tiene? ¿Quien mata al Juggernaut pasa a serlo?
 - [ ] Hidden and Seek: ¿cuántos buscadores por jugadores?, ¿cuánta vida pierde un buscador al matar a un civil?, ¿cuánto tiempo por jugador?
 - [ ] FBI: ¿qué armas tiene cada bando?

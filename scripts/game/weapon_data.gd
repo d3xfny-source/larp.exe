@@ -4,6 +4,12 @@ extends Resource
 ## puede editar desde el Inspector de Godot sin tocar código.
 
 enum Kind { HITSCAN, MELEE }
+## Categoría del arma. El Gun Game sortea el orden de cada ronda por categorías
+## (ver GunGameLadder.category_order). Un arma cuerpo a cuerpo es MELEE.
+enum Category { PISTOL, SMG, SHOTGUN, AUTOMATIC_RIFLE, RIFLE, MELEE }
+
+## Nombres de las categorías, en el mismo orden que el enum.
+const CATEGORY_NAMES: PackedStringArray = ["Pistol", "SMG", "Shotgun", "Automatic Rifle", "Rifle", "Melee"]
 
 @export_group("General")
 ## Identificador corto y único (por ejemplo "akm"). Lo usa la lista del Gun Game.
@@ -11,6 +17,7 @@ enum Kind { HITSCAN, MELEE }
 ## Nombre que se ve en el HUD y en el registro de bajas.
 @export var display_name := ""
 @export var kind: Kind = Kind.HITSCAN
+@export var category: Category = Category.PISTOL
 ## Modelo del arma (vista en primera persona y en el mundo).
 @export var model: PackedScene
 ## Largo real del arma en metros; el modelo se escala a este tamaño.
@@ -106,6 +113,10 @@ func get_zone_multiplier(zone: StringName) -> float:
 		&"legs":
 			return legs_multiplier
 	return body_multiplier
+
+
+func get_category_name() -> String:
+	return CATEGORY_NAMES[category] if category >= 0 and category < CATEGORY_NAMES.size() else "?"
 
 
 func is_melee() -> bool:

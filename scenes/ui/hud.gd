@@ -251,9 +251,9 @@ func _process(_delta: float) -> void:
 	_game_label.visible = mode != null and mode.is_playing(_player)
 	if _game_label.visible:
 		var level := mode.get_level(_player)
-		var count := mode.ladder.level_count()
-		var next := "ÚLTIMA ARMA: UNA BAJA PARA GANAR" if mode.ladder.is_last_level(level) \
-			else "SIGUIENTE: " + mode.ladder.weapon_at(level + 1).display_name.to_upper()
+		var count := mode.round_ladder.level_count()
+		var next := "ÚLTIMA ARMA: UNA BAJA PARA GANAR" if mode.round_ladder.is_last_level(level) \
+			else "SIGUIENTE: " + mode.round_ladder.weapon_at(level + 1).display_name.to_upper()
 		_game_label.text = "GUN GAME  //  NIVEL %d/%d  //  %s" % [level + 1, count, next]
 
 	var speed := _player.get_horizontal_speed()
@@ -286,7 +286,7 @@ func _on_level_changed(player: Player, level: int) -> void:
 		Sfx.play(self, "level_up" if level > _shown_level else "level_down", -2.0, 0.0)
 	_shown_level = level
 	var mode := _connected_mode
-	_level_label.text = "NIVEL %d  //  %s" % [level + 1, mode.ladder.weapon_at(level).display_name.to_upper()]
+	_level_label.text = "NIVEL %d  //  %s" % [level + 1, mode.round_ladder.weapon_at(level).display_name.to_upper()]
 	_level_timer = 2.0
 
 

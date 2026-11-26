@@ -9,6 +9,7 @@
 script = ExtResource("1_data")
 id = &"m1897"
 display_name = "Escopeta M1897"
+category = 2
 model = ExtResource("2_model")
 length = 1.0
 damage = 16.0

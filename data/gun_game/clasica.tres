@@ -15,8 +15,10 @@
 
 [resource]
 script = ExtResource("1_ladder")
-display_name = "Clásica (provisional)"
+display_name = "Clásica"
 weapons = Array[ExtResource("2_data")]([ExtResource("w_usp"), ExtResource("w_usp_v2"), ExtResource("w_mac10"), ExtResource("w_m1897"), ExtResource("w_xm8"), ExtResource("w_m4a1"), ExtResource("w_aug"), ExtResource("w_akm"), ExtResource("w_scar"), ExtResource("w_knife")])
 kills_per_level = 1
 melee = ExtResource("w_knife")
 melee_steals_level = true
+shuffle_each_round = true
+category_order = Array[int]([0, 1, 2, 3, 4, 5])

@@ -9,6 +9,7 @@
 script = ExtResource("1_data")
 id = &"mac10"
 display_name = "MAC-10"
+category = 1
 model = ExtResource("2_model")
 length = 0.3
 damage = 22.0
