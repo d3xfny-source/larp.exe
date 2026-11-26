@@ -2,6 +2,11 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-026 · 2026-11-26 · Logros guardados en el PC
+**Decisión:** el juego tiene 17 logros (4 ocultos) que cuentan estadísticas del jugador local: bajas, bajas con cuchillo, tiros a la cabeza, rachas, niveles subidos, partidas, victorias, ganar sin morir, ganar tras ser acuchillado, que te bajen de nivel y llegar a 500 u/s con bunny hop. La lista vive en `data/achievements/logros.json` y se edita sin código. El progreso se guarda en `user://logros.cfg`, solo en ese PC. Solo cuenta lo que pasa durante una partida de Gun Game en curso. Al conseguir uno sale un aviso estilo Windows retro, y el menú principal tiene una ventana "Logros" con el progreso.
+**Motivo:** Connie lo pidió (2026-11-26). Guardarlo en local no necesita cuentas ni servidores, que están fuera del prototipo. Contar solo en partida evita sumar disparando a los blancos sin jugar.
+**Alternativas descartadas:** logros de Steam (el juego no está en Steam); proteger el archivo contra trampas (es un juego entre amigos y el archivo es local).
+
 ## D-025 · 2026-11-26 · Menú principal y conexión con ENet
 **Decisión:** después de la pantalla de arranque se abre un menú principal estilo Windows retro con: nombre del jugador, crear servidor (puerto 7777 por defecto, configurable), unirse por dirección, practicar sin red, opciones y salir. La red usa `ENetMultiplayerPeer` de Godot desde un autoload `Network`, con hasta 8 jugadores. La dirección acepta IPv4, IPv6 entre corchetes y nombres de host con puerto (por ejemplo una dirección de playit.gg), porque Connie hostea con Starlink sin poder abrir puertos. Si el servidor no responde en 8 s, el menú lo avisa y deja volver a intentar. El nombre, la última dirección y el puerto se guardan en `opciones.cfg`. En esta versión solo se conecta; ver a los demás llega en la 0.1.24. El logo es texto en Special Elite hasta la 0.1.22.
 **Motivo:** paso C1 del camino a la alpha. ENet viene con Godot, va por UDP y es lo que usan los ejemplos oficiales de multijugador.

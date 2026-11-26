@@ -12,6 +12,8 @@ const BLACK := Color("#0B0B0C")
 const ASPHALT := Color("#2A2A2D")
 const BONE := Color("#E8E2D4")
 const SIGNAL_RED := Color("#F23333")
+## Logos de la franja de abajo, de izquierda a derecha.
+const LOGOS := ["res://assets/logos/godot_source_like/godot_color_white.png"]
 
 var _window: PanelContainer
 var _name: LineEdit
@@ -21,6 +23,7 @@ var _host_button: Button
 var _join_button: Button
 var _status: Label
 var _options: PauseMenu
+var _achievements: AchievementsWindow
 var _busy := false
 
 
@@ -47,6 +50,11 @@ func _ready() -> void:
 	layer.resized.connect(_place_window)
 	_window.resized.connect(_place_window)
 	_place_window.call_deferred()
+
+	_achievements = AchievementsWindow.new()
+	_achievements.name = "Achievements"
+	add_child(_achievements)
+	_achievements.closed.connect(func() -> void: _host_button.grab_focus())
 
 	_options = PauseMenu.new()
 	_options.name = "Options"
@@ -122,11 +130,36 @@ func _build_title() -> void:
 	UiFonts.apply(version, UiFonts.CONSOLE)
 	version.add_theme_font_size_override("font_size", 20)
 	version.add_theme_color_override("font_color", BONE.darkened(0.45))
-	version.anchor_top = 1.0
-	version.anchor_bottom = 1.0
 	version.offset_left = 16
-	version.offset_top = -32
+	version.offset_top = 10
 	add_child(version)
+	_build_logos()
+
+
+## Franja de abajo con los logos de motores y librerías que piden mostrarse
+## (por ahora Godot, con el logo estilo Source de spzi; ver docs/CREDITOS.md).
+func _build_logos() -> void:
+	var strip := HBoxContainer.new()
+	strip.name = "Logos"
+	strip.anchor_top = 1.0
+	strip.anchor_bottom = 1.0
+	strip.offset_left = 24
+	strip.offset_top = -84
+	strip.offset_bottom = -16
+	strip.add_theme_constant_override("separation", 24)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(strip)
+	for path in LOGOS:
+		if not ResourceLoader.exists(path):
+			continue
+		var logo := TextureRect.new()
+		logo.texture = load(path)
+		logo.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		logo.custom_minimum_size.y = 68
+		logo.modulate = Color(1, 1, 1, 0.85)
+		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		strip.add_child(logo)
 
 
 func _build_window() -> void:
@@ -181,6 +214,7 @@ func _build_window() -> void:
 	buttons.add_theme_constant_override("separation", 6)
 	body.add_child(buttons)
 	_button(buttons, "Practicar", _on_practice_pressed)
+	_button(buttons, "Logros", func() -> void: _achievements.open())
 	_button(buttons, "Opciones", func() -> void: _options.open())
 	_button(buttons, "Salir", func() -> void: get_tree().quit())
 
