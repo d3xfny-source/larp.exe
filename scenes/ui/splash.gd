@@ -5,7 +5,7 @@ extends Control
 
 const VIDEO := "res://assets/video/splash_godot_hl2.ogv"
 ## Escena que se abre al terminar el video.
-@export_file("*.tscn") var next_scene := "res://scenes/maps/test_map.tscn"
+@export_file("*.tscn") var next_scene := "res://scenes/ui/main_menu.tscn"
 
 var _done := false
 

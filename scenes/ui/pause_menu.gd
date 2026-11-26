@@ -21,6 +21,7 @@ var _joy_invert: CheckBox
 var _vibration: CheckBox
 var _retro: CheckBox
 var _continue: Button
+var _to_menu: Button
 var _syncing := false
 
 
@@ -77,6 +78,9 @@ func open() -> void:
 	Settings.menu_open = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_sync_from_settings()
+	# En el menú principal no hay partida de la que salir.
+	_to_menu.visible = _in_game()
+	_continue.text = "Continuar" if _in_game() else "Cerrar"
 	_center_window.call_deferred()
 	_continue.grab_focus.call_deferred()
 
@@ -84,8 +88,12 @@ func open() -> void:
 func close() -> void:
 	visible = false
 	Settings.menu_open = false
-	if not Engine.is_editor_hint() and DisplayServer.get_name() != "headless":
+	if _in_game() and not Engine.is_editor_hint() and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _in_game() -> bool:
+	return is_inside_tree() and get_tree().get_first_node_in_group("player") != null
 
 
 func _build_window() -> void:
@@ -183,7 +191,12 @@ func _build_window() -> void:
 	body.add_child(buttons)
 	_continue = _button(buttons, "Continuar", close)
 	_button(buttons, "Restablecer", Settings.reset_to_defaults)
-	_button(buttons, "Salir", func() -> void: get_tree().quit())
+	_to_menu = _button(buttons, "Menú principal", func() -> void:
+		close()
+		Network.leave(true))
+	_button(buttons, "Salir", func() -> void:
+		Network.leave(false)
+		get_tree().quit())
 
 
 func _group(parent: Control, title: String) -> VBoxContainer:

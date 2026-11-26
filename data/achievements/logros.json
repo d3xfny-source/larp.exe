@@ -1,0 +1,31 @@
+{
+	"_comentario": "Logros de LARP.EXE. Cada logro cuenta una estadística (stat) hasta llegar a la meta (goal). Los ocultos no muestran su nombre ni descripción hasta conseguirlos. Estadísticas: kills, knife_kills, headshots, wins, matches, flawless_wins, comeback_wins, best_streak, knifed, top_speed, levels_up. Especiales (se cumplen una vez): konami, void_falls, missing_models, bsod, pacifist, jedi, speedrun, rage_quits, lag_wins. \"special\": true los muestra en su propia sección.",
+	"logros": [
+		{"id": "first_blood", "name": "Primera sangre", "description": "Consigue tu primera baja en el Gun Game.", "stat": "kills", "goal": 1},
+		{"id": "hunter", "name": "Cazador", "description": "Consigue 100 bajas en el Gun Game.", "stat": "kills", "goal": 100},
+		{"id": "massacre", "name": "Masacre", "description": "Consigue 1000 bajas en el Gun Game.", "stat": "kills", "goal": 1000},
+		{"id": "sharp", "name": "Afilado", "description": "Consigue una baja con el cuchillo.", "stat": "knife_kills", "goal": 1},
+		{"id": "butcher", "name": "Carnicero", "description": "Consigue 25 bajas con el cuchillo.", "stat": "knife_kills", "goal": 25},
+		{"id": "headhunter", "name": "Al cráneo", "description": "Consigue una baja con un tiro a la cabeza.", "stat": "headshots", "goal": 1},
+		{"id": "marksman", "name": "Tirador", "description": "Consigue 50 bajas con tiros a la cabeza.", "stat": "headshots", "goal": 50},
+		{"id": "streak_5", "name": "En racha", "description": "Consigue 5 bajas seguidas sin morir.", "stat": "best_streak", "goal": 5},
+		{"id": "streak_10", "name": "Imparable", "description": "Consigue 10 bajas seguidas sin morir.", "stat": "best_streak", "goal": 10},
+		{"id": "climber", "name": "Escalador", "description": "Sube 50 niveles de arma en total.", "stat": "levels_up", "goal": 50},
+		{"id": "regular", "name": "Habitual del servidor", "description": "Juega 10 partidas de Gun Game hasta el final.", "stat": "matches", "goal": 10},
+		{"id": "champion", "name": "Campeón", "description": "Gana una partida de Gun Game.", "stat": "wins", "goal": 1},
+		{"id": "legend", "name": "Leyenda", "description": "Gana 10 partidas de Gun Game.", "stat": "wins", "goal": 10},
+		{"id": "flawless", "name": "Sin despeinarse", "description": "Gana una partida sin morir ni una vez.", "stat": "flawless_wins", "goal": 1, "hidden": true},
+		{"id": "comeback", "name": "Remontada", "description": "Gana una partida después de que te bajaran de nivel con el cuchillo.", "stat": "comeback_wins", "goal": 1, "hidden": true},
+		{"id": "humiliated", "name": "Humillado", "description": "Que te bajen un nivel con el cuchillo.", "stat": "knifed", "goal": 1, "hidden": true},
+		{"id": "rabbit", "name": "Conejo", "description": "Llega a 500 u/s haciendo bunny hop.", "stat": "top_speed", "goal": 500, "hidden": true},
+		{"id": "konami", "name": "Konami", "description": "En el menú principal, pulsa ↑ ↑ ↓ ↓ ← → ← → con las flechas o la cruceta.", "stat": "konami", "goal": 1, "special": true},
+		{"id": "noclip", "name": "Noclip", "description": "Cae al vacío.", "stat": "void_falls", "goal": 1, "special": true},
+		{"id": "error_404", "name": "Error 404", "description": "Usa un arma sin modelo o acércate a un objeto sin modelo.", "stat": "missing_models", "goal": 1, "special": true},
+		{"id": "bsod", "name": "Pantalla azul de la muerte", "description": "Muere 7 veces en la misma partida.", "stat": "bsod", "goal": 1, "special": true},
+		{"id": "sandwich", "name": "Where is my sandwich?", "description": "Termina una partida sin matar a nadie.", "stat": "pacifist", "goal": 1, "special": true},
+		{"id": "jedi", "name": "I'm a jedi, like my father before me", "description": "Gana una partida solo con el cuchillo.", "stat": "jedi", "goal": 1, "special": true},
+		{"id": "speedrun", "name": "I'm John Speedrun", "description": "Gana una partida en el primer 20 % del tiempo.", "stat": "speedrun", "goal": 1, "special": true},
+		{"id": "rage_quit", "name": "Rage Quit", "description": "Sal de un servidor justo después de morir.", "stat": "rage_quits", "goal": 1, "special": true},
+		{"id": "lag_master", "name": "Lag Master", "description": "Gana una partida con menos de 20 FPS.", "stat": "lag_wins", "goal": 1, "special": true}
+	]
+}

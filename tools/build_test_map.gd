@@ -27,6 +27,7 @@ func _initialize() -> void:
 	_add_combat_area()
 	_add_spawn_points()
 	_add_game_mode()
+	_add_missing_model()
 	_add_player_and_hud()
 
 	var packed := PackedScene.new()
@@ -455,6 +456,14 @@ func _add_game_mode() -> void:
 	mode.name = "GunGame"
 	mode.set("ladder", load("res://data/gun_game/clasica.tres"))
 	_add(mode)
+
+
+## Objeto "sin modelo" escondido en el edificio (logro "Error 404").
+func _add_missing_model() -> void:
+	var missing: Node3D = load("res://scenes/game/missing_model.gd").new()
+	missing.name = "MissingModel"
+	missing.position = Vector3(-18.6, 0.02, -19.6)
+	_add(missing)
 
 
 # --- Jugador ------------------------------------------------------------------

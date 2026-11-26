@@ -23,7 +23,7 @@ func _run() -> void:
 	key.pressed = true
 	root.push_input(key)
 	await _frames(20)
-	_check(current_scene != null and current_scene.scene_file_path == "res://scenes/maps/test_map.tscn", "una tecla la salta y abre el mapa")
+	_check(current_scene != null and current_scene.scene_file_path == "res://scenes/ui/main_menu.tscn", "una tecla la salta y abre el menú principal")
 	print("\nTODAS LAS PRUEBAS PASARON" if _failures == 0 else "\nFALLARON %d PRUEBAS" % _failures)
 	quit(1 if _failures > 0 else 0)
 

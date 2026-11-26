@@ -20,7 +20,12 @@ const DEFAULTS := {
 	"joy_sensitivity": 1.0,
 	"joy_invert_y": false,
 	"vibration": true,
+	"player_name": "Jugador",
+	"last_address": "",
+	"host_port": 7777,
 }
+
+const MAX_NAME_LENGTH := 20
 
 ## Giro máximo con el stick derecho a fondo y sensibilidad 1, en grados por segundo.
 const JOY_TURN_SPEED := 200.0
@@ -38,6 +43,10 @@ var volume: float = DEFAULTS.volume
 var joy_sensitivity: float = DEFAULTS.joy_sensitivity
 var joy_invert_y: bool = DEFAULTS.joy_invert_y
 var vibration: bool = DEFAULTS.vibration
+## Nombre del jugador, última dirección a la que se unió y puerto del servidor.
+var player_name: String = DEFAULTS.player_name
+var last_address: String = DEFAULTS.last_address
+var host_port: int = DEFAULTS.host_port
 
 ## Verdadero mientras un menú tiene el control: el jugador no se mueve ni mira.
 var menu_open := false
@@ -72,8 +81,11 @@ func set_value(key: String, value: Variant) -> void:
 	save_settings()
 
 
+## Restablece las opciones. El nombre, la dirección y el puerto se conservan.
 func reset_to_defaults() -> void:
 	for key: String in DEFAULTS:
+		if key in ["player_name", "last_address", "host_port"]:
+			continue
 		set(key, DEFAULTS[key])
 	apply()
 	save_settings()
@@ -90,6 +102,15 @@ func load_settings() -> void:
 	shadows = clampi(shadows, Shadows.OFF, Shadows.HIGH)
 	volume = clampf(volume, 0.0, 1.0)
 	joy_sensitivity = clampf(joy_sensitivity, 0.2, 3.0)
+	player_name = clean_name(player_name)
+	host_port = clampi(host_port, 1, 65535)
+
+
+## Nombre limpio: sin espacios a los lados, sin saltos de línea y con largo máximo.
+static func clean_name(text: String) -> String:
+	var s := text.strip_edges().replace("\n", " ").replace("\t", " ")
+	s = s.substr(0, MAX_NAME_LENGTH).strip_edges()
+	return s if not s.is_empty() else String(DEFAULTS.player_name)
 
 
 func save_settings() -> void:

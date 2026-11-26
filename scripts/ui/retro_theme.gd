@@ -74,6 +74,29 @@ static func build(font_size := 14) -> Theme:
 	theme.set_type_variation("Sunken", "PanelContainer")
 	theme.set_stylebox("panel", "Sunken", _box("windows_inner_frame_inverted.png", 2, Vector4(6, 3, 6, 3)))
 
+	# Campos de texto: hundidos y blancos, como en Windows 98.
+	var field := StyleBoxFlat.new()
+	field.bg_color = Color.WHITE
+	field.border_color = Color8(128, 128, 128)
+	field.border_width_left = 1
+	field.border_width_top = 1
+	field.border_width_right = 1
+	field.border_width_bottom = 1
+	field.content_margin_left = 3
+	field.content_margin_right = 3
+	field.content_margin_top = 1
+	field.content_margin_bottom = 1
+	var field_focus := field.duplicate() as StyleBoxFlat
+	field_focus.border_color = TITLE_BLUE
+	theme.set_stylebox("normal", "LineEdit", field)
+	theme.set_stylebox("focus", "LineEdit", field_focus)
+	theme.set_stylebox("read_only", "LineEdit", field)
+	theme.set_color("font_color", "LineEdit", TEXT)
+	theme.set_color("font_placeholder_color", "LineEdit", TEXT_DISABLED)
+	theme.set_color("caret_color", "LineEdit", TEXT)
+	theme.set_color("selection_color", "LineEdit", TITLE_BLUE)
+	theme.set_color("font_selected_color", "LineEdit", Color.WHITE)
+
 	var title := StyleBoxFlat.new()
 	title.bg_color = TITLE_BLUE
 	title.content_margin_left = 6

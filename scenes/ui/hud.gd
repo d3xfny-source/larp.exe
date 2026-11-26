@@ -81,6 +81,10 @@ func _ready() -> void:
 	_kill_feed.name = "KillFeed"
 	add_child(_kill_feed)
 
+	var toast := AchievementToast.new()
+	toast.name = "AchievementToast"
+	add_child(toast)
+
 	_level_label = Label.new()
 	_level_label.name = "LevelUp"
 	_level_label.set_anchors_preset(Control.PRESET_CENTER)
@@ -274,6 +278,9 @@ func _process(_delta: float) -> void:
 		flags.append("AGACHADO")
 	if _player.is_spawn_protected():
 		flags.append("PROTEGIDO")
+	var net := Network.describe()
+	if not net.is_empty():
+		flags.append(net)
 	_status_label.text = "  ".join(flags)
 
 
