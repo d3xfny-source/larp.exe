@@ -55,6 +55,7 @@ En el menú de pausa, el grupo **Mando** tiene la sensibilidad del stick, invert
 
 ## Estado actual: fase 1, moverse, mirar y disparar
 
+- Menú principal: elige tu nombre, crea un servidor (puerto 7777) o únete con la dirección del host (IP, nombre de host o dirección de playit.gg). "Practicar" abre el mapa sin red. Por ahora solo se conecta; ver a los demás jugadores llega en la 0.1.24.
 - Movimiento en primera persona al estilo de los shooters de los 2000: aceleración y fricción clásicas, control en el aire con "strafe", bunny hop solo con arma cuerpo a cuerpo, salto agachado que recoge las piernas, subir escalones y noclip.
 - Mapa de prueba con escalera, rampa suave, rampa demasiado empinada, túnel bajo, bloques de parkour, un edificio y cajas que se pueden empujar.
 - Vida, daño por caída, zonas de daño, muerte y reaparición en ocho puntos del mapa con protección corta.

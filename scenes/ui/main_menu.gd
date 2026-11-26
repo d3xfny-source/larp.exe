@@ -1,0 +1,293 @@
+class_name MainMenu
+extends Control
+## Menú principal: nombre del jugador, crear servidor, unirse por dirección,
+## practicar sin red, opciones y salir. Estilo Windows retro como el menú de
+## pausa; se maneja con ratón, teclado o mando (cruceta y Cruz).
+## El logo es texto hasta la 0.1.22, que trae el logo y el fondo definitivos.
+
+## Más chico que el menú de pausa para que la ventana entre entera a 720p.
+const UI_SCALE := 1.5
+## Paleta de docs/arte.md.
+const BLACK := Color("#0B0B0C")
+const ASPHALT := Color("#2A2A2D")
+const BONE := Color("#E8E2D4")
+const SIGNAL_RED := Color("#F23333")
+
+var _window: PanelContainer
+var _name: LineEdit
+var _port: LineEdit
+var _address: LineEdit
+var _host_button: Button
+var _join_button: Button
+var _status: Label
+var _options: PauseMenu
+var _busy := false
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	RetroTheme.apply_cursors()
+	_build_background()
+	_build_title()
+
+	var layer := Control.new()
+	layer.name = "WindowLayer"
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	layer.theme = RetroTheme.build(11)
+	add_child(layer)
+	_window = PanelContainer.new()
+	_window.name = "Window"
+	_window.scale = Vector2(UI_SCALE, UI_SCALE)
+	_window.custom_minimum_size = Vector2(260, 0)
+	layer.add_child(_window)
+	_build_window()
+	layer.resized.connect(_place_window)
+	_window.resized.connect(_place_window)
+	_place_window.call_deferred()
+
+	_options = PauseMenu.new()
+	_options.name = "Options"
+	add_child(_options)
+
+	Network.hosted.connect(_on_hosted)
+	Network.joined.connect(_on_joined)
+	Network.join_failed.connect(_on_join_failed)
+	_host_button.grab_focus.call_deferred()
+
+
+func _exit_tree() -> void:
+	for pair in [[Network.hosted, _on_hosted], [Network.joined, _on_joined], [Network.join_failed, _on_join_failed]]:
+		if pair[0].is_connected(pair[1]):
+			pair[0].disconnect(pair[1])
+
+
+func _build_background() -> void:
+	var bg := ColorRect.new()
+	bg.color = BLACK
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	# Franja de asfalto detrás del título, como un cartel de servidor de la época.
+	var band := ColorRect.new()
+	band.color = ASPHALT
+	band.anchor_right = 1.0
+	band.anchor_top = 0.5
+	band.anchor_bottom = 0.5
+	band.offset_top = -110
+	band.offset_bottom = 70
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(band)
+	var line := ColorRect.new()
+	line.color = SIGNAL_RED
+	line.anchor_right = 1.0
+	line.anchor_top = 0.5
+	line.anchor_bottom = 0.5
+	line.offset_top = 70
+	line.offset_bottom = 74
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(line)
+
+
+func _build_title() -> void:
+	var box := VBoxContainer.new()
+	box.anchor_top = 0.5
+	box.anchor_bottom = 0.5
+	box.offset_left = 64
+	box.offset_top = -92
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	box.add_child(row)
+	for part in [["LARP", BONE], [".EXE", SIGNAL_RED]]:
+		var label := Label.new()
+		label.text = part[0]
+		UiFonts.apply(label, UiFonts.TITLE)
+		label.add_theme_font_size_override("font_size", 96)
+		label.add_theme_color_override("font_color", part[1])
+		row.add_child(label)
+	var subtitle := Label.new()
+	subtitle.text = "DEXGAR'S CLASSIC GUN GAME"
+	UiFonts.apply(subtitle, UiFonts.HUD)
+	subtitle.add_theme_font_size_override("font_size", 22)
+	subtitle.add_theme_color_override("font_color", BONE.darkened(0.25))
+	box.add_child(subtitle)
+
+	var version := Label.new()
+	version.name = "Version"
+	version.text = "LARP.EXE v%s  //  ALPHA PRIVADA" % ProjectSettings.get_setting("application/config/version", "?")
+	UiFonts.apply(version, UiFonts.CONSOLE)
+	version.add_theme_font_size_override("font_size", 20)
+	version.add_theme_color_override("font_color", BONE.darkened(0.45))
+	version.anchor_top = 1.0
+	version.anchor_bottom = 1.0
+	version.offset_left = 16
+	version.offset_top = -32
+	add_child(version)
+
+
+func _build_window() -> void:
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 6)
+	_window.add_child(layout)
+
+	var title_bar := PanelContainer.new()
+	title_bar.theme_type_variation = "TitleBar"
+	layout.add_child(title_bar)
+	var title := Label.new()
+	title.theme_type_variation = "TitleLabel"
+	title.text = "Conectar - LARP.EXE"
+	title_bar.add_child(title)
+
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 4)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 6)
+	margin.add_child(body)
+	layout.add_child(margin)
+
+	var player := _group(body, "Jugador")
+	_name = _field(player, "Nombre", Settings.player_name, "Jugador")
+	_name.max_length = Settings.MAX_NAME_LENGTH
+	_name.text_changed.connect(func(_t: String) -> void: _save_name())
+	_name.focus_exited.connect(func() -> void: _name.text = Settings.player_name)
+
+	var host := _group(body, "Crear servidor")
+	_port = _field(host, "Puerto", str(Settings.host_port), str(Network.DEFAULT_PORT))
+	_port.max_length = 5
+	_host_button = _button(host, "Crear servidor", _on_host_pressed)
+
+	var join := _group(body, "Unirse a un servidor")
+	_address = _field(join, "Dirección", Settings.last_address, "192.168.1.20 o algo.playit.gg:12345")
+	_address.text_submitted.connect(func(_t: String) -> void: _on_join_pressed())
+	_join_button = _button(join, "Unirse", _on_join_pressed)
+
+	var status_box := PanelContainer.new()
+	status_box.theme_type_variation = "Sunken"
+	body.add_child(status_box)
+	_status = Label.new()
+	_status.name = "Status"
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.custom_minimum_size = Vector2(240, 0)
+	_status.text = "Listo."
+	status_box.add_child(_status)
+
+	body.add_child(HSeparator.new())
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 6)
+	body.add_child(buttons)
+	_button(buttons, "Practicar", _on_practice_pressed)
+	_button(buttons, "Opciones", func() -> void: _options.open())
+	_button(buttons, "Salir", func() -> void: get_tree().quit())
+
+
+func _group(parent: Control, text: String) -> VBoxContainer:
+	var heading := Label.new()
+	heading.text = text
+	parent.add_child(heading)
+	var frame := PanelContainer.new()
+	frame.theme_type_variation = "GroupBox"
+	parent.add_child(frame)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	frame.add_child(box)
+	return box
+
+
+func _field(parent: Control, text: String, value: String, placeholder: String) -> LineEdit:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size.x = 56
+	row.add_child(label)
+	var edit := LineEdit.new()
+	edit.text = value
+	edit.placeholder_text = placeholder
+	edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	edit.custom_minimum_size.x = 170
+	row.add_child(edit)
+	return edit
+
+
+func _button(parent: Control, text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.pressed.connect(func() -> void: Sfx.play(self, "ui_click", -4.0, 0.0))
+	button.pressed.connect(action)
+	parent.add_child(button)
+	return button
+
+
+func _place_window() -> void:
+	var view := get_viewport_rect().size
+	var size := _window.size * UI_SCALE
+	_window.position = Vector2(view.x - size.x - 48, (view.y - size.y) / 2.0).round()
+
+
+func _save_name() -> void:
+	var clean := Settings.clean_name(_name.text)
+	if clean != Settings.player_name:
+		Settings.set_value("player_name", clean)
+
+
+func _set_busy(busy: bool, text: String) -> void:
+	_busy = busy
+	_host_button.disabled = busy
+	_join_button.disabled = busy
+	_status.text = text
+
+
+# --- Acciones ----------------------------------------------------------------
+
+func _on_host_pressed() -> void:
+	if _busy:
+		return
+	_save_name()
+	var port_text := _port.text.strip_edges()
+	var port := Network.DEFAULT_PORT if port_text.is_empty() else (port_text.to_int() if port_text.is_valid_int() else -1)
+	var error := Network.host(port)
+	if not error.is_empty():
+		_status.text = error
+		return
+	Settings.set_value("host_port", port)
+
+
+func _on_join_pressed() -> void:
+	if _busy:
+		return
+	_save_name()
+	var text := _address.text.strip_edges()
+	var error := Network.join(text)
+	if not error.is_empty():
+		_status.text = error
+		return
+	Settings.set_value("last_address", text)
+	_set_busy(true, "Conectando con %s…" % Network.address)
+
+
+func _on_practice_pressed() -> void:
+	_save_name()
+	Network.leave(false)
+	get_tree().change_scene_to_file(Network.MAP)
+
+
+func _on_hosted() -> void:
+	_status.text = "Servidor abierto. Cargando el mapa…"
+	get_tree().change_scene_to_file.call_deferred(Network.MAP)
+
+
+func _on_joined() -> void:
+	_status.text = "Conectado. Cargando el mapa…"
+	get_tree().change_scene_to_file.call_deferred(Network.MAP)
+
+
+func _on_join_failed(reason: String) -> void:
+	_set_busy(false, reason)

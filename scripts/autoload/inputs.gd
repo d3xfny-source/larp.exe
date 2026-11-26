@@ -97,6 +97,13 @@ func _enter_tree() -> void:
 
 
 func _add_joypad_events() -> void:
+	# Los menús de Godot: Cruz acepta y Círculo vuelve (no vienen con mando por defecto).
+	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		var ui_event := InputEventJoypadButton.new()
+		ui_event.button_index = pair[1]
+		ui_event.device = -1
+		if not InputMap.action_has_event(pair[0], ui_event):
+			InputMap.action_add_event(pair[0], ui_event)
 	for action: String in JOY_BUTTONS:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)

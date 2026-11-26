@@ -2,6 +2,11 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-025 · 2026-11-26 · Menú principal y conexión con ENet
+**Decisión:** después de la pantalla de arranque se abre un menú principal estilo Windows retro con: nombre del jugador, crear servidor (puerto 7777 por defecto, configurable), unirse por dirección, practicar sin red, opciones y salir. La red usa `ENetMultiplayerPeer` de Godot desde un autoload `Network`, con hasta 8 jugadores. La dirección acepta IPv4, IPv6 entre corchetes y nombres de host con puerto (por ejemplo una dirección de playit.gg), porque Connie hostea con Starlink sin poder abrir puertos. Si el servidor no responde en 8 s, el menú lo avisa y deja volver a intentar. El nombre, la última dirección y el puerto se guardan en `opciones.cfg`. En esta versión solo se conecta; ver a los demás llega en la 0.1.24. El logo es texto en Special Elite hasta la 0.1.22.
+**Motivo:** paso C1 del camino a la alpha. ENet viene con Godot, va por UDP y es lo que usan los ejemplos oficiales de multijugador.
+**Alternativas descartadas:** WebSocket o WebRTC (más latencia o más complejidad para un listen server); el puerto 27015 de Source (choca con servidores de Source que alguien tenga abiertos).
+
 ## D-024 · 2026-11-26 · Soporte de mando (DualSense de PS5)
 **Decisión:** el juego se puede jugar entero con mando, empezando por el DualSense de PS5 (también DualShock 4 y Xbox, porque Godot los lee con el mismo esquema estándar). Esquema de shooter de consola: R2 dispara, L2 ataque fuerte del cuchillo, Cruz salta, Círculo o R3 se agacha, L3 corre, Cuadrado recarga, Triángulo arma anterior, R1/L1 cambian de arma, cruceta abajo saca el cuchillo, Options abre el menú. El stick derecho mira con curva cuadrática (giro máximo 200°/s, vertical al 70 %). Hay vibración al disparar (más fuerte con armas de más retroceso), al recibir daño y al morir. Sensibilidad, invertir vertical y vibración se cambian en el menú de pausa.
 **Motivo:** Connie lo pidió (2026-11-26). Con todo pasando por acciones del InputMap, añadir el mando no cambia la lógica de juego y en red cada jugador usa lo que quiera.

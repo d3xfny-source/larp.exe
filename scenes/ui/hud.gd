@@ -274,6 +274,9 @@ func _process(_delta: float) -> void:
 		flags.append("AGACHADO")
 	if _player.is_spawn_protected():
 		flags.append("PROTEGIDO")
+	var net := Network.describe()
+	if not net.is_empty():
+		flags.append(net)
 	_status_label.text = "  ".join(flags)
 
 
