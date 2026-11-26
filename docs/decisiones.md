@@ -2,6 +2,21 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-024 · 2026-11-26 · Soporte de mando (DualSense de PS5)
+**Decisión:** el juego se puede jugar entero con mando, empezando por el DualSense de PS5 (también DualShock 4 y Xbox, porque Godot los lee con el mismo esquema estándar). Esquema de shooter de consola: R2 dispara, L2 ataque fuerte del cuchillo, Cruz salta, Círculo o R3 se agacha, L3 corre, Cuadrado recarga, Triángulo arma anterior, R1/L1 cambian de arma, cruceta abajo saca el cuchillo, Options abre el menú. El stick derecho mira con curva cuadrática (giro máximo 200°/s, vertical al 70 %). Hay vibración al disparar (más fuerte con armas de más retroceso), al recibir daño y al morir. Sensibilidad, invertir vertical y vibración se cambian en el menú de pausa.
+**Motivo:** Connie lo pidió (2026-11-26). Con todo pasando por acciones del InputMap, añadir el mando no cambia la lógica de juego y en red cada jugador usa lo que quiera.
+**Alternativas descartadas:** asistencia de puntería (en un juego en red entre amigos con ratón es injusta; se puede revisar tras la prueba 1); gatillos adaptativos y barra de luz (Godot no los soporta sin una extensión).
+
+## D-023 · 2026-11-26 · El cuchillo siempre es el último nivel
+**Decisión:** en el Gun Game el cuchillo es siempre el último nivel de la ronda (categoría Melee al final del orden), además de llevarse siempre en mano y de bajar un nivel a la víctima.
+**Motivo:** es el remate clásico del modo y ya era así en la lista provisional. Connie pidió que Claude tomara esta decisión (2026-11-26).
+**Alternativas descartadas:** sortear el cuchillo como un arma más.
+
+## D-022 · 2026-11-26 · Orden de armas aleatorio por categorías
+**Decisión:** cada arma tiene categoría (Pistol, SMG, Shotgun, Automatic Rifle, Rifle o Melee). En cada ronda el Gun Game sortea el orden: las categorías van siempre de Pistol a Melee y dentro de cada una el orden es al azar; salen todas las armas una vez. El sorteo usa una semilla que guarda el modo (`round_seed`), para que en red el host la mande a los clientes. Se puede apagar en la lista (`shuffle_each_round`).
+**Motivo:** Connie quiere un orden aleatorio por ronda (2026-11-21) y pidió que Claude decidiera el resto (2026-11-26). Seguir las categorías mantiene la curva clásica de lo fácil a lo difícil y nadie empieza con un rifle.
+**Alternativas descartadas:** orden totalmente al azar; sortear un subconjunto de armas por ronda.
+
 ## D-021 · 2026-11-21 · Fuentes del juego
 **Decisión:** el juego deja la fuente por defecto de Godot y usa las elegidas en `docs/arte.md`: Oswald en el HUD, el registro de bajas y los menús estilo Windows; Oswald Bold en la vida, la munición y la cuenta atrás; VT323 en los datos (versión, FPS, velocidad); Special Elite solo en títulos cortos (por ahora el ganador en la ventana de fin de partida). Courier Prime entra para las futuras tarjetas tipo diccionario. Todas se cargan desde `scripts/ui/ui_fonts.gd`, y cada carpeta lleva su licencia. Rubik Distressed queda fuera del repo hasta que haga falta.
 **Motivo:** Connie eligió las fuentes al revisar la guía de arte. Son OFL o Apache 2.0, que permiten incluirlas en un juego comercial.

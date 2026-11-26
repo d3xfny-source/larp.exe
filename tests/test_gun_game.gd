@@ -20,6 +20,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _test_ladder()
+	_test_categories()
+	_test_shuffle()
 	await _test_progression()
 	print("")
 	print("TODAS LAS PRUEBAS PASARON" if _failures == 0 else "%d PRUEBAS FALLARON" % _failures)
@@ -45,6 +47,65 @@ func _test_ladder() -> void:
 	_check(not broken.validate().is_empty(), "una lista vacía avisa del error")
 
 
+func _test_categories() -> void:
+	var expected := {
+		&"usp": 0, &"usp_v2": 0, &"mac10": 1, &"m1897": 2,
+		&"xm8": 3, &"m4a1": 3, &"aug": 3, &"akm": 3, &"scar": 4, &"knife": 5,
+	}
+	var dir := DirAccess.open("res://data/weapons")
+	var seen := 0
+	for file in dir.get_files():
+		if not file.ends_with(".tres"):
+			continue
+		var weapon := load("res://data/weapons/" + file) as WeaponData
+		seen += 1
+		_check(weapon.is_melee() == (weapon.category == 5), "%s: solo el cuerpo a cuerpo es Melee" % weapon.display_name)
+		if expected.has(weapon.id):
+			_check(weapon.category == expected[weapon.id], "%s es %s" % [weapon.display_name, weapon.get_category_name()])
+	_check(seen >= expected.size(), "se revisaron todas las armas (%d)" % seen)
+
+
+func _test_shuffle() -> void:
+	var ladder := load(LADDER_PATH) as GunGameLadder
+	_check(ladder.shuffle_each_round, "la lista clásica sortea el orden en cada ronda")
+	var orders := {}
+	var all_ok := true
+	for seed_value in range(1, 21):
+		var round_ladder := ladder.build_round(seed_value)
+		var w := round_ladder.weapons
+		var ids := {}
+		var last_cat := -1
+		var rising := true
+		for weapon in w:
+			ids[weapon.id] = true
+			if weapon.category < last_cat:
+				rising = false
+			last_cat = weapon.category
+		var ok := w.size() == ladder.weapons.size() and ids.size() == w.size() \
+			and w[0].category == 0 and w[-1] == ladder.melee and rising
+		if not ok:
+			all_ok = false
+			print("    semilla %d: %s" % [seed_value, _ids(w)])
+		orders[str(_ids(w))] = true
+	_check(all_ok, "20 sorteos: empiezan con pistola, terminan con el cuchillo, no retroceden de categoría y no repiten armas")
+	_check(orders.size() > 1, "semillas distintas dan órdenes distintos (%d órdenes)" % orders.size())
+	_check(_ids(ladder.build_round(1234).weapons) == _ids(ladder.build_round(1234).weapons), "la misma semilla da el mismo orden")
+	_check(ladder.weapons.size() == 10 and ladder.weapons[0].id == &"usp", "sortear no cambia la lista original")
+
+	var fixed := ladder.duplicate() as GunGameLadder
+	fixed.shuffle_each_round = false
+	_check(_ids(fixed.build_round(99).weapons) == _ids(ladder.weapons), "sin sorteo se usa el orden de la lista tal cual")
+
+	var bad := ladder.duplicate() as GunGameLadder
+	bad.category_order = [5, 0, 1, 2, 3, 4]
+	_check(not bad.validate().is_empty(), "avisa si Melee no es la última categoría")
+	var bad_knife := (ladder.melee as WeaponData).duplicate() as WeaponData
+	bad_knife.category = 0
+	var bad2 := ladder.duplicate() as GunGameLadder
+	bad2.weapons = [ladder.weapons[0], bad_knife]
+	_check(not bad2.validate().is_empty(), "avisa si un arma cuerpo a cuerpo no es Melee")
+
+
 func _test_progression() -> void:
 	change_scene_to_file("res://scenes/maps/test_map.tscn")
 	await _frames(10)
@@ -57,7 +118,9 @@ func _test_progression() -> void:
 	var free_count: int = _player.weapons.loadout.size()
 	_check(not mode.active, "el Gun Game no empieza solo")
 	mode.start()
-	var ladder: GunGameLadder = mode.ladder
+	var ladder: GunGameLadder = mode.round_ladder
+	_check(ladder != null and ladder.weapons[0].category == 0, "al empezar se sortea el orden y el nivel 1 es una pistola (%s)" % (ladder.weapons[0].display_name if ladder else "sin lista"))
+	_check(ladder.weapons[-1] == mode.ladder.melee, "el último nivel de la ronda es el cuchillo")
 	_check(mode.active and mode.get_level(_player) == 0, "al empezar se está en el nivel 1")
 	_check(_ids(_player.weapons.loadout) == [ladder.weapons[0].id, ladder.melee.id], "se lleva el arma del nivel 1 y el cuchillo")
 	_check(mode.phase == PHASE_COUNTDOWN and _player.weapons.locked, "la partida empieza con cuenta atrás y sin poder disparar")

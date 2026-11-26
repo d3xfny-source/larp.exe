@@ -9,6 +9,7 @@
 script = ExtResource("1_data")
 id = &"xm8"
 display_name = "XM8"
+category = 3
 model = ExtResource("2_model")
 length = 0.76
 damage = 29.0

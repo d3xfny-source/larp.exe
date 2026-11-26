@@ -14,11 +14,15 @@ signal stopped
 signal phase_changed(phase: Phase)
 signal level_changed(player: Player, level: int)
 signal player_won(player: Player)
+## Se sorteó un orden de armas nuevo (al empezar y en cada reinicio).
+signal round_changed
 
 enum Phase { IDLE, COUNTDOWN, PLAYING, ENDED }
 
 const GROUP := &"game_mode"
 
+## Lista de armas de la partida (la plantilla). Cada ronda sortea su orden
+## a partir de ella en round_ladder.
 @export var ladder: GunGameLadder
 ## Empieza solo al cargar el mapa.
 @export var autostart := false
@@ -36,6 +40,10 @@ var phase_time_left := 0.0
 ## Segundos jugados desde que terminó la cuenta atrás.
 var match_time := 0.0
 var winner: Player
+## Lista de la ronda actual, con el orden ya sorteado. El HUD la lee de aquí.
+var round_ladder: GunGameLadder
+## Semilla del sorteo de la ronda (en red la mandará el host a los clientes).
+var round_seed := 0
 ## Player -> {"level", "kills" (del nivel), "total_kills", "deaths", "free_loadout"}
 var _state := {}
 
@@ -84,6 +92,7 @@ func start() -> void:
 	if active:
 		stop()
 	active = true
+	_roll_round()
 	for node in get_tree().get_nodes_in_group("player"):
 		_register(node as Player)
 	_begin_round()
@@ -95,6 +104,7 @@ func restart() -> void:
 	if not active:
 		start()
 		return
+	_roll_round()
 	for player: Player in _state:
 		var state: Dictionary = _state[player]
 		state.level = 0
@@ -117,6 +127,7 @@ func stop() -> void:
 			player.weapons.set_loadout(_state[player].free_loadout)
 	_state.clear()
 	winner = null
+	round_ladder = null
 	_set_phase(Phase.IDLE)
 	stopped.emit()
 
@@ -127,6 +138,13 @@ func _begin_round() -> void:
 	for player: Player in _state:
 		player.respawn()
 	_set_phase(Phase.COUNTDOWN if countdown_time > 0.0 else Phase.PLAYING)
+
+
+## Sortea el orden de armas de una ronda nueva. Sin semilla, se elige una al azar.
+func _roll_round(seed_value: int = -1) -> void:
+	round_seed = seed_value if seed_value >= 0 else randi()
+	round_ladder = ladder.build_round(round_seed)
+	round_changed.emit()
 
 
 func _end(won_by: Player) -> void:
@@ -213,7 +231,7 @@ func _register(player: Player) -> void:
 
 ## Arma del nivel más el arma cuerpo a cuerpo (si el nivel no es ya esa).
 func _apply_loadout(player: Player) -> void:
-	var weapon := ladder.weapon_at(get_level(player))
+	var weapon := round_ladder.weapon_at(get_level(player))
 	var loadout: Array[WeaponData] = [weapon]
 	if ladder.melee != null and ladder.melee != weapon:
 		loadout.append(ladder.melee)
@@ -238,7 +256,7 @@ func _on_kill(target: Health, info: DamageInfo, player: Player) -> void:
 	state.kills += 1
 	if state.kills < ladder.kills_per_level:
 		return
-	if ladder.is_last_level(state.level):
+	if round_ladder.is_last_level(state.level):
 		_end(player)
 		return
 	# Se cambia de arma después del disparo, no en medio.

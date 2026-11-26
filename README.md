@@ -30,6 +30,29 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 | F2 | Activar o quitar el filtro retro |
 | F3 | Empezar o terminar el Gun Game contra los blancos de práctica |
 
+### Mando (DualSense de PS5, DualShock 4 o Xbox)
+
+Se conecta por USB o Bluetooth y funciona sin configurar nada. Los nombres son los de PlayStation; en un mando de Xbox, Cruz = A, Círculo = B, Cuadrado = X y Triángulo = Y.
+
+| Botón | Acción |
+| --- | --- |
+| Stick izquierdo | Moverse |
+| Stick derecho | Mirar |
+| L3 | Correr |
+| Cruz | Saltar |
+| Círculo o R3 | Agacharse (en el menú, Círculo lo cierra) |
+| R2 | Disparar o cortar con el cuchillo |
+| L2 | Ataque fuerte con el cuchillo |
+| Cuadrado | Recargar |
+| Triángulo | Volver al arma anterior |
+| R1 / L1 o cruceta derecha / izquierda | Cambiar de arma |
+| Cruceta abajo | Sacar el cuchillo |
+| Options | Menú de pausa (la cruceta y Cruz lo manejan) |
+| Create | Mostrar u ocultar la ayuda |
+| Panel táctil (clic) | Empezar o terminar el Gun Game |
+
+En el menú de pausa, el grupo **Mando** tiene la sensibilidad del stick, invertir la vista vertical y la vibración. Los gatillos adaptativos, la barra de luz y el panel táctil como superficie no se usan (Godot no los soporta).
+
 ## Estado actual: fase 1, moverse, mirar y disparar
 
 - Movimiento en primera persona al estilo de los shooters de los 2000: aceleración y fricción clásicas, control en el aire con "strafe", bunny hop solo con arma cuerpo a cuerpo, salto agachado que recoge las piernas, subir escalones y noclip.

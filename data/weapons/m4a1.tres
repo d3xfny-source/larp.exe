@@ -9,6 +9,7 @@
 script = ExtResource("1_data")
 id = &"m4a1"
 display_name = "M4A1"
+category = 3
 model = ExtResource("2_model")
 length = 0.84
 damage = 30.0

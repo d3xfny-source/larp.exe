@@ -158,6 +158,7 @@ func _physics_process(delta: float) -> void:
 		if _protection_timer <= 0.0:
 			end_spawn_protection()
 
+	_joypad_look(delta)
 	var input := Vector2.ZERO if Settings.menu_open else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
 	if noclip:
@@ -304,13 +305,30 @@ func _update_footsteps(delta: float) -> void:
 		Sfx.play(self, Sfx.pick("step", 4), -8.0 if speed <= walk_speed + 0.5 else -4.0, 0.08)
 
 
+## Mirar con el stick derecho. La curva cuadrática da precisión cerca del
+## centro y giro rápido a fondo.
+func _joypad_look(delta: float) -> void:
+	if Settings.menu_open:
+		return
+	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if stick == Vector2.ZERO:
+		return
+	stick *= stick.length()
+	var speed := deg_to_rad(Settings.JOY_TURN_SPEED) * Settings.joy_sensitivity * delta
+	var vertical := -1.0 if Settings.joy_invert_y else 1.0
+	_yaw -= stick.x * speed
+	_pitch = clampf(_pitch - stick.y * speed * Settings.JOY_PITCH_FACTOR * vertical, deg_to_rad(-89.0), deg_to_rad(89.0))
+
+
 func _on_damaged(amount: float, _info: DamageInfo) -> void:
 	if not health.is_dead() and amount >= 1.0:
 		Sfx.play(self, Sfx.pick("hurt", 6), -2.0, 0.08)
+		Settings.vibrate(0.3, clampf(amount / 60.0, 0.25, 1.0), 0.2)
 
 
 func _on_died(info: DamageInfo) -> void:
 	Sfx.play(self, Sfx.pick("death", 2))
+	Settings.vibrate(0.6, 1.0, 0.45)
 	is_dead = true
 	last_death = info
 	_respawn_timer = respawn_delay

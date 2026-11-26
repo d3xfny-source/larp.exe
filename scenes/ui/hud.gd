@@ -15,7 +15,16 @@ K  reaparecer
 ESC  menú de pausa y opciones
 F1  mostrar u ocultar ayuda
 F2  filtro retro
-F3  empezar o terminar el Gun Game"""
+F3  empezar o terminar el Gun Game
+
+MANDO (DualSense / Xbox)
+STICK IZQ.  moverse   L3  correr
+STICK DER.  mirar
+R2  disparar   L2  ataque fuerte del cuchillo
+CRUZ  saltar   CÍRCULO / R3  agacharse
+CUADRADO  recargar   TRIÁNGULO  arma anterior
+R1 / L1 / CRUCETA  cambiar de arma (abajo: cuchillo)
+OPTIONS  menú   CREATE  ayuda   PANEL TÁCTIL  Gun Game"""
 
 var _player: Player
 var _speed_label: Label
@@ -95,7 +104,7 @@ func _ready() -> void:
 	add_child(_status_label)
 
 	_help_hint = Label.new()
-	_help_hint.text = "F1  ayuda"
+	_help_hint.text = "F1 / CREATE  ayuda"
 	_help_hint.position = Vector2(16, 30)
 	_style(_help_hint, 13, Color(0.9, 0.9, 0.9, 0.7))
 	add_child(_help_hint)
@@ -251,9 +260,9 @@ func _process(_delta: float) -> void:
 	_game_label.visible = mode != null and mode.is_playing(_player)
 	if _game_label.visible:
 		var level := mode.get_level(_player)
-		var count := mode.ladder.level_count()
-		var next := "ÚLTIMA ARMA: UNA BAJA PARA GANAR" if mode.ladder.is_last_level(level) \
-			else "SIGUIENTE: " + mode.ladder.weapon_at(level + 1).display_name.to_upper()
+		var count := mode.round_ladder.level_count()
+		var next := "ÚLTIMA ARMA: UNA BAJA PARA GANAR" if mode.round_ladder.is_last_level(level) \
+			else "SIGUIENTE: " + mode.round_ladder.weapon_at(level + 1).display_name.to_upper()
 		_game_label.text = "GUN GAME  //  NIVEL %d/%d  //  %s" % [level + 1, count, next]
 
 	var speed := _player.get_horizontal_speed()
@@ -286,7 +295,7 @@ func _on_level_changed(player: Player, level: int) -> void:
 		Sfx.play(self, "level_up" if level > _shown_level else "level_down", -2.0, 0.0)
 	_shown_level = level
 	var mode := _connected_mode
-	_level_label.text = "NIVEL %d  //  %s" % [level + 1, mode.ladder.weapon_at(level).display_name.to_upper()]
+	_level_label.text = "NIVEL %d  //  %s" % [level + 1, mode.round_ladder.weapon_at(level).display_name.to_upper()]
 	_level_timer = 2.0
 
 
