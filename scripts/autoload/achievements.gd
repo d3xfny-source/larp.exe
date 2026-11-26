@@ -10,7 +10,16 @@ signal stats_changed
 const DATA_PATH := "res://data/achievements/logros.json"
 const SAVE_PATH := "user://logros.cfg"
 
-## Logros en orden: {id, name, description, stat, goal, hidden}.
+## Segundos después de morir en los que salir del servidor cuenta como Rage Quit.
+const RAGE_QUIT_WINDOW := 15.0
+## FPS por debajo de los que ganar cuenta como Lag Master.
+const LAG_FPS := 20
+## Muertes en una partida para la pantalla azul.
+const BSOD_DEATHS := 7
+## Parte del tiempo de partida para I'm John Speedrun.
+const SPEEDRUN_FRACTION := 0.2
+
+## Logros en orden: {id, name, description, stat, goal, hidden, special}.
 var list: Array[Dictionary] = []
 ## Estadísticas acumuladas: nombre -> número.
 var stats := {}
@@ -24,12 +33,18 @@ var _player: Node  # Player
 var _streak := 0
 var _deaths_this_match := 0
 var _knifed_this_match := false
+var _kills_this_match := 0
+var _gun_kills_this_match := 0
+var _last_death_msec := -1
+## Las pruebas lo cambian para simular FPS bajos (-1 = FPS reales).
+var debug_fps := -1
 
 
 func _ready() -> void:
 	load_definitions()
 	load_progress()
 	get_tree().node_added.connect(_on_node_added)
+	Network.left.connect(_on_left_server)
 
 
 func _process(_delta: float) -> void:
@@ -59,6 +74,7 @@ func load_definitions() -> void:
 				"description": String(entry.get("description", "")),
 				"stat": String(entry.stat), "goal": int(entry.get("goal", 1)),
 				"hidden": bool(entry.get("hidden", false)),
+				"special": bool(entry.get("special", false)),
 			})
 
 
@@ -114,6 +130,13 @@ func add_stat(stat: String, amount := 1) -> void:
 	_after_change(stat)
 
 
+## Logros especiales que se cumplen una sola vez (Konami, Noclip…).
+func trigger(stat: String) -> void:
+	if get_stat(stat) > 0:
+		return
+	add_stat(stat)
+
+
 func _set_max(stat: String, value: float) -> void:
 	stats[stat] = int(value)
 	_after_change(stat)
@@ -156,6 +179,7 @@ func _watch_player(player: Node) -> void:
 		return
 	_player = player
 	player.weapons.killed.connect(_on_kill)
+	player.weapons.weapon_changed.connect(_on_weapon_changed)
 	player.health.died.connect(_on_died)
 
 
@@ -167,8 +191,11 @@ func _on_kill(target: Health, info: DamageInfo) -> void:
 	if not _counting() or target == null or target.get_parent() == _player:
 		return
 	add_stat("kills")
+	_kills_this_match += 1
 	if _mode.ladder != null and _mode.ladder.melee != null and info.cause == _mode.ladder.melee.id:
 		add_stat("knife_kills")
+	else:
+		_gun_kills_this_match += 1
 	if info.zone == &"head":
 		add_stat("headshots")
 	_streak += 1
@@ -176,10 +203,39 @@ func _on_kill(target: Health, info: DamageInfo) -> void:
 		_set_max("best_streak", _streak)
 
 
-func _on_died(_info: DamageInfo) -> void:
+func _on_died(info: DamageInfo) -> void:
 	_streak = 0
+	_last_death_msec = Time.get_ticks_msec()
+	if info != null and info.cause == DamageInfo.CAUSE_VOID:
+		trigger("void_falls")
 	if _counting():
 		_deaths_this_match += 1
+		if _deaths_this_match >= BSOD_DEATHS:
+			trigger("bsod")
+
+
+## Un arma de fuego sin modelo (por ejemplo una mal configurada): Error 404.
+func _on_weapon_changed(weapon: WeaponData) -> void:
+	if weapon != null and not weapon.is_melee() and weapon.model == null:
+		trigger("missing_models")
+
+
+## Salir de un servidor (o cerrar el juego estando en uno) poco después de morir.
+func _on_left_server() -> void:
+	if _last_death_msec < 0:
+		return
+	var dead_now: bool = is_instance_valid(_player) and _player.is_dead
+	if dead_now or (Time.get_ticks_msec() - _last_death_msec) / 1000.0 <= RAGE_QUIT_WINDOW:
+		trigger("rage_quits")
+
+
+## Ganchito del menú principal para el código Konami.
+func konami() -> void:
+	trigger("konami")
+
+
+func current_fps() -> float:
+	return float(debug_fps) if debug_fps >= 0 else Engine.get_frames_per_second()
 
 
 func _on_level_changed(player: Node, level: int) -> void:
@@ -200,6 +256,8 @@ func _on_phase_changed(phase: int) -> void:
 	if phase == 1:  # Cuenta atrás: empieza una partida nueva.
 		_deaths_this_match = 0
 		_knifed_this_match = false
+		_kills_this_match = 0
+		_gun_kills_this_match = 0
 		_streak = 0
 		if is_instance_valid(_player):
 			_player.set_meta("achievements_level", 0)
@@ -209,9 +267,17 @@ func _on_player_won(player: Node) -> void:
 	if not is_instance_valid(_player) or not is_instance_valid(_mode) or not _mode.is_playing(_player):
 		return
 	add_stat("matches")
+	if _kills_this_match == 0:
+		trigger("pacifist")
 	if player != _player:
 		return
 	add_stat("wins")
+	if _gun_kills_this_match == 0 and _kills_this_match > 0:
+		trigger("jedi")
+	if _mode.time_limit > 0.0 and _mode.match_time <= _mode.time_limit * SPEEDRUN_FRACTION:
+		trigger("speedrun")
+	if current_fps() < LAG_FPS:
+		trigger("lag_wins")
 	if _deaths_this_match == 0:
 		add_stat("flawless_wins")
 	if _knifed_this_match:

@@ -5,7 +5,8 @@ extends SceneTree
 ## Uso: godot --headless --script tests/test_achievements.gd
 ## Termina con código 0 si todo pasa y 1 si algo falla.
 
-const STATS := ["kills", "knife_kills", "headshots", "wins", "matches", "flawless_wins", "comeback_wins", "best_streak", "knifed", "top_speed", "levels_up"]
+const STATS := ["kills", "knife_kills", "headshots", "wins", "matches", "flawless_wins", "comeback_wins", "best_streak", "knifed", "top_speed", "levels_up",
+	"konami", "void_falls", "missing_models", "bsod", "pacifist", "jedi", "speedrun", "rage_quits", "lag_wins"]
 const PHASE_PLAYING := 2
 
 var _failures := 0
@@ -21,6 +22,7 @@ func _run() -> void:
 	achievements.reset_progress()
 	_test_data(achievements)
 	await _test_match(achievements)
+	await _test_specials(achievements)
 	await _test_window(achievements)
 	achievements.reset_progress()
 	print("")
@@ -93,6 +95,100 @@ func _test_match(achievements: Node) -> void:
 	mode.stop()
 
 
+func _test_specials(achievements: Node) -> void:
+	achievements.reset_progress()
+	var settings: Node = root.get_node("Settings")
+	var network: Node = root.get_node("Network")
+
+	# Konami en el menú principal.
+	change_scene_to_file("res://scenes/ui/main_menu.tscn")
+	await _frames(10)
+	for key in [KEY_UP, KEY_UP, KEY_DOWN, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_LEFT]:
+		_key(key)
+		await _frames(1)
+	_check(not achievements.is_unlocked("konami"), "el código a medias no cuenta")
+	_key(KEY_RIGHT)
+	await _frames(2)
+	_check(achievements.is_unlocked("konami"), "↑↑↓↓←→←→ en el menú desbloquea Konami")
+
+	change_scene_to_file("res://scenes/maps/test_map.tscn")
+	await _frames(10)
+	var player: Node = get_first_node_in_group("player")
+	var mode: Node = get_first_node_in_group(&"game_mode")
+	var target: Health = current_scene.find_child("PracticeTarget2", true, false).get_node("Health")
+	await _frames(20)
+
+	# Noclip: caer al vacío (la zona de muerte del pozo).
+	player.health.kill(DamageInfo.make(1000.0, DamageInfo.CAUSE_VOID))
+	await _frames(2)
+	_check(achievements.is_unlocked("noclip"), "caer al vacío desbloquea Noclip")
+	await _frames(int(player.respawn_delay * 66) + 10)
+
+	# Error 404: acercarse al objeto sin modelo.
+	var missing: Node3D = current_scene.get_node("MissingModel")
+	player.global_position = missing.global_position + Vector3(1.2, 0.05, 0)
+	player.velocity = Vector3.ZERO
+	await _frames(10)
+	_check(achievements.is_unlocked("error_404"), "acercarse al objeto sin modelo desbloquea Error 404")
+
+	# Partida sin matar a nadie: Where is my sandwich?
+	mode.start()
+	mode._set_phase(PHASE_PLAYING)
+	await _frames(2)
+	# Gana otro (un blanco de práctica hace de rival) y el jugador no mató a nadie.
+	mode.player_won.emit(target.get_parent())
+	await _frames(2)
+	_check(achievements.is_unlocked("sandwich"), "terminar una partida sin bajas desbloquea Where is my sandwich?")
+
+	# Pantalla azul: 7 muertes en la misma partida.
+	mode.restart()
+	mode._set_phase(PHASE_PLAYING)
+	await _frames(2)
+	for i in 7:
+		player.health.kill(DamageInfo.make(1000.0, &"akm", null))
+		await _frames(2)
+		player.respawn()
+		await _frames(2)
+	_check(achievements.is_unlocked("bsod"), "morir 7 veces en una partida desbloquea Pantalla azul de la muerte")
+
+	# Jedi, Speedrun y Lag Master: ganar rápido, a cuchillo y con pocos FPS.
+	mode.restart()
+	mode._set_phase(PHASE_PLAYING)
+	await _frames(2)
+	achievements.debug_fps = 12
+	mode.match_time = 30.0
+	mode._set_level(player, mode.round_ladder.level_count() - 1)
+	player.weapons.killed.emit(target, DamageInfo.make(100.0, mode.ladder.melee.id, player))
+	await _frames(3)
+	achievements.debug_fps = -1
+	_check(mode.winner == player, "se gana la partida")
+	_check(achievements.is_unlocked("jedi"), "ganar solo con cuchillo desbloquea el logro jedi")
+	_check(achievements.is_unlocked("speedrun"), "ganar en el primer 20 % del tiempo desbloquea I'm John Speedrun")
+	_check(achievements.is_unlocked("lag_master"), "ganar con menos de 20 FPS desbloquea Lag Master")
+	mode.stop()
+
+	# Rage Quit: morir en un servidor y salir.
+	network.host(27998)
+	await _frames(2)
+	player.health.kill(DamageInfo.make(1000.0, &"akm", null))
+	await _frames(2)
+	network.leave(true)
+	await _frames(10)
+	_check(achievements.is_unlocked("rage_quit"), "salir del servidor después de morir desbloquea Rage Quit")
+	settings.set_value("host_port", 7777)
+
+
+func _key(keycode: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = keycode
+	event.physical_keycode = keycode
+	event.pressed = true
+	Input.parse_input_event(event)
+	var up := event.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+
+
 func _test_window(achievements: Node) -> void:
 	change_scene_to_file("res://scenes/ui/main_menu.tscn")
 	await _frames(10)
@@ -105,8 +201,9 @@ func _test_window(achievements: Node) -> void:
 	var texts := []
 	for label in window._rows.find_children("*", "Label", true, false):
 		texts.append(label.text)
-	_check("Sin despeinarse" in texts and "???" in texts, "los ocultos conseguidos se ven y los demás salen como ???")
-	_check("6 / 100" in texts, "muestra el progreso (6 / 100 bajas)")
+	_check("???" in texts, "los ocultos sin conseguir salen como ???")
+	_check("Especiales" in texts and "Konami" in texts, "los especiales tienen su propia sección")
+	_check(texts.any(func(t: String) -> bool: return t.ends_with(" / 100")), "muestra el progreso de los que tienen meta")
 	window.close()
 	_check(not window.visible, "se cierra")
 

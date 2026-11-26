@@ -25,6 +25,9 @@ var _status: Label
 var _options: PauseMenu
 var _achievements: AchievementsWindow
 var _busy := false
+## Código Konami: ↑ ↑ ↓ ↓ ← → ← → (flechas, cruceta o stick).
+const KONAMI := ["ui_up", "ui_up", "ui_down", "ui_down", "ui_left", "ui_right", "ui_left", "ui_right"]
+var _konami_step := 0
 
 
 func _ready() -> void:
@@ -51,6 +54,10 @@ func _ready() -> void:
 	_window.resized.connect(_place_window)
 	_place_window.call_deferred()
 
+	var toast := AchievementToast.new()
+	toast.name = "AchievementToast"
+	add_child(toast)
+
 	_achievements = AchievementsWindow.new()
 	_achievements.name = "Achievements"
 	add_child(_achievements)
@@ -70,6 +77,18 @@ func _exit_tree() -> void:
 	for pair in [[Network.hosted, _on_hosted], [Network.joined, _on_joined], [Network.join_failed, _on_join_failed]]:
 		if pair[0].is_connected(pair[1]):
 			pair[0].disconnect(pair[1])
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_echo() or not event.is_pressed():
+		return
+	for action in ["ui_up", "ui_down", "ui_left", "ui_right"]:
+		if event.is_action_pressed(action):
+			_konami_step = _konami_step + 1 if action == KONAMI[_konami_step] else (1 if action == KONAMI[0] else 0)
+			if _konami_step == KONAMI.size():
+				_konami_step = 0
+				Achievements.konami()
+			return
 
 
 func _build_background() -> void:

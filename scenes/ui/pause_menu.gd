@@ -194,7 +194,9 @@ func _build_window() -> void:
 	_to_menu = _button(buttons, "Menú principal", func() -> void:
 		close()
 		Network.leave(true))
-	_button(buttons, "Salir", func() -> void: get_tree().quit())
+	_button(buttons, "Salir", func() -> void:
+		Network.leave(false)
+		get_tree().quit())
 
 
 func _group(parent: Control, title: String) -> VBoxContainer:

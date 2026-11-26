@@ -29,6 +29,12 @@ func _ready() -> void:
 	multiplayer.server_disconnected.connect(_on_server_lost)
 
 
+func _notification(what: int) -> void:
+	# Cerrar la ventana estando en un servidor también es salir de él.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_online():
+		leave(false)
+
+
 func _process(delta: float) -> void:
 	if state == State.CONNECTING:
 		_timeout -= delta

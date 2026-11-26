@@ -106,7 +106,15 @@ func _refresh() -> void:
 	for child in _rows.get_children():
 		child.queue_free()
 	_summary.text = "%d de %d logros conseguidos" % [Achievements.unlocked_count(), Achievements.list.size()]
+	var in_specials := false
 	for achievement in Achievements.list:
+		if achievement.get("special", false) and not in_specials:
+			in_specials = true
+			var heading := Label.new()
+			heading.text = "Especiales"
+			heading.add_theme_color_override("font_color", RetroTheme.TITLE_BLUE)
+			_rows.add_child(HSeparator.new())
+			_rows.add_child(heading)
 		_rows.add_child(_row(achievement))
 
 
