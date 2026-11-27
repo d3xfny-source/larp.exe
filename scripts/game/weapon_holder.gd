@@ -60,6 +60,7 @@ var _sway := Vector2.ZERO
 var _bob_time := 0.0
 var _decals: Array[Decal] = []
 var _impact_texture: Texture2D
+static var _spark_meshes := {}
 var _rng := RandomNumberGenerator.new()
 var _arms_animation: AnimationPlayer
 ## Solo un sonido de impacto por disparo (las escopetas lanzan muchos perdigones).
@@ -394,14 +395,7 @@ func _spawn_impact(point: Vector3, normal: Vector3, color: Color, surface: Node3
 	particles.gravity = Vector3(0, -9.8, 0)
 	particles.scale_amount_min = 0.6
 	particles.scale_amount_max = 1.0
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.03, 0.03)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mat.albedo_color = color
-	quad.material = mat
-	particles.mesh = quad
+	particles.mesh = _spark_mesh(color)
 	get_tree().current_scene.add_child(particles)
 	particles.global_position = point + normal * 0.02
 	_orient_to(particles, normal)
@@ -414,7 +408,10 @@ func _spawn_impact(point: Vector3, normal: Vector3, color: Color, surface: Node3
 	decal.texture_albedo = _impact_texture
 	decal.size = Vector3(0.09, 0.1, 0.09)
 	decal.cull_mask = 1
-	surface.add_child(decal)
+	# Solo lo que se mueve (cajas, barriles) lleva el agujero como hijo. Colgarlo
+	# de una forma CSG la obliga a rehacer su malla y su colisión en cada disparo
+	# (en gg_azotea bajaba a 15-25 FPS disparando en ráfaga).
+	_decal_parent(surface).add_child(decal)
 	decal.global_position = point
 	# El Decal proyecta a lo largo de su eje -Y: se alinea con la normal.
 	_orient_to(decal, normal, true)
@@ -424,6 +421,35 @@ func _spawn_impact(point: Vector3, normal: Vector3, color: Color, surface: Node3
 		var old: Decal = _decals.pop_front()
 		if is_instance_valid(old):
 			old.queue_free()
+
+
+## Malla de las chispas de un color, compartida entre todos los impactos
+## (antes se creaba una malla y un material nuevos en cada disparo).
+static func _spark_mesh(color: Color) -> QuadMesh:
+	if not _spark_meshes.has(color):
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.03, 0.03)
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		mat.albedo_color = color
+		quad.material = mat
+		_spark_meshes[color] = quad
+	return _spark_meshes[color]
+
+
+## Dónde se cuelga un agujero de bala: en el objeto si se mueve; si no, en un
+## nodo aparte de la escena (D-041).
+func _decal_parent(surface: Node3D) -> Node:
+	if surface is RigidBody3D or surface is AnimatableBody3D or surface is CharacterBody3D:
+		return surface
+	var scene := get_tree().current_scene
+	var holder := scene.get_node_or_null(^"BulletHoles")
+	if holder == null:
+		holder = Node3D.new()
+		holder.name = "BulletHoles"
+		scene.add_child(holder)
+	return holder
 
 
 ## Apunta el eje +Z (o +Y con `use_y`) del nodo hacia `normal`.

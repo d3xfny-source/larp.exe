@@ -22,13 +22,14 @@ const DEFAULT_PORT := 7777
 const MAX_PLAYERS := 8
 ## Segundos de espera al unirse antes de darse por vencido.
 const JOIN_TIMEOUT := 8.0
-## Mapa de las partidas. Hasta que el host pueda elegir mapa (0.1.30) es fijo.
+## Mapa de siempre (practicar, pantalla dividida y si no se eligió otro).
 const MAP := "res://scenes/maps/gg_azotea.tscn"
 ## Mapa de prueba oculto, para probar mecánicas. Se abre lanzando el juego con
 ## `-- --mapa-prueba` (en red, todos tienen que usarlo).
 const TEST_MAP := "res://scenes/maps/test_map.tscn"
-## Mapas que se pueden elegir con `-- --mapa <nombre>` hasta que el host los
-## elija al crear la partida (sistema de modos). gg_india es para 1v1 y 2v2.
+## Mapas que se pueden jugar. En red los elige el host al crear el servidor
+## (D-040) y cada cliente lo recibe; sin red se elige con `-- --mapa <nombre>`.
+## gg_india es para 1v1 y 2v2.
 const MAPS := ["gg_azotea", "gg_india"]
 const MENU := "res://scenes/ui/main_menu.tscn"
 ## Largo máximo de un mensaje de chat.
@@ -44,6 +45,8 @@ const REJECT_GRACE := 1.0
 
 ## Las pruebas de mecánicas lo activan para jugar en el mapa de prueba.
 static var use_test_map := false
+## Mapa del servidor en el que se está (lo elige el host; "" sin red).
+static var server_map := ""
 
 
 ## El mapa que se carga al jugar.
@@ -51,6 +54,8 @@ static func map_path() -> String:
 	var args := OS.get_cmdline_user_args()
 	if use_test_map or args.has("--mapa-prueba"):
 		return TEST_MAP
+	if MAPS.has(server_map):
+		return "res://scenes/maps/%s.tscn" % server_map
 	var i := args.find("--mapa")
 	if i >= 0 and i + 1 < args.size() and MAPS.has(args[i + 1]):
 		return "res://scenes/maps/%s.tscn" % args[i + 1]
@@ -115,12 +120,16 @@ func _process(delta: float) -> void:
 
 ## Abre un servidor en este PC con ese modo de juego. Devuelve un texto con
 ## el error, o "" si salió bien.
-func host(port: int = DEFAULT_PORT, mode: StringName = GameModes.DEFAULT) -> String:
+func host(port: int = DEFAULT_PORT, mode: StringName = GameModes.DEFAULT, map := "") -> String:
 	leave(false)
 	_finish_closing()
 	disconnect_reason = ""
 	if not GameModes.has(mode):
 		return "No existe el modo de juego \"%s\"." % mode
+	if map == "":
+		map = GameModes.default_map(mode)
+	if not MAPS.has(map):
+		return "No existe el mapa \"%s\"." % map
 	if port < 1 or port > 65535:
 		return "El puerto tiene que estar entre 1 y 65535."
 	var peer := ENetMultiplayerPeer.new()
@@ -130,6 +139,7 @@ func host(port: int = DEFAULT_PORT, mode: StringName = GameModes.DEFAULT) -> Str
 	multiplayer.multiplayer_peer = peer
 	state = State.HOSTING
 	mode_id = mode
+	server_map = map
 	address = "0.0.0.0:%d" % port
 	players = {1: {"name": Settings.player_name, "ready": false,
 		"team": GameModes.RED if GameModes.has_teams(mode) else GameModes.NO_TEAM}}
@@ -184,6 +194,7 @@ func leave(to_menu := true) -> void:
 	state = State.OFFLINE
 	address = ""
 	mode_id = GameModes.DEFAULT
+	server_map = ""
 	if not players.is_empty():
 		players = {}
 		roster_changed.emit()
@@ -323,9 +334,9 @@ static func clean_chat(text: String) -> String:
 func describe() -> String:
 	match state:
 		State.HOSTING:
-			return "SERVIDOR :%s  %s" % [address.get_slice(":", 1), GameModes.info(mode_id).short]
+			return "SERVIDOR :%s  %s  %s" % [address.get_slice(":", 1), GameModes.info(mode_id).short, server_map]
 		State.CONNECTED:
-			return "CONECTADO A %s  %s" % [address, GameModes.info(mode_id).short]
+			return "CONECTADO A %s  %s  %s" % [address, GameModes.info(mode_id).short, server_map]
 	return ""
 
 
@@ -436,7 +447,7 @@ func _register(name_text: String, version := "") -> void:
 		return
 	players[id] = {"name": _unique_name(Settings.clean_name(name_text), id), "ready": false,
 		"team": smaller_team() if GameModes.has_teams(mode_id) else GameModes.NO_TEAM}
-	_accepted.rpc_id(id, mode_id)
+	_accepted.rpc_id(id, mode_id, server_map)
 	print("[red] Entró %s" % players[id].name)
 	_broadcast_roster()
 	_relay_chat(0, "%s entró al servidor" % players[id].name)
@@ -444,11 +455,12 @@ func _register(name_text: String, version := "") -> void:
 
 ## El host acepta al cliente: ahora sí puede cargar el mapa.
 @rpc("authority", "reliable")
-func _accepted(mode: StringName = GameModes.DEFAULT) -> void:
+func _accepted(mode: StringName = GameModes.DEFAULT, map := "") -> void:
 	if state != State.CONNECTING:
 		return
 	state = State.CONNECTED
 	mode_id = mode if GameModes.has(mode) else GameModes.DEFAULT
+	server_map = map if MAPS.has(map) else GameModes.default_map(mode_id)
 	print("[red] Conectado a %s como %s" % [address, Settings.player_name])
 	joined.emit()
 

@@ -88,6 +88,26 @@ const STICK_DEADZONE := 0.15
 const TRIGGER_DEADZONE := 0.3
 
 
+## Último mando que se tocó (-1 si ninguno). Es el que vibra (D-041).
+var last_pad := -1
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed:
+		last_pad = event.device
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
+		last_pad = event.device
+
+
+## El mando que vibra sin un mando fijo: el último que se tocó, o el primero
+## conectado. -1 si no hay mandos.
+func active_pad() -> int:
+	var pads := Input.get_connected_joypads()
+	if last_pad in pads:
+		return last_pad
+	return pads[0] if not pads.is_empty() else -1
+
+
 func _enter_tree() -> void:
 	for action: String in ACTIONS:
 		if InputMap.has_action(action):

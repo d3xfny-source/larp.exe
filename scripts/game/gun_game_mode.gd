@@ -17,6 +17,11 @@ extends Node
 ## principal y una pistola, más el cuchillo) y el host cuenta las bajas de cada
 ## equipo. Gana el primero que llega a la meta o, al acabarse el tiempo, el que
 ## tiene más (si empatan, nadie).
+##
+## Rondas (D-040): en un modo con varias rondas (1v1, al mejor de 3) cada
+## ronda es un Gun Game entero. El host cuenta las rondas que gana cada uno;
+## entre ronda y ronda se ve la ventana de fin un momento más corto, y la
+## partida termina cuando alguien gana la mayoría.
 
 signal started
 signal stopped
@@ -45,6 +50,8 @@ const GROUP := &"game_mode"
 @export var time_limit := 600.0
 ## Segundos que se ve la pantalla de fin antes de reiniciar.
 @export var end_screen_time := 8.0
+## Segundos que se ve el resultado de una ronda antes de la siguiente.
+@export var round_end_time := 4.0
 
 ## Solo cuentan las bajas a otros jugadores (pantalla dividida, D-033).
 var players_only := false
@@ -76,6 +83,14 @@ var team_kills := {GameModes.RED: 0, GameModes.BLUE: 0}
 var team_goal := 0
 ## Equipo ganador (GameModes.NO_TEAM si nadie o si fue empate).
 var winner_team := GameModes.NO_TEAM
+## Rondas de la partida (1 salvo en los modos al mejor de N, y solo en red).
+var rounds := 1
+## Ronda que se juega ahora (empieza en 1).
+var round_number := 1
+## Rondas ganadas: id de red -> rondas.
+var round_wins := {}
+## Si la última pantalla de fin cierra la partida (y no solo una ronda).
+var match_over := false
 
 
 func _enter_tree() -> void:
@@ -147,6 +162,10 @@ func start() -> void:
 		stop()
 	active = true
 	teams = Network.is_online() and GameModes.has_teams(Network.mode_id)
+	rounds = int(GameModes.info(Network.mode_id).rounds) if Network.is_online() else 1
+	round_number = 1
+	round_wins = {}
+	match_over = false
 	# El reparto de equipos sale antes que la partida, así cada uno ya sabe
 	# su set de armas al empezar.
 	Network.balance_teams()
@@ -156,7 +175,7 @@ func start() -> void:
 	_begin_round()
 	started.emit()
 	if _is_host():
-		_to_peers(&"_net_start", [round_seed, phase, match_time])
+		_to_peers(&"_net_start", [round_seed, phase, match_time, round_number, round_wins])
 
 
 ## Vuelve a empezar con los mismos jugadores, todos desde el nivel 1.
@@ -171,6 +190,13 @@ func restart() -> void:
 		start_blocked.emit(problem)
 		Network.announce(problem)
 		return
+	# Después de una partida entera se vuelve a la ronda 1; si no, sigue la siguiente.
+	if match_over or rounds <= 1:
+		round_number = 1
+		round_wins = {}
+	else:
+		round_number += 1
+	match_over = false
 	Network.balance_teams()
 	_roll_round()
 	for player: Player in _state:
@@ -183,7 +209,7 @@ func restart() -> void:
 	remote_stats.clear()
 	_begin_round()
 	if _is_host():
-		_to_peers(&"_net_start", [round_seed, phase, match_time])
+		_to_peers(&"_net_start", [round_seed, phase, match_time, round_number, round_wins])
 
 
 func stop() -> void:
@@ -204,6 +230,10 @@ func stop() -> void:
 	winner_team = GameModes.NO_TEAM
 	teams = false
 	team_sets = {}
+	rounds = 1
+	round_number = 1
+	round_wins = {}
+	match_over = false
 	_reset_team_kills()
 	round_ladder = null
 	_set_phase(Phase.IDLE)
@@ -307,7 +337,7 @@ func _set_phase(new_phase: Phase) -> void:
 		Phase.COUNTDOWN:
 			phase_time_left = countdown_time
 		Phase.ENDED:
-			phase_time_left = end_screen_time
+			phase_time_left = end_screen_time if match_over or rounds <= 1 else round_end_time
 		_:
 			phase_time_left = 0.0
 	var locked := phase == Phase.COUNTDOWN or phase == Phase.ENDED
@@ -517,7 +547,7 @@ func request_state() -> void:
 @rpc("any_peer", "reliable")
 func _net_request_state() -> void:
 	if _is_host() and active:
-		_net_start.rpc_id(multiplayer.get_remote_sender_id(), round_seed, phase, match_time)
+		_net_start.rpc_id(multiplayer.get_remote_sender_id(), round_seed, phase, match_time, round_number, round_wins)
 		for player: Player in _state:
 			_net_progress.rpc_id(multiplayer.get_remote_sender_id(), get_level(player), get_total_kills(player), get_deaths(player), round_seed)
 		if teams:
@@ -526,8 +556,12 @@ func _net_request_state() -> void:
 
 ## El host empieza (o reinicia) la partida en los clientes con su misma semilla.
 @rpc("authority", "reliable")
-func _net_start(seed_value: int, start_phase: int, played: float) -> void:
+func _net_start(seed_value: int, start_phase: int, played: float, number := 1, wins := {}) -> void:
 	teams = GameModes.has_teams(Network.mode_id)
+	rounds = int(GameModes.info(Network.mode_id).rounds)
+	round_number = number
+	round_wins = wins.duplicate()
+	match_over = false
 	_roll_round(seed_value)
 	if not active:
 		active = true
@@ -617,6 +651,7 @@ func _apply_team_end(team: int) -> void:
 	if phase == Phase.ENDED or not active:
 		return
 	winner_team = team
+	match_over = true
 	winner_id = 0
 	winner_name = "Equipo %s" % GameModes.team_name(team) if team != GameModes.NO_TEAM else ""
 	winner = null
@@ -651,18 +686,33 @@ func _leader_id() -> int:
 
 
 func _finish_online(winner_peer: int) -> void:
-	_apply_end(winner_peer)
-	_to_peers(&"_net_end", [winner_peer])
+	if phase == Phase.ENDED or not active:
+		return
+	var wins := round_wins.duplicate()
+	var over := true
+	if rounds > 1:
+		if winner_peer != 0:
+			wins[winner_peer] = int(wins.get(winner_peer, 0)) + 1
+		over = winner_peer != 0 and wins[winner_peer] >= GameModes.rounds_to_win(Network.mode_id)
+	_apply_end(winner_peer, wins, over)
+	_to_peers(&"_net_end", [winner_peer, wins, over])
 
 
 @rpc("authority", "reliable")
-func _net_end(winner_peer: int) -> void:
-	_apply_end(winner_peer)
+func _net_end(winner_peer: int, wins := {}, over := true) -> void:
+	_apply_end(winner_peer, wins, over)
 
 
-func _apply_end(winner_peer: int) -> void:
+## Rondas ganadas por un jugador (por su id de red).
+func get_round_wins(id: int) -> int:
+	return int(round_wins.get(id, 0))
+
+
+func _apply_end(winner_peer: int, wins := {}, over := true) -> void:
 	if phase == Phase.ENDED or not active:
 		return
+	round_wins = wins.duplicate()
+	match_over = over
 	winner_id = winner_peer
 	winner_name = Network.player_name(winner_peer) if winner_peer != 0 else ""
 	winner = null
@@ -670,5 +720,6 @@ func _apply_end(winner_peer: int) -> void:
 		for player: Player in _state:
 			winner = player
 	_set_phase(Phase.ENDED)
-	if winner_peer != 0:
+	# Al mejor de N, ganar una ronda no es ganar la partida (ni cuenta para los logros).
+	if winner_peer != 0 and match_over:
 		player_won.emit(winner)

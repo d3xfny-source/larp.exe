@@ -38,7 +38,7 @@ La alpha es Dexgar's Classic Gun Game en red entre amigos, con FFA, Red vs Blue 
 | 0.1.31 | Sistema de modos: el host elige el modo y se respetan sus jugadores | Hecho |
 | 0.1.35 | Mapas de Gun Game: [gg_azotea](mapas/gg_azotea.md) y [gg_india](mapas/gg_india.md) para duelos | Hecho |
 | 0.1.36 | Red vs Blue: equipos, set de armas al azar por equipo y meta de bajas | Hecho |
-| 0.1.37 | 1v1 al mejor de 3 rondas | Pendiente |
+| 0.1.37 | 1v1 al mejor de 3 rondas, el host elige el mapa y arreglo de FPS al disparar | Hecho |
 | 0.1.38 – 0.1.39 | Texturas del resto y pulido | Pendiente |
 | — | Prueba 2 con los tres modos | Pendiente |
 | 0.2.0 | Alpha, con su propio changelog y la etiqueta `v0.2.0-alpha` | Pendiente |

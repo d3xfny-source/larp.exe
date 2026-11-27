@@ -13,11 +13,12 @@ En el menú principal, escribe tu nombre en **Nombre**.
 
 ## 2. El host abre el servidor
 
-En **Crear servidor**, elige el **Modo**, deja el puerto en `7777` y pulsa **Crear servidor**. El juego usa **UDP**.
+En **Crear servidor**, elige el **Modo** y el **Mapa** (gg_azotea o gg_india, que es más chico y va bien para duelos), deja el puerto en `7777` y pulsa **Crear servidor**. El juego usa **UDP**.
 
 | Modo | Jugadores | Cómo se gana |
 | --- | --- | --- |
 | Gun Game FFA | 2 a 8 | Cada baja sube tu arma; gana quien mata con la última. |
+| 1v1 | 2 | Duelo de Gun Game al mejor de 3 rondas: gana quien gana dos. |
 | Red vs Blue | 4, 6 u 8 | Rojo contra azul, cada equipo con un set de armas al azar. Gana el primero en llegar a la meta de bajas (20 en un 2 contra 2). No hay fuego amigo. |
 
 Ahora los demás necesitan una dirección para llegar a tu PC. Hay tres casos:

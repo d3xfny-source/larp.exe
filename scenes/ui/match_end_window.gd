@@ -88,6 +88,10 @@ func show_results(mode: GunGameMode, local: Player) -> void:
 			_winner_label.add_theme_color_override("font_color", GameModes.team_color(mode.winner_team))
 		_time_label.text = "Rojo %d - %d Azul  //  Tiempo: %s" % [mode.get_team_kills(GameModes.RED),
 			mode.get_team_kills(GameModes.BLUE), format_time(mode.match_time)]
+	if mode.rounds > 1:
+		_title.text = "Fin de la partida - 1v1" if mode.match_over else "Fin de la ronda %d - 1v1" % mode.round_number
+		_winner_label.text = round_result(mode.winner_id, Network.my_id(), mode.winner_name, mode.match_over)
+		_time_label.text = "Rondas: %s  //  Tiempo: %s" % [rounds_line(mode), format_time(mode.match_time)]
 	for child in _table.get_children():
 		child.queue_free()
 	for header in ["Jugador", "Equipo" if mode.teams else "Nivel", "Bajas", "Muertes"]:
@@ -103,6 +107,25 @@ func show_results(mode: GunGameMode, local: Player) -> void:
 	_center.call_deferred()
 
 
+## Resultado de una ronda o de la partida en el 1v1, visto desde `me`.
+static func round_result(winner_peer: int, me: int, winner_name: String, over: bool) -> String:
+	if winner_peer == 0:
+		return "Ronda sin ganador"
+	if over:
+		return "¡Ganaste el duelo!" if winner_peer == me else "Ganó el duelo: %s" % winner_name
+	return "¡Ganaste la ronda!" if winner_peer == me else "Ronda para %s" % winner_name
+
+
+## "Tú 2 - 1 Rival" con las rondas de cada jugador.
+static func rounds_line(mode: GunGameMode) -> String:
+	var parts := PackedStringArray()
+	var ids: Array = Network.players.keys()
+	ids.sort()
+	for id: int in ids:
+		parts.append("%s %d" % ["Tú" if id == Network.my_id() else Network.player_name(id), mode.get_round_wins(id)])
+	return " - ".join(parts)
+
+
 ## Título de la ventana en Red vs Blue, visto desde ese equipo.
 static func team_result(winner_team: int, my_team: int) -> String:
 	if winner_team == GameModes.NO_TEAM:
@@ -113,7 +136,10 @@ static func team_result(winner_team: int, my_team: int) -> String:
 
 
 func update_restart(seconds: float) -> void:
-	if Network.state == Network.State.CONNECTED:
+	var mode := get_tree().get_first_node_in_group(&"game_mode") if is_inside_tree() else null
+	if mode != null and mode.rounds > 1 and not mode.match_over:
+		_restart_label.text = "Siguiente ronda en %d s" % ceili(seconds)
+	elif Network.state == Network.State.CONNECTED:
 		_restart_label.text = "Nueva partida en %d s  //  la empieza el host" % ceili(seconds)
 	else:
 		_restart_label.text = "Nueva partida en %d s  //  F3 para salir" % ceili(seconds)

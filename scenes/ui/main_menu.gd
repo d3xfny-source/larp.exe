@@ -22,6 +22,7 @@ var _window: PanelContainer
 var _name: LineEdit
 var _port: LineEdit
 var _mode: OptionButton
+var _map: OptionButton
 var _address: LineEdit
 var _host_button: Button
 var _join_button: Button
@@ -246,6 +247,7 @@ func _build_window() -> void:
 	_port = _field(host, "Puerto", str(Settings.host_port), str(Network.DEFAULT_PORT))
 	_port.max_length = 5
 	_mode = _mode_picker(host)
+	_map = _map_picker(host)
 	_host_button = _button(host, "Crear servidor", _on_host_pressed)
 
 	var join := _group(body, "Unirse a un servidor")
@@ -314,13 +316,49 @@ func _mode_picker(parent: Control) -> OptionButton:
 		if String(id) == Settings.host_mode:
 			picker.select(picker.item_count - 1)
 	picker.item_selected.connect(func(index: int) -> void:
-		Settings.set_value("host_mode", String(picker.get_item_metadata(index))))
+		Settings.set_value("host_mode", String(picker.get_item_metadata(index)))
+		_fill_maps())
 	row.add_child(picker)
 	return picker
 
 
 func selected_mode() -> StringName:
 	return _mode.get_item_metadata(maxi(_mode.selected, 0))
+
+
+## Mapas del modo elegido (D-040), con el último elegido si el modo lo permite.
+func _map_picker(parent: Control) -> OptionButton:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	var label := Label.new()
+	label.text = "Mapa"
+	label.custom_minimum_size.x = 56
+	row.add_child(label)
+	var picker := OptionButton.new()
+	picker.name = "Map"
+	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	picker.item_selected.connect(func(index: int) -> void:
+		Settings.set_value("host_map", String(picker.get_item_metadata(index))))
+	row.add_child(picker)
+	_map = picker
+	_fill_maps()
+	return picker
+
+
+func _fill_maps() -> void:
+	if _map == null:
+		return
+	_map.clear()
+	for map: String in GameModes.maps_for(selected_mode()):
+		_map.add_item(map)
+		_map.set_item_metadata(_map.item_count - 1, map)
+		if map == Settings.host_map:
+			_map.select(_map.item_count - 1)
+
+
+func selected_map() -> String:
+	return _map.get_item_metadata(maxi(_map.selected, 0)) if _map.item_count > 0 else ""
 
 
 func _field(parent: Control, text: String, value: String, placeholder: String) -> LineEdit:
@@ -378,7 +416,7 @@ func _on_host_pressed() -> void:
 	_save_name()
 	var port_text := _port.text.strip_edges()
 	var port := Network.DEFAULT_PORT if port_text.is_empty() else (port_text.to_int() if port_text.is_valid_int() else -1)
-	var error := Network.host(port, selected_mode())
+	var error := Network.host(port, selected_mode(), selected_map())
 	if not error.is_empty():
 		_status.text = error
 		return
