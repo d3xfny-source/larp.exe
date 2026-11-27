@@ -2,6 +2,12 @@ extends Node
 ## Conexión en red: crear servidor (host) o unirse a uno, con ENet.
 ## El host es la PC de un jugador (D-001). El host lleva la lista de
 ## jugadores (nombre y si ya cargó el mapa) y la reparte a todos (D-029).
+##
+## Robustez (D-034): al unirse, el cliente manda su nombre y su versión y solo
+## entra al mapa cuando el host lo acepta; con otra versión el host lo rechaza
+## con un mensaje. Si el host cierra o se cae, cada cliente vuelve al menú y
+## el menú dice por qué (disconnect_reason). ENet da por caído a un PC que no
+## responde en PEER_TIMEOUT_MS.
 
 signal hosted
 signal joined
@@ -22,6 +28,12 @@ const MENU := "res://scenes/ui/main_menu.tscn"
 const MAX_CHAT_LENGTH := 120
 ## Cada cuántos segundos el host reparte el ping de todos.
 const PING_INTERVAL := 1.0
+## Milisegundos sin respuesta para dar por caído a un PC (ENet usa 30 s).
+const PEER_TIMEOUT_MS := 8000
+## Segundos que el servidor sigue abierto al cerrarlo, para avisar a los clientes.
+const CLOSE_GRACE := 0.5
+## Segundos que el host espera antes de cortar a un cliente rechazado.
+const REJECT_GRACE := 1.0
 
 enum State { OFFLINE, HOSTING, CONNECTING, CONNECTED }
 
@@ -33,6 +45,15 @@ var _timeout := 0.0
 ## "ready" es true cuando ese jugador ya está en el mapa.
 var players := {}
 var _ping_timer := 0.0
+## Por qué se cortó la última partida en red ("" si se salió uno mismo).
+## El menú principal lo muestra y lo borra.
+var disconnect_reason := ""
+## Servidor que se está cerrando: sigue vivo CLOSE_GRACE segundos para que
+## el aviso de cierre llegue a los clientes.
+var _closing_peer: ENetMultiplayerPeer
+var _closing_time := 0.0
+## Solo para pruebas: hacerse pasar por otra versión del juego.
+var version_override := ""
 
 
 func _ready() -> void:
@@ -40,6 +61,7 @@ func _ready() -> void:
 	multiplayer.connection_failed.connect(_on_failed.bind("No se pudo conectar con el servidor."))
 	multiplayer.server_disconnected.connect(_on_server_lost)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.peer_connected.connect(_on_peer_connected)
 
 
 func _notification(what: int) -> void:
@@ -49,6 +71,11 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if _closing_peer != null:
+		_closing_peer.poll()
+		_closing_time -= delta
+		if _closing_time <= 0.0:
+			_finish_closing()
 	if state == State.HOSTING:
 		_ping_timer -= delta
 		if _ping_timer <= 0.0:
@@ -63,6 +90,8 @@ func _process(delta: float) -> void:
 ## Abre un servidor en este PC. Devuelve un texto con el error, o "" si salió bien.
 func host(port: int = DEFAULT_PORT) -> String:
 	leave(false)
+	_finish_closing()
+	disconnect_reason = ""
 	if port < 1 or port > 65535:
 		return "El puerto tiene que estar entre 1 y 65535."
 	var peer := ENetMultiplayerPeer.new()
@@ -83,6 +112,7 @@ func host(port: int = DEFAULT_PORT) -> String:
 ## Devuelve un texto con el error, o "" si empezó a conectar.
 func join(text: String) -> String:
 	leave(false)
+	disconnect_reason = ""
 	var parsed := parse_address(text)
 	if parsed.is_empty():
 		return "Escribe una dirección, por ejemplo 192.168.1.20 o nombre.playit.gg:12345."
@@ -97,10 +127,27 @@ func join(text: String) -> String:
 	return ""
 
 
+## Versión del juego (la de project.godot) que se compara al unirse.
+func game_version() -> String:
+	if version_override != "":
+		return version_override
+	return str(ProjectSettings.get_setting("application/config/version", "dev"))
+
+
 ## Corta la conexión. Con to_menu vuelve al menú principal.
 func leave(to_menu := true) -> void:
 	var was_online := state != State.OFFLINE
-	if multiplayer.multiplayer_peer != null and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if state == State.HOSTING and enet != null and not multiplayer.get_peers().is_empty():
+		# Avisa a los clientes antes de cerrar, para que sepan por qué vuelven al
+		# menú, y deja el servidor abierto un momento para que el aviso salga.
+		_host_closing.rpc()
+		for id in multiplayer.get_peers():
+			enet.get_peer(id).peer_disconnect_later()
+		_finish_closing()
+		_closing_peer = enet
+		_closing_time = CLOSE_GRACE
+	elif multiplayer.multiplayer_peer != null and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	state = State.OFFLINE
@@ -112,6 +159,12 @@ func leave(to_menu := true) -> void:
 		left.emit()
 	if to_menu:
 		get_tree().change_scene_to_file(MENU)
+
+
+func _finish_closing() -> void:
+	if _closing_peer != null:
+		_closing_peer.close()
+		_closing_peer = null
 
 
 func is_online() -> bool:
@@ -215,10 +268,23 @@ static func parse_address(text: String) -> Dictionary:
 func _on_connected() -> void:
 	if state != State.CONNECTING:
 		return
-	state = State.CONNECTED
-	print("[red] Conectado a %s como %s" % [address, Settings.player_name])
-	_register.rpc_id(1, Settings.player_name)
-	joined.emit()
+	_set_timeout(1)
+	# Se sigue "conectando" hasta que el host acepte el nombre y la versión.
+	_register.rpc_id(1, Settings.player_name, game_version())
+
+
+func _on_peer_connected(id: int) -> void:
+	if state == State.HOSTING:
+		_set_timeout(id)
+
+
+func _set_timeout(id: int) -> void:
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if enet == null or id not in multiplayer.get_peers():
+		return
+	var peer := enet.get_peer(id)
+	if peer != null:
+		peer.set_timeout(32, PEER_TIMEOUT_MS / 2, PEER_TIMEOUT_MS)
 
 
 func _on_failed(reason: String) -> void:
@@ -229,7 +295,12 @@ func _on_failed(reason: String) -> void:
 
 
 func _on_server_lost() -> void:
-	print("[red] Se perdió la conexión con el servidor")
+	if state == State.CONNECTING:
+		_on_failed("El servidor cortó la conexión.")
+		return
+	if disconnect_reason == "":
+		disconnect_reason = "Se perdió la conexión con el servidor."
+	print("[red] %s" % disconnect_reason)
 	leave(true)
 
 
@@ -247,16 +318,53 @@ func _broadcast_roster() -> void:
 	_receive_roster.rpc(players)
 
 
-## Un cliente le dice al host cómo se llama.
+## Un cliente le dice al host cómo se llama y qué versión tiene.
 @rpc("any_peer", "reliable")
-func _register(name_text: String) -> void:
+func _register(name_text: String, version := "") -> void:
 	if state != State.HOSTING:
 		return
 	var id := multiplayer.get_remote_sender_id()
+	if players.has(id):
+		return
+	if version != game_version():
+		print("[red] Rechazado %s: versión %s (el servidor tiene %s)" % [name_text, version if version != "" else "?", game_version()])
+		_rejected.rpc_id(id, "El servidor tiene la versión %s y tú la %s. Tienen que jugar con la misma." % [
+			game_version(), version if version != "" else "anterior a la 0.1.29"])
+		get_tree().create_timer(REJECT_GRACE).timeout.connect(_drop_peer.bind(id))
+		return
 	players[id] = {"name": _unique_name(Settings.clean_name(name_text), id), "ready": false}
+	_accepted.rpc_id(id)
 	print("[red] Entró %s" % players[id].name)
 	_broadcast_roster()
 	_relay_chat(0, "%s entró al servidor" % players[id].name)
+
+
+## El host acepta al cliente: ahora sí puede cargar el mapa.
+@rpc("authority", "reliable")
+func _accepted() -> void:
+	if state != State.CONNECTING:
+		return
+	state = State.CONNECTED
+	print("[red] Conectado a %s como %s" % [address, Settings.player_name])
+	joined.emit()
+
+
+## El host no deja entrar al cliente (por ejemplo, otra versión).
+@rpc("authority", "reliable")
+func _rejected(reason: String) -> void:
+	_on_failed(reason)
+
+
+## El host va a cerrar el servidor.
+@rpc("authority", "reliable")
+func _host_closing() -> void:
+	disconnect_reason = "El host cerró el servidor."
+
+
+func _drop_peer(id: int) -> void:
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if state == State.HOSTING and enet != null and not players.has(id) and id in multiplayer.get_peers():
+		enet.disconnect_peer(id)
 
 
 ## Un cliente avisa al host que ya cargó el mapa.
@@ -296,8 +404,9 @@ func _share_pings() -> void:
 	if enet == null:
 		return
 	var pings := {}
+	var connected := multiplayer.get_peers()
 	for id: int in players:
-		if id == 1:
+		if id == 1 or id not in connected:
 			continue
 		var peer := enet.get_peer(id)
 		if peer != null:

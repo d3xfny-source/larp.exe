@@ -86,6 +86,10 @@ func _sync_roster() -> void:
 		if not Network.players.has(id):
 			_remotes[id].queue_free()
 			_remotes.erase(id)
+	# Quien salió deja de tener historial de posiciones.
+	for id: int in _history.keys():
+		if not Network.players.has(id):
+			_history.erase(id)
 
 
 func _physics_process(delta: float) -> void:

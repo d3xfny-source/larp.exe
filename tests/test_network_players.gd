@@ -99,13 +99,27 @@ func _test_geometry() -> void:
 ## El host le dispara al cliente: primero un tiro al cuerpo, después a la cabeza
 ## hasta matarlo. El cliente se aplica el daño y lo confirma.
 func _test_combat(net: Node, remote: Node) -> void:
-	var standing := await _wait(func() -> bool: return not remote.is_crouching, 10.0)
+	# Al agacharse, el cliente a veces se levanta un instante y vuelve a
+	# agacharse: se espera a que siga de pie medio segundo seguido. Así el
+	# historial del host (D-031) también lo tiene de pie y el tiro al pecho
+	# no pasa por encima.
+	var standing := false
+	for attempt in 4:
+		if not await _wait(func() -> bool: return not remote.is_crouching, 10.0):
+			break
+		await create_timer(0.5).timeout
+		if not remote.is_crouching:
+			standing = true
+			break
 	_check(standing, "el cliente se levanta para la prueba de combate")
 	var player: Node3D = get_first_node_in_group("player")
 	var target: Vector3 = remote.global_position
 	player.global_position = target + Vector3(0, 0, 3)
 	player.velocity = Vector3.ZERO
-	await _frames(3)
+	# El historial del host se graba en cada cuadro de física: sin esperar
+	# uno, el host todavía cree que el tirador está donde estaba antes.
+	for i in 3:
+		await physics_frame
 	var hits := [0]
 	var kills := [0]
 	player.weapons.hit.connect(func(_t: Variant, _a: float, _i: Variant) -> void: hits[0] += 1)

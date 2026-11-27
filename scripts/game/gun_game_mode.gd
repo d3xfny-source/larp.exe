@@ -63,6 +63,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	Network.roster_changed.connect(_forget_gone_players)
 	if autostart:
 		start.call_deferred()
 
@@ -252,6 +253,13 @@ func get_scoreboard() -> Array:
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a.level > b.level or (a.level == b.level and a.total_kills > b.total_kills))
 	return rows
+
+
+## Quien sale del servidor a mitad de partida deja de salir en la lista.
+func _forget_gone_players() -> void:
+	for id: int in remote_stats.keys():
+		if not Network.players.has(id):
+			remote_stats.erase(id)
 
 
 ## Nombre de un jugador de este PC ("Jugador 2" en pantalla dividida).

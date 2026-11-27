@@ -74,6 +74,10 @@ func _ready() -> void:
 	Network.joined.connect(_on_joined)
 	Network.join_failed.connect(_on_join_failed)
 	_host_button.grab_focus.call_deferred()
+	# Si se volvió al menú porque se cortó la partida, se dice por qué.
+	if Network.disconnect_reason != "":
+		_status.text = Network.disconnect_reason
+		Network.disconnect_reason = ""
 
 
 func _exit_tree() -> void:
