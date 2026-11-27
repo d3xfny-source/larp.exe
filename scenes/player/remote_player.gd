@@ -43,6 +43,14 @@ func setup(id: int, display_name: String) -> void:
 		_name_tag.text = display_name
 
 
+## Polera y color del nombre según el equipo (GameModes.NO_TEAM, RED o BLUE).
+func set_team(team: int) -> void:
+	if not is_node_ready():
+		await ready
+	body.set_team(team)
+	_name_tag.modulate = GameModes.team_color(team) if team != GameModes.NO_TEAM else Color.WHITE
+
+
 func _ready() -> void:
 	_name_tag.text = player_name
 	(_collider.shape as CylinderShape3D).height = STAND_HEIGHT

@@ -19,7 +19,7 @@ Primer juego dentro de LARP.EXE y el lugar donde empieza el trabajo jugable. Por
 | Modo | Jugadores | Equipos | Resumen | Victoria |
 | --- | --- | --- | --- | --- |
 | **FFA** (Gun Game clásico) | 2 o más | Todos contra todos | Todos empiezan con la primera arma de la lista; cada baja da la siguiente | Primera baja con la última arma |
-| **Red vs Blue** | Número par mayor que 2 (4, 6, 8) | Rojo contra azul | Cada equipo recibe un set de armas aleatorio | Gana el equipo con más bajas |
+| **Red vs Blue** | Número par mayor que 2 (4, 6, 8) | Rojo contra azul | Cada equipo recibe un set de armas aleatorio (arma principal y pistola, más el cuchillo), sin fuego amigo (D-038) | El primer equipo en llegar a 10 bajas por jugador, o el que tiene más al acabarse el tiempo |
 | **Juggernaut** | 3 o más | Uno contra todos | Un jugador es el Juggernaut (más vida, arma propia) contra el resto | Por definir |
 | **1v1** | Exactamente 2 | Uno contra uno | Duelo de Gun Game | Al mejor de 3 rondas |
 | **Hidden and Seek** | Por definir | Buscadores contra escondidos | El mapa se llena de NPC civiles con comportamiento simple. Los escondidos imitan a los civiles; los buscadores los cazan y pierden vida si matan a un civil | Escondidos: sobrevivir hasta que acabe el tiempo, que depende del número de jugadores. Buscadores: eliminar a todos antes |

@@ -175,8 +175,8 @@ func _ready() -> void:
 	_game_label.name = "GunGame"
 	_game_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_game_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_game_label.position = Vector2(-300, 12)
-	_game_label.size = Vector2(600, 30)
+	_game_label.position = Vector2(-360, 12)
+	_game_label.size = Vector2(720, 30)
 	_style(_game_label, 18, Color(1.0, 0.85, 0.2))
 	add_child(_game_label)
 
@@ -290,7 +290,11 @@ func _process(_delta: float) -> void:
 		mode.level_changed.connect(_on_level_changed)
 	_update_match(mode, _delta)
 	_game_label.visible = mode != null and mode.is_playing(_player)
-	if _game_label.visible:
+	if _game_label.visible and mode.teams:
+		_game_label.text = team_status(mode, Network.my_team())
+		_game_label.add_theme_color_override("font_color", GameModes.team_color(Network.my_team()))
+	elif _game_label.visible:
+		_game_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
 		var level := mode.get_level(_player)
 		var count := mode.round_ladder.level_count()
 		var next := "ÚLTIMA ARMA: UNA BAJA PARA GANAR" if mode.round_ladder.is_last_level(level) \
@@ -310,6 +314,21 @@ func _process(_delta: float) -> void:
 	if not net.is_empty():
 		flags.append(net)
 	_status_label.text = "  ".join(flags)
+
+
+## Línea de Red vs Blue: tu equipo, el marcador y la meta.
+static func team_status(mode: GunGameMode, team: int) -> String:
+	return "RED VS BLUE  //  EQUIPO %s  //  ROJO %d - %d AZUL  //  META %d" % [
+		GameModes.team_name(team).to_upper(), mode.get_team_kills(GameModes.RED),
+		mode.get_team_kills(GameModes.BLUE), mode.team_goal]
+
+
+## Aviso de la cuenta atrás en Red vs Blue: tu equipo y su set de armas.
+static func team_loadout_text(mode: GunGameMode, team: int) -> String:
+	var names := PackedStringArray()
+	for weapon: WeaponData in mode.team_set(team):
+		names.append(weapon.display_name.to_upper())
+	return "EQUIPO %s  //  %s" % [GameModes.team_name(team).to_upper(), " + ".join(names)]
 
 
 func _on_hit(target: Health, _amount: float, _info: DamageInfo) -> void:
@@ -346,6 +365,12 @@ func _update_match(mode: GunGameMode, delta: float) -> void:
 			Sfx.play(self, "win" if mode.winner == _player else "lose", 0.0, 0.0)
 		if phase == GunGameMode.Phase.COUNTDOWN or phase == GunGameMode.Phase.IDLE:
 			_shown_level = 0 if phase == GunGameMode.Phase.COUNTDOWN else -1
+		if phase == GunGameMode.Phase.COUNTDOWN and mode.teams:
+			_level_label.text = team_loadout_text(mode, Network.my_team())
+			_level_label.add_theme_color_override("font_color", GameModes.team_color(Network.my_team()))
+			_level_timer = mode.countdown_time + 1.5
+		elif phase == GunGameMode.Phase.COUNTDOWN:
+			_level_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
 		_shown_phase = phase
 	_end_window.visible = phase == GunGameMode.Phase.ENDED
 	if _end_window.visible:

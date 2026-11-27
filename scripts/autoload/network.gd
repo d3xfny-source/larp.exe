@@ -41,8 +41,9 @@ var state: State = State.OFFLINE
 ## Dirección a la que se está conectando o conectado (host:puerto).
 var address := ""
 var _timeout := 0.0
-## Jugadores conectados: id de red -> {"name": String, "ready": bool}.
-## "ready" es true cuando ese jugador ya está en el mapa.
+## Jugadores conectados: id de red -> {"name": String, "ready": bool, "team": int}.
+## "ready" es true cuando ese jugador ya está en el mapa. "team" es su equipo
+## (GameModes.RED o BLUE) en los modos con equipos, y NO_TEAM en los demás.
 var players := {}
 var _ping_timer := 0.0
 ## Por qué se cortó la última partida en red ("" si se salió uno mismo).
@@ -108,7 +109,8 @@ func host(port: int = DEFAULT_PORT, mode: StringName = GameModes.DEFAULT) -> Str
 	state = State.HOSTING
 	mode_id = mode
 	address = "0.0.0.0:%d" % port
-	players = {1: {"name": Settings.player_name, "ready": false}}
+	players = {1: {"name": Settings.player_name, "ready": false,
+		"team": GameModes.RED if GameModes.has_teams(mode) else GameModes.NO_TEAM}}
 	roster_changed.emit()
 	print("[red] Servidor abierto en el puerto %d como %s" % [port, Settings.player_name])
 	hosted.emit()
@@ -197,6 +199,70 @@ func peers_in_game() -> Array[int]:
 		if id != me and players[id].get("ready", false):
 			result.append(id)
 	return result
+
+
+# --- Equipos (D-038) ---------------------------------------------------------
+
+## Equipo de un jugador (GameModes.NO_TEAM si el modo no tiene equipos).
+func team_of(id: int) -> int:
+	return int(players.get(id, {}).get("team", GameModes.NO_TEAM))
+
+
+func my_team() -> int:
+	return team_of(my_id())
+
+
+## Si los dos jugadores están en el mismo equipo (sin equipos, nunca).
+func same_team(a: int, b: int) -> bool:
+	var team := team_of(a)
+	return team != GameModes.NO_TEAM and team == team_of(b)
+
+
+## Ids de los jugadores de un equipo, de menor a mayor.
+func team_members(team: int) -> Array[int]:
+	var result: Array[int] = []
+	for id: int in players:
+		if team_of(id) == team:
+			result.append(id)
+	result.sort()
+	return result
+
+
+## El equipo con menos jugadores (rojo si están iguales): ahí entra el siguiente.
+func smaller_team() -> int:
+	return GameModes.BLUE if team_members(GameModes.BLUE).size() < team_members(GameModes.RED).size() else GameModes.RED
+
+
+## Solo el host: si un equipo tiene dos o más jugadores que el otro, pasa al
+## otro a los últimos que entraron. Devuelve true si cambió algo.
+func balance_teams() -> bool:
+	if state != State.HOSTING or not GameModes.has_teams(mode_id):
+		return false
+	var changed := false
+	while true:
+		var red := team_members(GameModes.RED)
+		var blue := team_members(GameModes.BLUE)
+		# Quien no tiene equipo (no debería pasar) entra al más chico.
+		var loose := team_members(GameModes.NO_TEAM)
+		if not loose.is_empty():
+			players[loose[0]]["team"] = smaller_team()
+			changed = true
+			continue
+		if absi(red.size() - blue.size()) < 2:
+			break
+		var bigger := red if red.size() > blue.size() else blue
+		var moved: int = bigger[-1]
+		players[moved]["team"] = GameModes.other_team(team_of(moved))
+		_relay_chat(0, "%s pasa al equipo %s" % [player_name(moved), GameModes.team_name(team_of(moved))])
+		changed = true
+	if changed:
+		_broadcast_roster()
+	return changed
+
+
+## Etiqueta de los puntos de aparición de este PC ("" sin equipos).
+func spawn_team() -> StringName:
+	return GameModes.spawn_tag(my_team()) if is_online() else &""
 
 
 ## Avisa que este PC ya cargó el mapa y puede recibir a los demás.
@@ -346,7 +412,8 @@ func _register(name_text: String, version := "") -> void:
 		_rejected.rpc_id(id, full)
 		get_tree().create_timer(REJECT_GRACE).timeout.connect(_drop_peer.bind(id))
 		return
-	players[id] = {"name": _unique_name(Settings.clean_name(name_text), id), "ready": false}
+	players[id] = {"name": _unique_name(Settings.clean_name(name_text), id), "ready": false,
+		"team": smaller_team() if GameModes.has_teams(mode_id) else GameModes.NO_TEAM}
 	_accepted.rpc_id(id, mode_id)
 	print("[red] Entró %s" % players[id].name)
 	_broadcast_roster()

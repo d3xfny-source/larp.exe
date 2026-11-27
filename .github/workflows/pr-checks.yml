@@ -68,6 +68,8 @@ jobs:
         run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_network_robustness.gd
       - name: Modos de juego
         run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_game_modes.gd
+      - name: Red vs Blue
+        run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_red_vs_blue.gd
       - name: Builds y créditos
         run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_builds.gd
       - name: Pantalla dividida

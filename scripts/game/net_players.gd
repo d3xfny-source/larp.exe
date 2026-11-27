@@ -8,6 +8,8 @@ extends Node
 ## - Combate (D-031): quien dispara manda el disparo al host; el host rebobina a
 ##   los jugadores al momento en que el tirador los vio, decide a quién le dio
 ##   y se lo dice a la víctima, que se aplica el daño y avisa si murió.
+## - Equipos (D-038): pinta la polera de cada jugador con su equipo y, si el
+##   modo no tiene fuego amigo, el host no deja que se dañen los del mismo equipo.
 ## Sin red no hace nada.
 
 const REMOTE_PLAYER := preload("res://scenes/player/remote_player.tscn")
@@ -82,10 +84,14 @@ func _sync_roster() -> void:
 			_remotes[id] = remote
 		elif _remotes[id].player_name != info.get("name", ""):
 			_remotes[id].setup(id, info.get("name", "Jugador"))
+		_remotes[id].set_team(Network.team_of(id))
 	for id: int in _remotes.keys():
 		if not Network.players.has(id):
 			_remotes[id].queue_free()
 			_remotes.erase(id)
+	var player := _local_player()
+	if player != null and player.avatar != null:
+		player.avatar.set_team(Network.my_team())
 	# Quien salió deja de tener historial de posiciones.
 	for id: int in _history.keys():
 		if not Network.players.has(id):
@@ -155,9 +161,13 @@ func _process_shot(shooter: int, weapon_id: StringName, origin: Vector3, dirs: P
 		return
 	if (shooter_state.pos as Vector3).distance_to(origin) > MAX_ORIGIN_OFFSET:
 		return
+	var friendly_fire: bool = GameModes.info(Network.mode_id).friendly_fire
 	var targets := {}
 	for id: int in _history:
 		if id == shooter:
+			continue
+		# Sin fuego amigo, las balas atraviesan a los compañeros.
+		if not friendly_fire and Network.same_team(shooter, id):
 			continue
 		var state := state_at(id, at)
 		if not state.is_empty() and not state.dead:
