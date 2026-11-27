@@ -1,7 +1,7 @@
 class_name MainMenu
 extends Control
 ## Menú principal: nombre del jugador, crear servidor, unirse por dirección,
-## practicar sin red, pantalla dividida para 2, opciones y salir. Estilo Windows retro como el menú de
+## practicar sin red, pantalla dividida para 2, logros, créditos, opciones y salir. Estilo Windows retro como el menú de
 ## pausa; se maneja con ratón, teclado o mando (cruceta y Cruz).
 ## Logo, ícono y fondo: assets/branding/, generados con tools/art/make_branding.py (D-027).
 
@@ -27,6 +27,7 @@ var _join_button: Button
 var _status: Label
 var _options: PauseMenu
 var _achievements: AchievementsWindow
+var _credits: CreditsWindow
 var _busy := false
 ## Código Konami: ↑ ↑ ↓ ↓ ← → ← → (flechas, cruceta o stick).
 const KONAMI := ["ui_up", "ui_up", "ui_down", "ui_down", "ui_left", "ui_right", "ui_left", "ui_right"]
@@ -65,6 +66,11 @@ func _ready() -> void:
 	_achievements.name = "Achievements"
 	add_child(_achievements)
 	_achievements.closed.connect(func() -> void: _host_button.grab_focus())
+
+	_credits = CreditsWindow.new()
+	_credits.name = "Credits"
+	add_child(_credits)
+	_credits.closed.connect(func() -> void: _host_button.grab_focus())
 
 	_options = PauseMenu.new()
 	_options.name = "Options"
@@ -256,14 +262,21 @@ func _build_window() -> void:
 	status_box.add_child(_status)
 
 	body.add_child(HSeparator.new())
-	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 6)
+	var buttons := GridContainer.new()
+	buttons.name = "Buttons"
+	buttons.columns = 3
+	buttons.add_theme_constant_override("h_separation", 6)
+	buttons.add_theme_constant_override("v_separation", 6)
 	body.add_child(buttons)
-	_button(buttons, "Practicar", _on_practice_pressed)
-	_button(buttons, "2 jugadores", _on_split_pressed)
-	_button(buttons, "Logros", func() -> void: _achievements.open())
-	_button(buttons, "Opciones", func() -> void: _options.open())
-	_button(buttons, "Salir", func() -> void: get_tree().quit())
+	for button in [
+		_button(buttons, "Practicar", _on_practice_pressed),
+		_button(buttons, "2 jugadores", _on_split_pressed),
+		_button(buttons, "Logros", func() -> void: _achievements.open()),
+		_button(buttons, "Créditos", func() -> void: _credits.open()),
+		_button(buttons, "Opciones", func() -> void: _options.open()),
+		_button(buttons, "Salir", func() -> void: get_tree().quit()),
+	]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 func _group(parent: Control, text: String) -> VBoxContainer:
