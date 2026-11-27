@@ -60,6 +60,8 @@ func _initialize() -> void:
 	_add_scaffold()
 	_add_ladders()
 	_add_props()
+	_add_interior_floors()
+	_add_skyline()
 	_add_spawn_points()
 	_add_game_mode()
 	_add_player_and_hud()
@@ -133,13 +135,10 @@ func _group(group_name: String, parent: Node = null) -> CSGCombiner3D:
 # --- Ambiente: nublado de día ------------------------------------------------
 
 func _add_environment() -> void:
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.46, 0.5, 0.55)
-	sky_material.sky_horizon_color = Color(0.7, 0.71, 0.72)
-	sky_material.ground_horizon_color = Color(0.6, 0.6, 0.6)
-	sky_material.ground_bottom_color = Color(0.25, 0.25, 0.25)
-	sky_material.sun_angle_max = 40.0
-	sky_material.sun_curve = 0.3
+	# Cielo nublado de Screaming Brain (CC0), desaturado.
+	var sky_material := PanoramaSkyMaterial.new()
+	sky_material.panorama = load("res://assets/textures/world/sky/nublado.jpg")
+	sky_material.energy_multiplier = 0.8
 
 	var sky := Sky.new()
 	sky.sky_material = sky_material
@@ -148,13 +147,14 @@ func _add_environment() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.7
+	env.ambient_light_energy = 0.4
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 0.85
 	env.ssao_enabled = true
 	env.ssao_intensity = 1.4
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.66, 0.68, 0.7)
-	env.fog_density = 0.008
+	env.fog_light_color = Color(0.55, 0.57, 0.6)
+	env.fog_density = 0.0045
 	env.fog_aerial_perspective = 0.5
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.1
@@ -181,23 +181,23 @@ func _add_lights() -> void:
 # --- Suelo, muro exterior y edificios del borde --------------------------------
 
 func _add_ground_and_perimeter() -> void:
-	var concrete := _tex("grey_dark", Color(0.95, 0.93, 0.9), false, 2.0)
-	var wall := _tex("grey", Color(0.75, 0.73, 0.7))
+	var concrete := _wtex("concrete", Color(0.52, 0.51, 0.5), 3.0)
+	var wall := _wtex("brick_dark", Color(0.85, 0.82, 0.8), 2.5)
 	_block(_world, "Ground", Rect2(-2, -2, SIZE + 4, SIZE + 4), -1.0, 0.0, concrete)
 	# Muro exterior de 1 m: los edificios del borde se apoyan en él.
 	_both(_world, "PerimeterNS", Rect2(0, 0, SIZE, 1), 0.0, PERIMETER_H, wall)
 	_both(_world, "PerimeterWE", Rect2(0, 1, 1, SIZE - 2), 0.0, PERIMETER_H, wall)
 	# Edificios del borde (no se suben).
-	_both(_world, "BrickTower", Rect2(1, 1, 9, 17), 0.0, 12.0, _tex("red_carmine", Color(0.85, 0.6, 0.55)))
-	_both(_world, "StoneHouse", Rect2(49, 1, 10, 17), 0.0, 9.0, _tex("grey_dark", Color(0.6, 0.57, 0.54)))
+	_both(_world, "BrickTower", Rect2(1, 1, 9, 17), 0.0, 12.0, _wtex("brick_red", Color.WHITE, 2.0))
+	_both(_world, "StoneHouse", Rect2(49, 1, 10, 17), 0.0, 9.0, _wtex("stone_dark", Color.WHITE, 2.5))
 
 
 # --- Bodegas del norte (y su copia girada al sur) -----------------------------
 
 func _add_north_buildings() -> void:
-	var beige := _tex("white", Color(0.86, 0.76, 0.58))
-	var white_brick := _tex("white", Color(0.95, 0.94, 0.92))
-	var steps := _tex("grey", Color(0.8, 0.8, 0.8), false, 1.0)
+	var beige := _wtex("stucco_beige", Color.WHITE, 3.0)
+	var white_brick := _wtex("brick_white", Color(1.0, 1.0, 0.98), 2.0)
+	var steps := _wtex("concrete", Color(0.6, 0.6, 0.58), 1.5)
 	for rotated: bool in [false, true]:
 		var suffix := "S" if rotated else "N"
 		_stucco_warehouse("StuccoWarehouse" + suffix, rotated, beige, steps)
@@ -214,6 +214,7 @@ func _stucco_warehouse(group_name: String, rotated: bool, mat: Material, step_ma
 	var g := _group(group_name)
 	var sub := CSGShape3D.OPERATION_SUBTRACTION
 	_block(g, "Shell", _r(Rect2(10, 1, 16, 13), rotated), 0.0, ROOF, mat)
+	_block(g, "RoofCap", _r(Rect2(10, 1, 16, 13), rotated), ROOF - 0.05, ROOF + 0.02, _roof_mat())
 	_block(g, "Inside", _r(Rect2(10.3, 1.3, 15.4, 12.4), rotated), 0.0, ROOF - ROOF_SLAB, mat, sub)
 	_block(g, "DoorSouthW", _r(Rect2(11.5, 13.5, 1.6, 1), rotated), 0.0, DOOR_H, mat, sub)
 	_block(g, "DoorSouthE", _r(Rect2(24, 13.5, 1.6, 1), rotated), 0.0, DOOR_H, mat, sub)
@@ -239,6 +240,7 @@ func _white_building(group_name: String, rotated: bool, mat: Material) -> void:
 	var g := _group(group_name)
 	var sub := CSGShape3D.OPERATION_SUBTRACTION
 	_block(g, "Shell", _r(Rect2(34, 1, 15, 11), rotated), 0.0, ROOF, mat)
+	_block(g, "RoofCap", _r(Rect2(34, 1, 15, 11), rotated), ROOF - 0.05, ROOF + 0.02, _roof_mat())
 	_block(g, "Inside", _r(Rect2(34.3, 1.3, 14.4, 10.4), rotated), 0.0, ROOF - ROOF_SLAB, mat, sub)
 	_block(g, "DoorSouthW", _r(Rect2(36, 11.5, 1.6, 1), rotated), 0.0, DOOR_H, mat, sub)
 	_block(g, "DoorSouthE", _r(Rect2(45, 11.5, 1.6, 1), rotated), 0.0, DOOR_H, mat, sub)
@@ -255,7 +257,7 @@ func _white_building(group_name: String, rotated: bool, mat: Material) -> void:
 	if rotated:
 		tank_pos = rot_point(tank_pos)
 	tank.position = to_world(tank_pos, UPPER_DECK + 1.2)
-	tank.material = _tex("grey", Color(0.55, 0.6, 0.62), false, 1.0)
+	tank.material = _wtex("metal_rust", Color.WHITE, 2.0)
 	g.add_child(tank, true)
 	tank.owner = _root
 
@@ -263,7 +265,7 @@ func _white_building(group_name: String, rotated: bool, mat: Material) -> void:
 ## Pasarela de vigas negras a 4 m entre las dos azoteas, sobre el pasaje.
 func _catwalk(group_name: String, rotated: bool) -> void:
 	var g := _group(group_name)
-	var beam := _tex("black", Color(0.6, 0.6, 0.6), false, 1.0)
+	var beam := _wtex("metal_plain", Color(0.25, 0.25, 0.26), 1.0)
 	_block(g, "Deck", _r(Rect2(26, 6, 8, 1.4), rotated), ROOF - 0.15, ROOF, beam)
 	_block(g, "RailN", _r(Rect2(26, 6, 8, 0.08), rotated), ROOF, ROOF + 1.0, beam)
 	_block(g, "RailS", _r(Rect2(26, 7.32, 8, 0.08), rotated), ROOF, ROOF + 1.0, beam)
@@ -275,11 +277,11 @@ func _catwalk(group_name: String, rotated: bool) -> void:
 
 func _add_courtyard() -> void:
 	var g := _group("Courtyard")
-	var wall := _tex("grey", Color(0.7, 0.68, 0.64), false, 1.0)
+	var wall := _wtex("concrete", Color(0.6, 0.59, 0.57), 1.5)
 	for r: Rect2 in [Rect2(11.8, 18, 0.4, 2), Rect2(11.8, 24, 0.4, 4), Rect2(11.8, 32, 0.4, 4), Rect2(11.8, 40, 0.4, 2)]:
 		_both(g, "LowWall", r, 0.0, LOW_WALL, wall)
 
-	var container := _tex("blue_persian", Color(0.75, 0.85, 1.0), false, 1.0)
+	var container := _wtex("metal_corrugated", Color(0.35, 0.48, 0.85), 2.0)
 	for r: Rect2 in [Rect2(36, 15, 6, 2.5), Rect2(17, 33, 6, 2.5)]:
 		for rr: Rect2 in [r, rot(r)]:
 			var c := _group("Container", g)
@@ -290,8 +292,8 @@ func _add_courtyard() -> void:
 			var open_e := -0.1 if not rotated_rect(rr, r) else 0.2
 			_block(c, "Inside", rr.grow_individual(open_w, -0.1, open_e, -0.1), 0.1, 2.5, container, CSGShape3D.OPERATION_SUBTRACTION)
 
-	var crate := _tex("orange_ochre", Color(0.85, 0.8, 0.7), false, 1.0)
-	var tarp := _tex("green", Color(0.5, 0.65, 0.45), false, 1.0)
+	var crate := _wtex("wood_planks", Color(0.95, 0.85, 0.7), 1.2)
+	var tarp := _wtex("tarp", Color(0.75, 1.0, 0.7), 1.0)
 	for r: Rect2 in [Rect2(22, 19, 2, 2), Rect2(19.5, 27, 1.6, 1.6), Rect2(40.5, 9, 2, 2), Rect2(13, 43, 1.5, 1.5)]:
 		_both(g, "Crate", r, 0.0, 1.2, crate)
 		_both(g, "Tarp", r.grow(0.05), 1.2, 1.3, tarp)
@@ -302,13 +304,16 @@ func _add_courtyard() -> void:
 		_both(g, "CrateStackTop", Rect2(r.position + Vector2(0.4, 0.4), Vector2(1.2, 1.2)), 1.9, 2.7, crate)
 		_both(g, "Tarp", r.grow(0.05), 1.9, 2.0, tarp)
 
-	var grass := _tex("green_lime", Color(0.55, 0.7, 0.45), false, 1.0)
+	var grass := _wtex("grass", Color.WHITE, 2.0)
 	for r: Rect2 in [Rect2(13.5, 15, 3.5, 1.4), Rect2(44, 30.5, 3, 1.4)]:
 		_both(g, "Planter", r, 0.0, 0.6, grass)
 
 	# Charcos: una lámina de agua apenas sobre el suelo, sin colisión.
-	var water := _tex("water", Color(0.75, 0.85, 0.95), false, 2.0)
-	water.set_shader_parameter("roughness_value", 0.05)
+	var water := StandardMaterial3D.new()
+	water.albedo_color = Color(0.16, 0.18, 0.2, 0.75)
+	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water.roughness = 0.04
+	water.metallic = 0.6
 	var puddles := Node3D.new()
 	puddles.name = "Puddles"
 	_add(puddles)
@@ -329,8 +334,8 @@ func _add_courtyard() -> void:
 
 func _add_scaffold() -> void:
 	var g := _group("Scaffold")
-	var wood := _tex("orange_ochre", Color(0.95, 0.85, 0.7), false, 1.0)
-	var post := _tex("black", Color(0.5, 0.45, 0.4), false, 1.0)
+	var wood := _wtex("wood_planks", Color(1.0, 0.92, 0.8), 1.5)
+	var post := _wtex("wood_dark", Color(0.6, 0.55, 0.5), 1.0)
 	# Postes del piso bajo (8 x 8 m) y del piso alto (4 x 4 m, al centro).
 	for p: Vector2 in [Vector2(26, 26), Vector2(30, 26), Vector2(34, 26), Vector2(26, 30)]:
 		for pp: Vector2 in [p, rot_point(p)]:
@@ -341,14 +346,14 @@ func _add_scaffold() -> void:
 	_block(g, "DeckLow", Rect2(26, 26, 8, 8), DECK_LOW - 0.15, DECK_LOW, wood)
 	# Núcleo de cajas apiladas bajo el piso alto: corta la vista de base a base
 	# y es la pared donde se apoya la escalera de arriba.
-	var stack := _tex("orange_ochre", Color(0.75, 0.65, 0.5), false, 1.0)
+	var stack := _wtex("wood_planks", Color(0.85, 0.75, 0.6), 1.2)
 	_block(g, "CrateCore", Rect2(27, 27, 6, 6), 0.0, DECK_LOW - 0.15, stack)
 	_block(g, "CrateCoreHigh", Rect2(28, 28, 4, 4), DECK_LOW, DECK_HIGH - 0.15, stack)
 	# Tablones detrás de las escaleras que suben desde el suelo.
 	_both(g, "LadderBoard", Rect2(29.3, 33.85, 1.4, 0.15), 0.0, DECK_LOW - 0.15, wood)
 	_block(g, "DeckHigh", Rect2(28, 28, 4, 4), DECK_HIGH - 0.15, DECK_HIGH, wood)
 	# Cajas arriba (cobertura).
-	var crate := _tex("orange_ochre", Color(0.8, 0.7, 0.55), false, 1.0)
+	var crate := _wtex("wood_planks", Color(0.9, 0.8, 0.65), 1.2)
 	_both(g, "DeckCrate", Rect2(26.4, 31.6, 1.2, 1.2), DECK_LOW, DECK_LOW + 1.0, crate)
 	_both(g, "DeckCrate", Rect2(31.2, 26.3, 1.0, 1.0), DECK_LOW, DECK_LOW + 0.8, crate)
 	_block(g, "TopCrate", Rect2(29.4, 29.4, 1.2, 1.2), DECK_HIGH, DECK_HIGH + 0.9, crate)
@@ -372,7 +377,7 @@ func _add_ladders() -> void:
 		# Piso bajo → piso alto del andamio (cara oeste del piso alto).
 		{"at": Vector2(28, 30), "out": Vector2(-1, 0), "from": DECK_LOW, "to": DECK_HIGH},
 	]
-	var red := _tex("red", Color(0.9, 0.3, 0.3), false, 1.0)
+	var red := _paint(Color(0.72, 0.08, 0.06))
 	for item: Dictionary in list:
 		for rotated: bool in [false, true]:
 			var at: Vector2 = item.at
@@ -416,13 +421,64 @@ func _ladder(parent: Node, at: Vector2, out: Vector2, from_h: float, to_h: float
 		y += 0.3
 
 
+# --- Pisos interiores y rascacielos de fondo -----------------------------------
+
+func _add_interior_floors() -> void:
+	var tile := _wtex("tile_floor", Color(0.85, 0.85, 0.85), 2.0)
+	var floors := Node3D.new()
+	floors.name = "InteriorFloors"
+	_add(floors)
+	for r: Rect2 in [Rect2(12.3, 1.3, 13.4, 12.4), Rect2(34.3, 1.3, 14.4, 10.4)]:
+		for rr: Rect2 in [r, rot(r)]:
+			var mesh := PlaneMesh.new()
+			mesh.size = rr.size
+			var mi := MeshInstance3D.new()
+			mi.name = "Floor"
+			mi.mesh = mesh
+			mi.material_override = tile
+			mi.position = to_world(rr.get_center(), 0.005)
+			floors.add_child(mi, true)
+			mi.owner = _root
+
+
+## Rascacielos alrededor del mapa: cajas simples sin colisión ni sombras.
+func _add_skyline() -> void:
+	var skyline := Node3D.new()
+	skyline.name = "Skyline"
+	_add(skyline)
+	var mats := [
+		_wtex("concrete", Color(0.4, 0.42, 0.45), 6.0),
+		_wtex("brick_white", Color(0.5, 0.5, 0.52), 5.0),
+		_wtex("metal_plain", Color(0.42, 0.48, 0.55), 4.0),
+		_wtex("stucco_beige", Color(0.55, 0.52, 0.48), 6.0),
+	]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2017
+	for i in 36:
+		var angle := TAU * i / 36.0 + rng.randf_range(-0.05, 0.05)
+		var dist := rng.randf_range(70.0, 110.0)
+		var w := rng.randf_range(8.0, 16.0)
+		var h := rng.randf_range(16.0, 55.0)
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(w, h, rng.randf_range(8.0, 16.0))
+		var mi := MeshInstance3D.new()
+		mi.name = "Tower"
+		mi.mesh = mesh
+		mi.material_override = mats[i % mats.size()]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = Vector3(cos(angle) * dist, h * 0.5 - 2.0, sin(angle) * dist)
+		mi.rotation.y = rng.randf_range(-0.3, 0.3)
+		skyline.add_child(mi, true)
+		mi.owner = _root
+
+
 # --- Objetos con física ---------------------------------------------------------
 
 func _add_props() -> void:
 	var props := Node3D.new()
 	props.name = "Props"
 	_add(props)
-	var barrel_mat := _tex("orange", Color(0.55, 0.45, 0.35), true, 1.0)
+	var barrel_mat := _wtex("metal_rust", Color(0.9, 0.8, 0.75), 1.0, true)
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 0.3
 	mesh.bottom_radius = 0.3
@@ -512,6 +568,43 @@ func _add_net_players() -> void:
 func _add(node: Node) -> void:
 	_root.add_child(node, true)
 	node.owner = _root
+
+
+const WORLD_SHADER := "res://assets/shaders/world_triplanar.gdshader"
+const WORLD_TEXTURES := "res://assets/textures/world/sbs/"
+
+
+## Material del mundo con una textura de Screaming Brain (assets/textures/world/sbs).
+func _wtex(texture_name: String, tint := Color.WHITE, meters_per_tile := 2.0, object_space := false) -> ShaderMaterial:
+	var key := "w_%s_%s_%s_%s" % [texture_name, tint.to_html(), meters_per_tile, object_space]
+	if _materials.has(key):
+		return _materials[key]
+	var mat := ShaderMaterial.new()
+	mat.resource_name = texture_name
+	mat.shader = load(WORLD_SHADER)
+	mat.set_shader_parameter("albedo_texture", load(WORLD_TEXTURES + texture_name + ".jpg"))
+	mat.set_shader_parameter("tint", tint)
+	mat.set_shader_parameter("meters_per_tile", meters_per_tile)
+	mat.set_shader_parameter("object_space", object_space)
+	_materials[key] = mat
+	return mat
+
+
+## Azotea: concreto más oscuro, como membrana de techo.
+func _roof_mat() -> ShaderMaterial:
+	return _wtex("concrete", Color(0.38, 0.37, 0.36), 2.0)
+
+
+## Pintura lisa (escaleras rojas).
+func _paint(color: Color) -> StandardMaterial3D:
+	var key := "paint_%s" % color.to_html()
+	if _materials.has(key):
+		return _materials[key]
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.6
+	_materials[key] = mat
+	return mat
 
 
 func _tex(texture_name: String, tint := Color.WHITE, object_space := false, meters_per_tile := 2.0) -> ShaderMaterial:
