@@ -185,6 +185,9 @@ func _watch_player(player: Node) -> void:
 	# Los demás jugadores en red (RemotePlayer) no cuentan.
 	if player.is_in_group(&"remote_player"):
 		return
+	# En pantalla dividida los logros son del jugador 1 (teclado y ratón).
+	if player.get("input_prefix") == "p2_":
+		return
 	if not player.has_node("Health") or player.get("weapons") == null:
 		return
 	_player = player
@@ -255,9 +258,11 @@ func match_average_fps() -> float:
 	return _match_frames / _match_seconds
 
 
-## Hay al menos otra persona en la partida (no solo blancos de práctica).
+## Hay al menos otra persona en la partida (no solo blancos de práctica): en
+## red o en pantalla dividida.
 func has_human_rival() -> bool:
-	return not require_human_rival or Network.players.size() >= 2
+	return not require_human_rival or Network.players.size() >= 2 \
+		or (is_inside_tree() and get_tree().get_nodes_in_group(&"player").size() >= 2)
 
 
 func _on_level_changed(player: Node, level: int) -> void:
