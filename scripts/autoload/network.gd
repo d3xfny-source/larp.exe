@@ -74,6 +74,9 @@ var disconnect_reason := ""
 ## el aviso de cierre llegue a los clientes.
 var _closing_peer: ENetMultiplayerPeer
 var _closing_time := 0.0
+## Modo de juego del servidor (D-037): lo elige el host y lo recibe cada
+## cliente al entrar. Sin red es siempre el modo por defecto.
+var mode_id: StringName = GameModes.DEFAULT
 ## Solo para pruebas: hacerse pasar por otra versión del juego.
 var version_override := ""
 
@@ -109,11 +112,14 @@ func _process(delta: float) -> void:
 			_on_failed("Se agotó el tiempo de espera (%d s). Revisa la dirección y que el servidor esté abierto." % JOIN_TIMEOUT)
 
 
-## Abre un servidor en este PC. Devuelve un texto con el error, o "" si salió bien.
-func host(port: int = DEFAULT_PORT) -> String:
+## Abre un servidor en este PC con ese modo de juego. Devuelve un texto con
+## el error, o "" si salió bien.
+func host(port: int = DEFAULT_PORT, mode: StringName = GameModes.DEFAULT) -> String:
 	leave(false)
 	_finish_closing()
 	disconnect_reason = ""
+	if not GameModes.has(mode):
+		return "No existe el modo de juego \"%s\"." % mode
 	if port < 1 or port > 65535:
 		return "El puerto tiene que estar entre 1 y 65535."
 	var peer := ENetMultiplayerPeer.new()
@@ -122,6 +128,7 @@ func host(port: int = DEFAULT_PORT) -> String:
 		return "No se pudo abrir el puerto %d (%s). ¿Hay otro servidor abierto?" % [port, error_string(err)]
 	multiplayer.multiplayer_peer = peer
 	state = State.HOSTING
+	mode_id = mode
 	address = "0.0.0.0:%d" % port
 	players = {1: {"name": Settings.player_name, "ready": false}}
 	roster_changed.emit()
@@ -174,6 +181,7 @@ func leave(to_menu := true) -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	state = State.OFFLINE
 	address = ""
+	mode_id = GameModes.DEFAULT
 	if not players.is_empty():
 		players = {}
 		roster_changed.emit()
@@ -249,9 +257,9 @@ static func clean_chat(text: String) -> String:
 func describe() -> String:
 	match state:
 		State.HOSTING:
-			return "SERVIDOR :%s" % address.get_slice(":", 1)
+			return "SERVIDOR :%s  %s" % [address.get_slice(":", 1), GameModes.info(mode_id).short]
 		State.CONNECTED:
-			return "CONECTADO A %s" % address
+			return "CONECTADO A %s  %s" % [address, GameModes.info(mode_id).short]
 	return ""
 
 
@@ -354,8 +362,14 @@ func _register(name_text: String, version := "") -> void:
 			game_version(), version if version != "" else "anterior a la 0.1.29"])
 		get_tree().create_timer(REJECT_GRACE).timeout.connect(_drop_peer.bind(id))
 		return
+	var full := GameModes.join_problem(mode_id, players.size())
+	if full != "":
+		print("[red] Rechazado %s: %s" % [name_text, full])
+		_rejected.rpc_id(id, full)
+		get_tree().create_timer(REJECT_GRACE).timeout.connect(_drop_peer.bind(id))
+		return
 	players[id] = {"name": _unique_name(Settings.clean_name(name_text), id), "ready": false}
-	_accepted.rpc_id(id)
+	_accepted.rpc_id(id, mode_id)
 	print("[red] Entró %s" % players[id].name)
 	_broadcast_roster()
 	_relay_chat(0, "%s entró al servidor" % players[id].name)
@@ -363,10 +377,11 @@ func _register(name_text: String, version := "") -> void:
 
 ## El host acepta al cliente: ahora sí puede cargar el mapa.
 @rpc("authority", "reliable")
-func _accepted() -> void:
+func _accepted(mode: StringName = GameModes.DEFAULT) -> void:
 	if state != State.CONNECTING:
 		return
 	state = State.CONNECTED
+	mode_id = mode if GameModes.has(mode) else GameModes.DEFAULT
 	print("[red] Conectado a %s como %s" % [address, Settings.player_name])
 	joined.emit()
 
@@ -457,6 +472,12 @@ func _chat_request(text: String) -> void:
 	var clean := clean_chat(text)
 	if not clean.is_empty():
 		_relay_chat(id, clean)
+
+
+## Aviso del servidor en el chat de todos (solo el host).
+func announce(text: String) -> void:
+	if state == State.HOSTING:
+		_relay_chat(0, text)
 
 
 func _relay_chat(sender_id: int, text: String) -> void:

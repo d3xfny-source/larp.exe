@@ -1,8 +1,9 @@
 name: Builds
 
 # Arma el juego para Linux y Windows (D-036). Corre en cada merge a main y
-# también a mano desde la pestaña Actions ("Run workflow"). Los zips quedan
-# como artefactos de la ejecución durante 30 días.
+# también a mano desde la pestaña Actions ("Run workflow"). En main, los zips
+# se suben a un Release de GitHub por versión (v0.1.Z, marcado como
+# prerelease); si la versión ya tiene Release, se reemplazan sus zips.
 
 on:
   push:
@@ -10,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: builds-${{ github.ref }}
@@ -49,13 +50,18 @@ jobs:
       - name: Versión
         id: version
         run: echo "version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: LARP.EXE-${{ steps.version.outputs.version }}-linux
-          path: build/LARP.EXE-${{ steps.version.outputs.version }}-linux.zip
-          retention-days: 30
-      - uses: actions/upload-artifact@v4
-        with:
-          name: LARP.EXE-${{ steps.version.outputs.version }}-windows
-          path: build/LARP.EXE-${{ steps.version.outputs.version }}-windows.zip
-          retention-days: 30
+      - name: Publicar en Releases
+        # Los artefactos de Actions tienen una cuota chica en un repo privado;
+        # los archivos de un Release no cuentan para esa cuota.
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          TAG="v${VERSION}"
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
+              --title "LARP.EXE ${VERSION}" \
+              --notes "Builds de Linux y Windows de la versión ${VERSION}. Cómo jugar con amigos: docs/jugar-con-amigos.md (también va dentro de cada zip)."
+          fi
+          gh release upload "$TAG" "build/LARP.EXE-${VERSION}-linux.zip" "build/LARP.EXE-${VERSION}-windows.zip" --clobber

@@ -17,6 +17,8 @@ signal stopped
 signal phase_changed(phase: Phase)
 signal level_changed(player: Player, level: int)
 signal player_won(player: Player)
+## El host intentó empezar pero el modo no lo permite (faltan jugadores…).
+signal start_blocked(reason: String)
 ## Se sorteó un orden de armas nuevo (al empezar y en cada reinicio).
 signal round_changed
 
@@ -98,8 +100,21 @@ func _physics_process(delta: float) -> void:
 
 # --- Partida -----------------------------------------------------------------
 
+## Por qué el host no puede empezar ahora según las reglas del modo ("" si
+## puede). Sin red no hay requisitos.
+func start_problem() -> String:
+	if Network.state != Network.State.HOSTING:
+		return ""
+	return GameModes.start_problem(Network.mode_id, Network.players.size())
+
+
 ## Empieza una partida nueva con todos los jugadores del mapa.
 func start() -> void:
+	var problem := start_problem()
+	if problem != "":
+		start_blocked.emit(problem)
+		Network.announce(problem)
+		return
 	if ladder == null or not ladder.validate().is_empty():
 		push_warning("Gun Game: la lista de armas tiene errores: %s" % [ladder.validate() if ladder else "sin lista"])
 		return
@@ -119,6 +134,13 @@ func start() -> void:
 func restart() -> void:
 	if not active:
 		start()
+		return
+	# Si se fueron jugadores y el modo ya no se puede jugar, se termina.
+	var problem := start_problem()
+	if problem != "":
+		stop()
+		start_blocked.emit(problem)
+		Network.announce(problem)
 		return
 	_roll_round()
 	for player: Player in _state:
