@@ -4,8 +4,10 @@ extends SceneTree
 ## Muerte: figura de pie con manto y capucha negros, corona, guadaña en la
 ## mano derecha y globo en la izquierda, balanza colgando del cordón; nicho
 ## con arco ojival, borde plateado con remaches y columnas caladas; cuervo
-## sobre una lápida con cruz y calavera; otra lápida con un fantasma; tres
-## calaveras apiladas que se tapan los ojos, los oídos y la boca; daga y velas.
+## parado sobre una lápida con cruz y calavera; otra lápida negra con RIP;
+## tres calaveras apiladas que se tapan los ojos, los oídos y la boca; daga y
+## velas. Segunda vuelta (2026-11-27): estatua, calaveras y cuervo rehechos
+## mirando la foto de cerca, sin el fantasma, y fondo calado plateado.
 ##
 ## Se arma con figuras de CSG (perfiles girados y siluetas extruidas), se
 ## hornea a mallas y se guarda como escena liviana sin colisión.
@@ -37,9 +39,9 @@ func _build() -> void:
 	_shrine()
 	_figure()
 	_tombstone_cross(Vector3(-0.78, 0, -0.02))
-	_tombstone_ghost(Vector3(0.78, 0, -0.02))
-	_crow(Vector3(-0.8, 0.5, -0.02))
-	_skull_stack(Vector3(0.0, 0.0, 0.13))
+	_tombstone_rip(Vector3(0.78, 0, -0.02))
+	_crow(Vector3(-0.78, 0.455, -0.02), -0.7)
+	_skull_stack(Vector3(0.0, 0.0, 0.17))
 	_dagger(Vector3(0.2, 0.0, 0.1))
 	_candles()
 
@@ -63,8 +65,9 @@ func _build() -> void:
 
 # --- Piezas -----------------------------------------------------------------------
 
-## Nicho: panel negro con arco ojival, borde plateado con remaches, adorno
-## calado arriba, cuatro columnas y la base plateada.
+## Nicho: panel negro con arco ojival, borde plateado con remaches, calado
+## plateado detrás de la figura, arco interior con alas, R y P a los lados
+## de la cabeza, cuatro columnas y la base plateada.
 func _shrine() -> void:
 	var g := _part("Shrine")
 	var w := 0.96
@@ -72,6 +75,8 @@ func _shrine() -> void:
 	var rise := 0.42
 	# Panel del fondo.
 	_extrude(g, _arch(w, side_h, rise, 0.0), 0.03, Vector3(0, 0.1, -0.27), _mat("black"))
+	# Calado plateado (venas negras sobre plata) detrás de la figura.
+	_box(g, Vector3(0.84, 0.84, 0.008), Vector3(0, 0.1125 + 0.42, -0.238), _mat("silver_lace"))
 	# Borde plateado: arco exterior menos el interior.
 	var band := CSGCombiner3D.new()
 	g.add_child(band)
@@ -80,19 +85,21 @@ func _shrine() -> void:
 	# Remaches a lo largo del borde.
 	for p: Vector2 in _arch_path(w - 0.07, side_h, rise * (w - 0.07) / w, 0.045):
 		_sphere(g, 0.011, Vector3(p.x, p.y + 0.1, -0.225), _mat("silver_bright"), CSGShape3D.OPERATION_UNION, 6)
-	# Adorno calado arriba: arco interior más chico y dos "alas".
+	# Arco interior (sobre el calado) con dos "alas" en punta de flecha.
 	var inner := CSGCombiner3D.new()
 	g.add_child(inner)
-	_extrude(inner, _arch(0.6, 0.82, 0.3, 0.0), 0.015, Vector3(0, 0.1, -0.235), _mat("silver_dark"))
-	_extrude(inner, _arch(0.6, 0.82, 0.3, 0.025), 0.05, Vector3(0, 0.1, -0.22), _mat("silver_dark"), CSGShape3D.OPERATION_SUBTRACTION)
+	var inner_y := 0.93
+	_extrude(inner, _arch(0.62, 0.14, 0.3, 0.0), 0.015, Vector3(0, inner_y, -0.232), _mat("silver_dark"))
+	_extrude(inner, _arch(0.62, 0.14, 0.3, 0.025), 0.05, Vector3(0, inner_y, -0.22), _mat("silver_dark"), CSGShape3D.OPERATION_SUBTRACTION)
 	for s: float in [-1.0, 1.0]:
-		var wing := PackedVector2Array([Vector2(0, 0), Vector2(0.2 * s, 0.06), Vector2(0.27 * s, 0.2), Vector2(0.16 * s, 0.12), Vector2(0.05 * s, 0.16)])
-		_extrude(g, _ccw(wing), 0.012, Vector3(0, 1.0, -0.232), _mat("silver_dark"))
-	# Placa con RIP detrás de la cabeza.
-	_box(g, Vector3(0.2, 0.06, 0.01), Vector3(0, 1.08, -0.233), _mat("silver_dark"))
-	_label(g, "RIP", Vector3(0, 1.08, -0.226), 0.0016, Color(0.08, 0.08, 0.09))
-	# Base plateada con moldura.
-	_box(g, Vector3(1.1, 0.1, 0.34), Vector3(0, 0.05, -0.12), _mat("silver_hammered"))
+		var wing := PackedVector2Array([Vector2(0.12 * s, 0), Vector2(0.3 * s, 0.03), Vector2(0.36 * s, 0.16),
+			Vector2(0.28 * s, 0.1), Vector2(0.17 * s, 0.13)])
+		_extrude(g, _ccw(wing), 0.012, Vector3(0, inner_y + 0.03, -0.229), _mat("silver_dark"))
+	# R y P a los lados de la cabeza (la calavera hace de I).
+	_label(g, "R", Vector3(-0.2, 1.1, -0.224), 0.0028, Color(0.72, 0.72, 0.74))
+	_label(g, "P", Vector3(0.2, 1.1, -0.224), 0.0028, Color(0.72, 0.72, 0.74))
+	# Base plateada calada con moldura.
+	_box(g, Vector3(1.1, 0.1, 0.34), Vector3(0, 0.05, -0.12), _mat("silver_lace"))
 	_box(g, Vector3(1.14, 0.025, 0.37), Vector3(0, 0.1, -0.12), _mat("silver"))
 	_box(g, Vector3(1.14, 0.025, 0.37), Vector3(0, 0.0125, -0.12), _mat("silver"))
 	# Cuatro columnas caladas (dos por lado).
@@ -112,85 +119,101 @@ func _column(parent: Node, at: Vector3, h: float) -> void:
 		_spin(parent, _ring(0.03, 0.02), at + Vector3(0, h * t, 0), _mat("silver_bright"), 16)
 
 
-## La Santa Muerte de pie sobre la base: manto, capucha, calavera, corona,
-## brazos, guadaña, globo, cordón y balanza.
+## La Santa Muerte de pie, como la de la foto: figura alta y angosta, manto
+## negro brillante que cae casi recto desde la capucha en punta, abierto
+## adelante sobre la túnica; calavera gris de cara alargada; corona alta;
+## el puño derecho agarra el asta contra el pecho y la mano izquierda sostiene
+## el globo; cinturón con la balanza colgando.
 func _figure() -> void:
 	var g := _part("Figure")
-	var base := Vector3(0, 0.125, -0.06)
-	# Manto: túnica larga que se abre abajo, cintura marcada, hombros.
-	var robe := PackedVector2Array([
-		Vector2(0, 0), Vector2(0.2, 0), Vector2(0.21, 0.03), Vector2(0.17, 0.12),
-		Vector2(0.135, 0.3), Vector2(0.11, 0.42), Vector2(0.1, 0.48), Vector2(0.115, 0.58),
-		Vector2(0.13, 0.66), Vector2(0.125, 0.71), Vector2(0.09, 0.74), Vector2(0.05, 0.76),
-		Vector2(0, 0.76),
-	])
-	var body := _spin(g, robe, base, _mat("black_robe"), 20)
-	body.scale = Vector3(1.0, 1.0, 0.72)
-	# Pliegues del manto: costillas verticales.
-	for i in 7:
-		var a := lerpf(-1.2, 1.2, i / 6.0)
-		var fold := _box(g, Vector3(0.018, 0.4, 0.03), base + Vector3(sin(a) * 0.16, 0.17, cos(a) * 0.115), _mat("black_robe"))
-		fold.rotation = Vector3(-0.22 * cos(a), a, -0.22 * sin(a))
-	# Capucha: casquete abierto adelante.
-	var hood := CSGCombiner3D.new()
-	g.add_child(hood)
-	var hood_out := _sphere(hood, 0.105, base + Vector3(0, 0.81, -0.01), _mat("black_robe"))
-	hood_out.scale = Vector3(1.0, 1.15, 1.0)
-	var hood_in := _sphere(hood, 0.09, base + Vector3(0, 0.8, 0.04), _mat("black_robe"), CSGShape3D.OPERATION_SUBTRACTION)
-	hood_in.scale = Vector3(1.0, 1.1, 1.1)
-	_box(hood, Vector3(0.3, 0.3, 0.2), base + Vector3(0, 0.81, 0.17), _mat("black_robe"), CSGShape3D.OPERATION_SUBTRACTION)
-	# Caída de la capucha sobre los hombros (capa corta).
-	var cape := _spin(g, PackedVector2Array([Vector2(0, 0.62), Vector2(0.15, 0.62), Vector2(0.14, 0.68), Vector2(0.1, 0.74), Vector2(0, 0.76)]), base, _mat("black_robe"), 20)
-	cape.scale = Vector3(1.0, 1.0, 0.8)
+	var base := Vector3(0, 0.1125, -0.1)
+	var zs := 0.5
+	# Túnica interior: se ve por la abertura del manto.
+	var tunic := _spin(g, PackedVector2Array([Vector2(0, 0), Vector2(0.2, 0), Vector2(0.19, 0.3),
+		Vector2(0.17, 0.6), Vector2(0.15, 0.8), Vector2(0, 0.8)]), base, _mat("black_robe"), 24)
+	tunic.scale = Vector3(1, 1, zs)
+	# Manto y capucha en una sola pieza, con la abertura del frente y de la cara.
+	var cloak := CSGCombiner3D.new()
+	g.add_child(cloak)
+	var mantle := _spin(cloak, PackedVector2Array([Vector2(0, 0), Vector2(0.29, 0), Vector2(0.285, 0.03),
+		Vector2(0.26, 0.32), Vector2(0.24, 0.62), Vector2(0.225, 0.76), Vector2(0.17, 0.86),
+		Vector2(0.12, 0.9), Vector2(0, 0.9)]), base, _mat("black_robe"), 28)
+	mantle.scale = Vector3(1, 1, zs)
+	var hood := _spin(cloak, PackedVector2Array([Vector2(0, 0.84), Vector2(0.12, 0.86), Vector2(0.135, 0.95),
+		Vector2(0.125, 1.03), Vector2(0.095, 1.1), Vector2(0.05, 1.15), Vector2(0.015, 1.18),
+		Vector2(0, 1.185)]), base + Vector3(0, 0, -0.01), _mat("black_robe"), 24)
+	hood.scale = Vector3(1, 1, 0.85)
+	# Pliegues: costillas a los costados del manto.
+	for a: float in [-1.3, -1.0, -0.7, 0.7, 1.0, 1.3]:
+		var fold := _box(cloak, Vector3(0.016, 0.66, 0.025), base + Vector3(sin(a) * 0.262, 0.36, cos(a) * 0.262 * zs), _mat("black_robe"))
+		fold.rotation.y = atan2(sin(a) / 1.0, cos(a) / zs)
+		fold.rotation.z = -0.05 * signf(a)
+	# Abertura del frente: trapecio angosto arriba.
+	var slit := PackedVector2Array([Vector2(-0.1, -0.01), Vector2(0.1, -0.01), Vector2(0.02, 0.78), Vector2(-0.02, 0.78)])
+	_extrude(cloak, slit, 0.2, base + Vector3(0, 0, 0.285), _mat("black_robe"), CSGShape3D.OPERATION_SUBTRACTION)
+	# Hueco de la cara en la capucha.
+	var face_cut := _sphere(cloak, 0.085, base + Vector3(0, 0.99, 0.075), _mat("black_robe"), CSGShape3D.OPERATION_SUBTRACTION)
+	face_cut.scale = Vector3(0.95, 1.35, 1.0)
 	# Calavera.
-	_skull(g, base + Vector3(0, 0.8, 0.015), 0.068, 0.0)
-	# Corona plateada con puntas y piedras.
-	var crown_at := base + Vector3(0, 0.885, 0.0)
-	_spin(g, _ring(0.075, 0.018), crown_at, _mat("silver_bright"), 16)
-	for i in 8:
-		var a := TAU * i / 8.0
-		var p := crown_at + Vector3(cos(a) * 0.07, 0.03, sin(a) * 0.07)
-		_cone(g, 0.0, 0.016, 0.05, p + Vector3(0, 0.015, 0), _mat("silver_bright"))
-		_sphere(g, 0.006, p + Vector3(0, 0.05, 0), _mat("silver_bright"))
-	_sphere(g, 0.012, crown_at + Vector3(0, 0.02, 0.075), _mat("ruby"))
-	# Brazos (mangas) y manos huesudas.
-	var right_hand := base + Vector3(-0.16, 0.5, 0.06)
-	_limb(g, base + Vector3(-0.11, 0.68, 0.0), base + Vector3(-0.15, 0.55, 0.04), 0.035, _mat("black_robe"))
-	_limb(g, base + Vector3(-0.15, 0.55, 0.04), right_hand, 0.04, _mat("black_robe"))
-	_hand(g, right_hand + Vector3(0, -0.01, 0.01), Vector3(0, 0, 1), _mat("bone"))
-	var left_hand := base + Vector3(0.05, 0.56, 0.1)
-	_limb(g, base + Vector3(0.11, 0.68, 0.0), base + Vector3(0.13, 0.55, 0.06), 0.035, _mat("black_robe"))
-	_limb(g, base + Vector3(0.13, 0.55, 0.06), left_hand, 0.04, _mat("black_robe"))
-	_hand(g, left_hand + Vector3(0.0, 0.0, 0.025), Vector3(-1, 0, 0), _mat("bone"))
-	# Globo terráqueo en la mano izquierda, contra el pecho.
-	_sphere(g, 0.045, left_hand + Vector3(-0.02, 0.04, 0.035), _mat("globe"))
-	_spin(g, _ring(0.047, 0.004), left_hand + Vector3(-0.02, 0.04, 0.035), _mat("silver_bright"), 16)
-	# Guadaña: asta alta y hoja curva, en la mano derecha.
-	var staff_bottom := base + Vector3(-0.17, 0.0, 0.07)
-	_limb(g, staff_bottom, staff_bottom + Vector3(0.0, 1.12, -0.01), 0.011, _mat("silver"))
+	_skull(g, base + Vector3(0, 0.99, 0.035), 0.07, 0.05, _mat("bone_grey"), true)
+	# Corona plateada alta, con puntas y piedras.
+	var crown_at := base + Vector3(0, 1.125, -0.01)
+	_spin(g, _ring(0.068, 0.02), crown_at, _mat("silver_bright"), 16)
+	for i in 9:
+		var a := TAU * i / 9.0 + PI * 0.5
+		var p := crown_at + Vector3(cos(a) * 0.066, 0.0, sin(a) * 0.066)
+		_cone(g, 0.0, 0.013, 0.085, p + Vector3(0, 0.05, 0), _mat("silver_bright"))
+		_sphere(g, 0.007, p + Vector3(0, 0.095, 0), _mat("silver_bright"), CSGShape3D.OPERATION_UNION, 8)
+	_sphere(g, 0.011, crown_at + Vector3(0, 0.02, 0.07), _mat("ruby"), CSGShape3D.OPERATION_UNION, 10)
+	# Asta de la guadaña: larga, delante del lado derecho; la hoja queda atrás.
+	var staff_x := -0.1
+	var staff_z := 0.155
+	var staff_bottom := base + Vector3(staff_x, 0.0, staff_z)
+	_limb(g, staff_bottom, staff_bottom + Vector3(0, 1.15, 0), 0.011, _mat("silver"))
+	_sphere(g, 0.016, staff_bottom + Vector3(0, 1.16, 0), _mat("silver_bright"), CSGShape3D.OPERATION_UNION, 10)
 	var blade := PackedVector2Array()
-	for i in 13:
-		var t := i / 12.0
-		blade.append(Vector2(t * 0.24, 0.03 * sin(t * PI) + t * t * -0.07))
-	for i in 13:
-		var t := 1.0 - i / 12.0
-		blade.append(Vector2(t * 0.24, 0.06 * (1.0 - t) * (1.0 - t) + 0.05 * sin(t * PI) + t * t * -0.07 + 0.01))
-	_extrude(g, _ccw(blade), 0.008, staff_bottom + Vector3(0.0, 1.03, -0.006), _mat("silver_bright"))
-	_spin(g, _ring(0.016, 0.008), staff_bottom + Vector3(0, 1.02, -0.01), _mat("silver"), 10)
-	# Cordón en la cintura y balanza colgando.
-	var waist := base + Vector3(0, 0.48, 0)
-	var belt := _spin(g, _ring(0.104, 0.008), waist, _mat("silver_dark"), 20)
-	belt.scale = Vector3(1.0, 1.0, 0.72)
-	var scale_top := waist + Vector3(0.0, -0.06, 0.09)
-	_limb(g, waist + Vector3(0, 0, 0.075), scale_top, 0.004, _mat("silver_dark"))
-	_box(g, Vector3(0.12, 0.006, 0.006), scale_top, _mat("silver_bright"))
+	for i in 11:
+		var t := i / 10.0
+		blade.append(Vector2(t * 0.2, 0.025 * sin(t * PI) - t * t * 0.06))
+	for i in 11:
+		var t := 1.0 - i / 10.0
+		blade.append(Vector2(t * 0.2, 0.05 * (1.0 - t) * (1.0 - t) + 0.04 * sin(t * PI) - t * t * 0.06 + 0.008))
+	var b := _extrude(g, _ccw(blade), 0.006, staff_bottom + Vector3(0.003, 1.08, 0), _mat("silver_bright"))
+	b.rotation.y = PI * 0.5
+	# Brazo derecho: manga ancha que termina en el puño sobre el asta.
+	var r_sh := base + Vector3(-0.17, 0.8, 0.0)
+	var r_el := base + Vector3(-0.16, 0.6, 0.04)
+	var r_wr := base + Vector3(-0.12, 0.7, 0.135)
+	_limb(g, r_sh, r_el, 0.045, _mat("black_robe"))
+	_sphere(g, 0.045, r_el, _mat("black_robe"), CSGShape3D.OPERATION_UNION, 10)
+	_tube(g, r_el, r_wr, 0.045, 0.058, _mat("black_robe"))
+	_fist(g, base + Vector3(staff_x, 0.705, staff_z), _mat("bone_grey"))
+	# Brazo izquierdo: la mano sostiene el globo contra el pecho.
+	var l_sh := base + Vector3(0.17, 0.8, 0.0)
+	var l_el := base + Vector3(0.16, 0.58, 0.04)
+	var l_wr := base + Vector3(0.12, 0.64, 0.125)
+	_limb(g, l_sh, l_el, 0.045, _mat("black_robe"))
+	_sphere(g, 0.045, l_el, _mat("black_robe"), CSGShape3D.OPERATION_UNION, 10)
+	_tube(g, l_el, l_wr, 0.045, 0.056, _mat("black_robe"))
+	_hand(g, base + Vector3(0.075, 0.645, 0.15), Vector3(-1, 0.35, 0.2), _mat("bone_grey"), Vector3(0, 1, 0.3), 0.95)
+	var globe_at := base + Vector3(0.06, 0.69, 0.15)
+	_sphere(g, 0.036, globe_at, _mat("globe"), CSGShape3D.OPERATION_UNION, 14)
+	_spin(g, _ring(0.038, 0.004), globe_at, _mat("silver_bright"), 14)
+	# Cinturón sobre la túnica y balanza colgando.
+	var belt_at := base + Vector3(0, 0.43, 0.095)
+	_box(g, Vector3(0.13, 0.022, 0.02), belt_at, _mat("silver_dark"))
+	_box(g, Vector3(0.03, 0.03, 0.01), belt_at + Vector3(0, 0, 0.012), _mat("silver_bright"))
+	var scale_top := belt_at + Vector3(0, -0.07, 0.02)
+	_limb(g, belt_at + Vector3(0, -0.012, 0.012), scale_top, 0.004, _mat("silver_dark"))
+	_box(g, Vector3(0.13, 0.007, 0.007), scale_top, _mat("silver_bright"))
 	for s: float in [-1.0, 1.0]:
-		var pan := scale_top + Vector3(0.055 * s, -0.07, 0.0)
-		_limb(g, scale_top + Vector3(0.055 * s, 0, 0), pan, 0.0025, _mat("silver_dark"))
-		_cone(g, 0.022, 0.012, 0.012, pan, _mat("silver_bright"))
+		var pan := scale_top + Vector3(0.06 * s, -0.075, 0.0)
+		_limb(g, scale_top + Vector3(0.06 * s, 0, 0), pan, 0.0025, _mat("silver_dark"))
+		_cone(g, 0.024, 0.012, 0.012, pan, _mat("silver_bright"))
 
 
-## Lápida gris de bordes redondos con cruz, calavera y RIP (la del cuervo).
+## Lápida gris de bordes redondos con cruz, calavera y RIP; el cuervo se
+## para arriba.
 func _tombstone_cross(at: Vector3) -> void:
 	var g := _part("TombstoneCross")
 	var shape := PackedVector2Array([Vector2(-0.16, 0), Vector2(0.16, 0), Vector2(0.16, 0.36)])
@@ -205,16 +228,16 @@ func _tombstone_cross(at: Vector3) -> void:
 	_extrude(frame, _scaled(shape, 0.9, Vector2(0, 0.02)), 0.01, at + Vector3(0, 0, 0.045), _mat("stone_light"))
 	_extrude(frame, _scaled(shape, 0.8, Vector2(0, 0.04)), 0.03, at + Vector3(0, 0, 0.06), _mat("stone_light"), CSGShape3D.OPERATION_SUBTRACTION)
 	# Cruz.
-	_box(g, Vector3(0.022, 0.13, 0.015), at + Vector3(0, 0.36, 0.04), _mat("stone_dark"))
-	_box(g, Vector3(0.08, 0.022, 0.015), at + Vector3(0, 0.39, 0.04), _mat("stone_dark"))
+	_box(g, Vector3(0.022, 0.13, 0.015), at + Vector3(0, 0.34, 0.04), _mat("stone_dark"))
+	_box(g, Vector3(0.08, 0.022, 0.015), at + Vector3(0, 0.37, 0.04), _mat("stone_dark"))
 	# RIP grande y calavera abajo.
 	_label(g, "RIP", at + Vector3(0, 0.22, 0.042), 0.0032, Color(0.92, 0.92, 0.9))
-	_skull(g, at + Vector3(0.02, 0.09, 0.04), 0.045, 0.25)
+	_skull(g, at + Vector3(0.02, 0.09, 0.02), 0.045, 0.25, _mat("bone_stack"), false)
 
 
-## Lápida negra de punta ojival con un fantasma blanco y RIP.
-func _tombstone_ghost(at: Vector3) -> void:
-	var g := _part("TombstoneGhost")
+## Lápida negra de punta ojival con marco y RIP, sin adornos.
+func _tombstone_rip(at: Vector3) -> void:
+	var g := _part("TombstoneRip")
 	var shape := PackedVector2Array([Vector2(-0.17, 0), Vector2(0.17, 0), Vector2(0.17, 0.05), Vector2(0.15, 0.06),
 		Vector2(0.15, 0.38), Vector2(0.11, 0.45), Vector2(0.05, 0.5), Vector2(0, 0.52),
 		Vector2(-0.05, 0.5), Vector2(-0.11, 0.45), Vector2(-0.15, 0.38), Vector2(-0.15, 0.06), Vector2(-0.17, 0.05)])
@@ -223,62 +246,57 @@ func _tombstone_ghost(at: Vector3) -> void:
 	g.add_child(frame)
 	_extrude(frame, _scaled(shape, 0.88, Vector2(0, 0.03)), 0.01, at + Vector3(0, 0, 0.05), _mat("stone_dark"))
 	_extrude(frame, _scaled(shape, 0.78, Vector2(0, 0.05)), 0.03, at + Vector3(0, 0, 0.065), _mat("stone_dark"), CSGShape3D.OPERATION_SUBTRACTION)
-	# Fantasma: cabeza redonda, brazos abiertos y cola en zigzag.
-	var ghost := PackedVector2Array()
-	for i in 9:
-		var a := lerpf(0.0, PI, i / 8.0)
-		ghost.append(Vector2(cos(a) * 0.045, 0.42 + sin(a) * 0.045))
-	ghost.append_array(PackedVector2Array([Vector2(-0.05, 0.38), Vector2(-0.09, 0.36), Vector2(-0.055, 0.34),
-		Vector2(-0.05, 0.27), Vector2(-0.035, 0.25), Vector2(-0.02, 0.27), Vector2(0.0, 0.24),
-		Vector2(0.02, 0.27), Vector2(0.035, 0.25), Vector2(0.05, 0.27), Vector2(0.055, 0.34),
-		Vector2(0.09, 0.36), Vector2(0.05, 0.38)]))
-	_extrude(g, _ccw(ghost), 0.008, at + Vector3(0, 0, 0.049), _mat("ghost"))
-	for s: float in [-1.0, 1.0]:
-		_sphere(g, 0.008, at + Vector3(0.016 * s, 0.425, 0.05), _mat("black"))
-	_sphere(g, 0.007, at + Vector3(0, 0.403, 0.05), _mat("black"))
-	_label(g, "RIP", at + Vector3(0, 0.14, 0.05), 0.0032, Color(0.55, 0.55, 0.57))
+	_label(g, "RIP", at + Vector3(0, 0.2, 0.05), 0.0036, Color(0.55, 0.55, 0.57))
 
 
-## Cuervo negro de pie sobre la lápida.
-func _crow(at: Vector3) -> void:
+## Cuervo negro parado sobre la lápida, derecho, con la cola cayendo atrás.
+func _crow(at: Vector3, turn: float) -> void:
 	var g := _part("Crow")
-	var body := _sphere(g, 0.06, at + Vector3(0, 0.07, 0), _mat("feathers"))
-	body.scale = Vector3(0.8, 1.0, 1.35)
-	body.rotation.x = 0.5
-	var head := _sphere(g, 0.036, at + Vector3(0, 0.14, 0.05), _mat("feathers"))
-	head.scale = Vector3(0.9, 1.0, 1.1)
-	var beak := _cone(g, 0.0, 0.014, 0.05, at + Vector3(0, 0.137, 0.095), _mat("beak"))
-	beak.rotation.x = PI * 0.5
+	var n := Node3D.new()
+	n.position = at
+	n.rotation.y = turn
+	g.add_child(n)
+	var body := _sphere(n, 0.05, Vector3(0, 0.075, 0), _mat("feathers"))
+	body.scale = Vector3(0.9, 1.45, 1.05)
+	body.rotation.x = 0.2
+	var chest := _sphere(n, 0.04, Vector3(0, 0.085, 0.022), _mat("feathers"))
+	chest.scale = Vector3(1.0, 1.2, 1.0)
+	var head := _sphere(n, 0.034, Vector3(0, 0.16, 0.03), _mat("feathers"))
+	head.scale = Vector3(0.95, 1.0, 1.1)
+	var beak := _cone(n, 0.0, 0.012, 0.048, Vector3(0, 0.153, 0.078), _mat("beak"))
+	beak.rotation.x = PI * 0.5 + 0.2
 	for s: float in [-1.0, 1.0]:
-		_sphere(g, 0.006, at + Vector3(0.025 * s, 0.15, 0.07), _mat("eye"))
-		var wing := _sphere(g, 0.05, at + Vector3(0.042 * s, 0.07, -0.01), _mat("feathers"))
-		wing.scale = Vector3(0.25, 0.75, 1.4)
-		wing.rotation.x = 0.55
-		_limb(g, at + Vector3(0.015 * s, 0.03, 0.01), at + Vector3(0.015 * s, -0.005, 0.02), 0.004, _mat("beak"))
-	var tail := _box(g, Vector3(0.05, 0.012, 0.08), at + Vector3(0, 0.03, -0.09), _mat("feathers"))
-	tail.rotation.x = -0.5
+		_sphere(n, 0.0055, Vector3(0.024 * s, 0.168, 0.05), _mat("eye"), CSGShape3D.OPERATION_UNION, 8)
+		var wing := _sphere(n, 0.05, Vector3(0.04 * s, 0.065, -0.02), _mat("feathers"))
+		wing.scale = Vector3(0.24, 1.35, 0.75)
+		wing.rotation.x = 0.45
+		_limb(n, Vector3(0.016 * s, 0.03, 0.01), Vector3(0.016 * s, 0.0, 0.014), 0.004, _mat("beak"))
+		_box(n, Vector3(0.012, 0.005, 0.032), Vector3(0.016 * s, 0.0025, 0.02), _mat("beak"))
+	var tail := _box(n, Vector3(0.045, 0.01, 0.095), Vector3(0, 0.03, -0.07), _mat("feathers"))
+	tail.rotation.x = -0.6
 
 
-## Tres calaveras apiladas: no veo, no oigo, no hablo.
+## Tres calaveras apiladas en una columna, como la de la foto: arriba se tapa
+## la boca, al medio los oídos y abajo los ojos, con manos huesudas cruzadas.
 func _skull_stack(at: Vector3) -> void:
 	var g := _part("SkullStack")
-	_spin(g, PackedVector2Array([Vector2(0, 0), Vector2(0.09, 0), Vector2(0.085, 0.03), Vector2(0, 0.03)]), at, _mat("bone_dark"), 16)
-	var r := 0.07
-	var y := 0.03 + r
+	var r := 0.078
+	var step := r * 1.6
+	# Núcleo que las une en una sola pieza.
+	_cone(g, 0.05, 0.065, step * 2.0 + 0.04, at + Vector3(0, 0.02 + r + step, -0.015), _mat("bone_stack"))
 	for i in 3:
-		var c := at + Vector3(0, y, 0)
-		_skull(g, c, r, 0.0)
+		var c := at + Vector3(0, 0.02 + r + step * i, 0)
+		_skull(g, c, r, 0.0, _mat("bone_stack"), true)
 		match i:
-			0:  # Abajo: se tapa la boca.
-				for s: float in [-1.0, 1.0]:
-					_hand(g, c + Vector3(0.022 * s, -0.045, r * 0.82), Vector3(-s, 0.3, 0).normalized(), _mat("bone"))
+			0:  # Abajo: manos cruzadas sobre los ojos.
+				_hand(g, c + Vector3(-0.012, -0.2 * r, r * 0.86), Vector3(0.75, 0.66, 0.1), _mat("bone_hand"), Vector3(0, 0, -1), 1.2)
+				_hand(g, c + Vector3(0.012, -0.2 * r, r * 0.93), Vector3(-0.75, 0.66, 0.1), _mat("bone_hand"), Vector3(0, 0, -1), 1.2)
 			1:  # Al medio: se tapa los oídos.
 				for s: float in [-1.0, 1.0]:
-					_hand(g, c + Vector3(r * 0.92 * s, 0.0, 0.0), Vector3(0, 1, 0), _mat("bone"), Vector3(s, 0, 0))
-			2:  # Arriba: se tapa los ojos.
-				for s: float in [-1.0, 1.0]:
-					_hand(g, c + Vector3(0.028 * s, 0.012, r * 0.86), Vector3(-s, 0.15, 0).normalized(), _mat("bone"))
-		y += r * 1.75
+					_hand(g, c + Vector3(r * 0.84 * s, -0.3 * r, 0.05 * r), Vector3(-0.4 * s, 1, 0).normalized(), _mat("bone_hand"), Vector3(-s, 0, 0), 1.2)
+			2:  # Arriba: manos cruzadas sobre la boca.
+				_hand(g, c + Vector3(-0.012, -0.7 * r, r * 0.78), Vector3(0.75, 0.66, 0.1), _mat("bone_hand"), Vector3(0, 0, -1), 1.2)
+				_hand(g, c + Vector3(0.012, -0.7 * r, r * 0.85), Vector3(-0.75, 0.66, 0.1), _mat("bone_hand"), Vector3(0, 0, -1), 1.2)
 
 
 ## Daga clavada en la mesa delante de la base, con la punta hacia abajo.
@@ -302,46 +320,78 @@ func _candles() -> void:
 		_cone(g, 0.0, 0.012, 0.035, at + Vector3(0, h + 0.02, 0), _mat("flame"))
 
 
-# --- Calavera y mano ------------------------------------------------------------
+# --- Calavera y manos -------------------------------------------------------------
 
-## Calavera: cráneo, pómulos, mandíbula y dientes; cuencas y nariz hundidas.
-func _skull(parent: Node, c: Vector3, r: float, tilt: float) -> void:
+## Calavera de cara alargada: cráneo, arco de las cejas, pómulos, maxilar,
+## mandíbula y mentón; cuencas hondas y nariz en forma de pera. Con `teeth`
+## lleva la fila de dientes.
+func _skull(parent: Node, c: Vector3, r: float, tilt: float, mat: Material, teeth: bool) -> void:
 	var skull := CSGCombiner3D.new()
 	skull.position = c
 	skull.rotation.x = tilt
 	parent.add_child(skull)
-	var cranium := _sphere(skull, r, Vector3(0, 0.1 * r, -0.05 * r), _mat("bone"))
-	cranium.scale = Vector3(0.88, 0.92, 1.0)
-	var face := _sphere(skull, r * 0.72, Vector3(0, -0.3 * r, 0.32 * r), _mat("bone"))
-	face.scale = Vector3(1.0, 0.8, 0.8)
-	_box(skull, Vector3(r * 1.05, r * 0.34, r * 0.6), Vector3(0, -0.72 * r, 0.42 * r), _mat("bone"))
+	var cranium := _sphere(skull, r, Vector3(0, 0.15 * r, -0.1 * r), mat, CSGShape3D.OPERATION_UNION, 18)
+	cranium.scale = Vector3(0.86, 0.92, 1.0)
+	var brow := _sphere(skull, r * 0.55, Vector3(0, 0.04 * r, 0.5 * r), mat, CSGShape3D.OPERATION_UNION, 14)
+	brow.scale = Vector3(1.45, 0.55, 0.7)
 	for s: float in [-1.0, 1.0]:
-		var eye := _sphere(skull, r * 0.2, Vector3(0.33 * r * s, -0.08 * r, 0.8 * r), _mat("socket"), CSGShape3D.OPERATION_SUBTRACTION)
-		eye.scale = Vector3(1.0, 1.1, 0.9)
-	var nose := _cone(skull, 0.0, r * 0.12, r * 0.25, Vector3(0, -0.36 * r, 0.82 * r), _mat("socket"), CSGShape3D.OPERATION_SUBTRACTION)
-	nose.rotation.x = PI
-	# Dientes: una fila de bloquecitos.
-	for i in 6:
-		_box(skull, Vector3(r * 0.12, r * 0.16, r * 0.1), Vector3(lerpf(-0.3, 0.3, i / 5.0) * r, -0.6 * r, 0.7 * r), _mat("teeth"))
-	_box(skull, Vector3(r * 0.85, r * 0.05, r * 0.2), Vector3(0, -0.6 * r, 0.66 * r), _mat("socket"), CSGShape3D.OPERATION_SUBTRACTION)
+		var cheek := _sphere(skull, r * 0.24, Vector3(0.48 * r * s, -0.36 * r, 0.5 * r), mat, CSGShape3D.OPERATION_UNION, 10)
+		cheek.scale = Vector3(1.0, 0.8, 1.0)
+	var maxilla := _sphere(skull, r * 0.48, Vector3(0, -0.48 * r, 0.48 * r), mat, CSGShape3D.OPERATION_UNION, 14)
+	maxilla.scale = Vector3(1.0, 0.9, 0.85)
+	var jaw := PackedVector2Array([Vector2(-0.42 * r, 0), Vector2(0.42 * r, 0), Vector2(0.28 * r, -0.36 * r),
+		Vector2(0.12 * r, -0.44 * r), Vector2(-0.12 * r, -0.44 * r), Vector2(-0.28 * r, -0.36 * r)])
+	_extrude(skull, _ccw(jaw), 0.75 * r, Vector3(0, -0.62 * r, 0.72 * r), mat)
+	for s: float in [-1.0, 1.0]:
+		var eye := _sphere(skull, r * 0.235, Vector3(0.34 * r * s, -0.1 * r, 0.8 * r), _mat("socket"), CSGShape3D.OPERATION_SUBTRACTION, 12)
+		eye.scale = Vector3(1.0, 1.08, 1.0)
+	_cone(skull, 0.0, r * 0.12, r * 0.3, Vector3(0, -0.36 * r, 0.86 * r), _mat("socket"), CSGShape3D.OPERATION_SUBTRACTION)
+	if teeth:
+		for i in 8:
+			var t := lerpf(-1.0, 1.0, i / 7.0)
+			_box(skull, Vector3(r * 0.1, r * 0.2, r * 0.1), Vector3(t * 0.3 * r, -0.66 * r, (0.83 - t * t * 0.12) * r), _mat("teeth"))
+		_box(skull, Vector3(r * 0.8, r * 0.045, r * 0.3), Vector3(0, -0.66 * r, 0.82 * r), _mat("socket"), CSGShape3D.OPERATION_SUBTRACTION)
 
 
-## Mano huesuda: palma y cuatro dedos que apuntan hacia `fingers`; `palm`
-## es hacia dónde mira la palma (por defecto hacia atrás, contra la cara).
-func _hand(parent: Node, at: Vector3, fingers: Vector3, mat: Material, palm := Vector3(0, 0, -1)) -> void:
+## Mano huesuda: palma, cuatro dedos con nudillos que apuntan hacia
+## `fingers` y pulgar; `palm` es hacia dónde mira la palma; `k` la escala.
+func _hand(parent: Node, at: Vector3, fingers: Vector3, mat: Material, palm := Vector3(0, 0, -1), k := 1.0) -> void:
 	var hand := Node3D.new()
 	var up := fingers.normalized()
 	var normal := palm.normalized()
 	var side := up.cross(normal).normalized()
 	normal = side.cross(up).normalized()
-	hand.transform = Transform3D(Basis(side, up, normal), at)
+	hand.transform = Transform3D(Basis(side, up, normal).scaled(Vector3.ONE * k), at)
 	parent.add_child(hand)
-	_box(hand, Vector3(0.032, 0.03, 0.008), Vector3.ZERO, mat)
+	_box(hand, Vector3(0.034, 0.032, 0.009), Vector3.ZERO, mat)
 	for i in 4:
-		var x := lerpf(-0.015, 0.015, i / 3.0)
-		var length := 0.04 - absf(x) * 0.5
-		_limb(hand, Vector3(x, 0.012, 0), Vector3(x, 0.012 + length, 0.004), 0.0038, mat)
-	_limb(hand, Vector3(-0.02, -0.005, 0), Vector3(-0.038, 0.015, 0.004), 0.005, mat)
+		var x := lerpf(-0.0125, 0.0125, i / 3.0)
+		var length := 0.036 - absf(x) * 0.5
+		_sphere(hand, 0.0055, Vector3(x, 0.016, 0.001), mat, CSGShape3D.OPERATION_UNION, 6)
+		_limb(hand, Vector3(x, 0.016, 0.001), Vector3(x, 0.016 + length, -0.002), 0.0042, mat)
+		_sphere(hand, 0.0045, Vector3(x, 0.016 + length * 0.55, 0.0), mat, CSGShape3D.OPERATION_UNION, 6)
+	_limb(hand, Vector3(-0.018, -0.006, 0), Vector3(-0.034, 0.014, -0.003), 0.005, mat)
+
+
+## Puño cerrado alrededor de un asta vertical: nudillos al frente y pulgar
+## arriba.
+func _fist(parent: Node, at: Vector3, mat: Material) -> void:
+	var fist := _box(parent, Vector3(0.04, 0.046, 0.034), at + Vector3(-0.006, 0, 0.004), mat)
+	fist.rotation.y = 0.2
+	for i in 4:
+		_sphere(parent, 0.0085, at + Vector3(0.01, lerpf(0.016, -0.016, i / 3.0), 0.02), mat, CSGShape3D.OPERATION_UNION, 8)
+	_limb(parent, at + Vector3(-0.02, 0.026, 0.01), at + Vector3(0.012, 0.03, 0.018), 0.007, mat)
+
+
+## Tubo que se abre de `ra` a `rb` entre dos puntos (mangas).
+func _tube(parent: Node, a: Vector3, b: Vector3, ra: float, rb: float, mat: Material) -> void:
+	var h := a.distance_to(b)
+	var p := _spin(parent, PackedVector2Array([Vector2(0, 0), Vector2(ra, 0), Vector2(rb, h), Vector2(0, h)]), Vector3.ZERO, mat, 12)
+	var up := (b - a).normalized()
+	var any := Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.FORWARD
+	var x := up.cross(any).normalized()
+	var z := x.cross(up).normalized()
+	p.transform = Transform3D(Basis(x, up, z), a)
 
 
 # --- Figuras base ---------------------------------------------------------------
@@ -558,6 +608,28 @@ func _mat(mat_name: String) -> Material:
 			m.albedo_texture = _dots() if mat_name == "silver_dotted" else _noise(18.0 if mat_name == "silver_hammered" else 6.0, 0.45)
 			m.uv1_triplanar = true
 			m.uv1_scale = Vector3.ONE * (14.0 if mat_name == "silver_dotted" else 5.0)
+		"bone_grey":
+			# Calavera y manos de la estatua: gris plateado, como pintadas.
+			m.albedo_color = Color(0.6, 0.59, 0.56)
+			m.metallic = 0.35
+			m.roughness = 0.4
+			m.albedo_texture = _noise(12.0, 0.5)
+			m.uv1_triplanar = true
+			m.uv1_scale = Vector3.ONE * 10.0
+		"bone_stack", "bone_hand":
+			# Resina gris marfil con grietas oscuras; las manos, más oscuras.
+			m.albedo_color = Color(0.64, 0.62, 0.58) if mat_name == "bone_stack" else Color(0.48, 0.46, 0.42)
+			m.roughness = 0.6
+			m.albedo_texture = _noise(16.0, 0.65)
+			m.uv1_triplanar = true
+			m.uv1_scale = Vector3.ONE * 9.0
+		"silver_lace":
+			m.metallic = 0.85
+			m.roughness = 0.35
+			m.albedo_color = Color(0.5, 0.5, 0.52)
+			m.albedo_texture = _lace()
+			m.uv1_triplanar = true
+			m.uv1_scale = Vector3.ONE * 5.0
 		"bone", "bone_dark", "teeth":
 			m.albedo_color = {"bone": Color(0.86, 0.82, 0.7), "bone_dark": Color(0.55, 0.5, 0.42), "teeth": Color(0.92, 0.9, 0.82)}[mat_name]
 			m.roughness = 0.55
@@ -574,9 +646,6 @@ func _mat(mat_name: String) -> Material:
 			m.albedo_texture = _noise(9.0, 0.5)
 			m.uv1_triplanar = true
 			m.uv1_scale = Vector3.ONE * 4.0
-		"ghost":
-			m.albedo_color = Color(0.93, 0.93, 0.9)
-			m.roughness = 0.6
 		"globe":
 			m.albedo_color = Color(0.1, 0.12, 0.14)
 			m.metallic = 0.5
@@ -588,8 +657,8 @@ func _mat(mat_name: String) -> Material:
 		"beak":
 			m.albedo_color = Color(0.15, 0.14, 0.13)
 		"eye":
-			m.albedo_color = Color(0.9, 0.75, 0.2)
-			m.roughness = 0.2
+			m.albedo_color = Color(0.02, 0.02, 0.02)
+			m.roughness = 0.05
 		"wax_black":
 			m.albedo_color = Color(0.06, 0.06, 0.06)
 			m.roughness = 0.5
@@ -627,6 +696,24 @@ func _dots() -> Texture2D:
 			var k := 0.25 if dx * dx + dy * dy < 14.0 else 1.0
 			img.set_pixel(x, y, Color(k, k, k))
 	return _save_tex(img, "calado")
+
+
+## Calado: venas negras entre celdas de plata (ruido celular).
+func _lace() -> Texture2D:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_CELLULAR
+	noise.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	noise.fractal_type = FastNoiseLite.FRACTAL_NONE
+	noise.frequency = 0.045
+	noise.seed = 7
+	var src := noise.get_seamless_image(256, 256)
+	var img := Image.create(256, 256, false, Image.FORMAT_RGB8)
+	for y in 256:
+		for x in 256:
+			var v := src.get_pixel(x, y).r
+			var k := clampf((v - 0.1) / 0.1, 0.0, 1.0) * 0.9 + 0.08
+			img.set_pixel(x, y, Color(k, k, k))
+	return _save_tex(img, "calado_venas")
 
 
 ## Guarda la textura como PNG junto al modelo y la carga desde ahí (así la

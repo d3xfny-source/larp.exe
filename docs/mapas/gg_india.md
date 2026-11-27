@@ -32,10 +32,12 @@ Pedido de Connie (2026-11-27) con fotos de referencia: bajo el pabellón, en el 
 
 El altar es un modelo propio (`assets/models/altar/altar_santa_muerte.scn`, unos 21 000 triángulos en 8 mallas), armado por código con `tools/art/build_altar_santa_muerte.gd` siguiendo la foto de Connie y la iconografía de la Santa Muerte:
 
-- Nicho negro con arco ojival, borde plateado con remaches, adorno calado y placa "RIP", sobre una base plateada martillada con cuatro columnas caladas.
-- La Santa Muerte de pie: manto y capucha negros con pliegues, calavera, corona plateada con un rubí, guadaña en la mano derecha, globo en la izquierda y balanza colgando del cordón.
-- Un cuervo sobre una lápida gris con cruz, calavera y "RIP", y otra lápida negra con punta ojival, un fantasma y "RIP".
-- Tres calaveras apiladas que se tapan la boca, los oídos y los ojos, una daga clavada y velas negras y blancas.
+- Nicho negro con arco ojival, borde plateado con remaches, fondo calado plateado detrás de la figura, arco interior con alas y una R y una P a los lados de la cabeza, sobre una base plateada calada con cuatro columnas.
+- La Santa Muerte de pie, alta y angosta como la de la foto: manto negro brillante que cae casi recto desde la capucha en punta y se abre adelante sobre la túnica, calavera gris de cara alargada, corona plateada alta con un rubí, el puño derecho agarrando el asta de la guadaña contra el pecho, el globo en la mano izquierda y la balanza colgando del cinturón.
+- Un cuervo parado sobre una lápida gris con cruz, calavera y "RIP", y otra lápida negra de punta ojival con "RIP".
+- Tres calaveras apiladas en una columna, con manos huesudas: arriba se tapa la boca, al medio los oídos y abajo los ojos. Además una daga clavada y velas negras y blancas.
+
+Segunda vuelta (2026-11-27), con lo que pidió Connie: la estatua rehecha para que se parezca a la de la foto, las calaveras más grandes y marcadas, el cuervo parado sobre la lápida (antes flotaba) y la lápida de la derecha sin el fantasma.
 
 Para cambiarlo se edita el script y se corre `godot --headless --script tools/art/build_altar_santa_muerte.gd`. La primera vez hay que importar las texturas (`--import`) y correrlo de nuevo.
 
