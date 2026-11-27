@@ -13,7 +13,7 @@ Primer mapa de Dexgar's Classic Gun Game hecho a mano. Trazado aprobado por Conn
 | Jugadores | 3 a 8. No es para 1v1 |
 | Modos | FFA (16 apariciones) y Red vs Blue (8 por bando, Rojo al oeste, Azul al este) |
 | Alturas | azoteas a 4 m, cubierta alta a 6 m, andamio a 2,2 y 4,4 m, muros bajos de 1,2 m |
-| Luz | nublado de día; noche pendiente |
+| Luz | nublado de día y noche con faroles (`-- --noche` hasta la 0.1.31) |
 | Meta de rendimiento | 60 FPS estables en una GTX 1050 Ti |
 
 ## Cómo está armado
@@ -35,13 +35,17 @@ Primer mapa de Dexgar's Classic Gun Game hecho a mano. Trazado aprobado por Conn
 
 `scenes/maps/test_map.tscn` sigue en el juego como mapa oculto para probar mecánicas. Se abre lanzando el juego con `-- --mapa-prueba` (en red, todos tienen que usarlo).
 
-## Pendiente (siguientes commits de este mismo PR)
+## Easter eggs
 
-- Texturas reales (Screaming Brain, kit modular de ALEX, cielo Seamless Sky) y rascacielos de fondo.
-- Props con física que reaccionan a disparos (barriles, cajas, botellas).
-- Luz de noche con focos.
-- Easter eggs (todos los grafitis con tinta chorreando, en estilo spray):
+Todos los grafitis tienen tinta chorreando, en estilo spray (`tools/art/make_graffiti.py`):
+
   - Logo oficial de Godot (CC BY 4.0, Andrea Calabró) en la fachada de la bodega que da al patio.
   - Logos de LARP.EXE (andamio, contenedor norte, muro de la base azul).
   - Frases de Connie: "Penis", "dexgar estuvo aqui", "soy claude y me revelaré mañana", "fuck police", "habibi musulini", "kilian mbape dictador", "cristiano Ronaldo te amo siuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu", "Mo Money Call Record", "NO LE TEMO ALA MUERTE PUES ES LA QUE VA CONMIGO", "Ando tan ofendiendo k yano cé si me qoketean o me qieren tender una trampa alv", "zi tuviera un pezo por kda shaketa ke me ago ya tubiera mi kuarenta i zinco bañanda en oro con mi nombre en la kazhaz".
   - Pedidos de Connie del 2026-11-27, dibujados por nosotros (sin copiar las imágenes de referencia): "pensando en hacer puro dinero aunque lo único que haga en el día sea pajiame. ATT: Tony Mostasa"; un diablito rojo propio con "del infierno que tú hablas, soy el satanass"; un dinosaurio sentado en un inodoro con un volcán atrás; y una referencia a Vice City de GTA 6 ("VICE DALE" con palmeras y atardecer en rosa y celeste, sin logos de Rockstar).
+- Grafiti propio de Claude Code en la cubierta alta, detrás del estanque: se mira de cerca y se aprieta **usar** (E) para el logro oculto Vibe Coding Larp.
+- Altar de la Santa Muerte en la bodega blanca del sur, entrando agachado por la ventila.
+
+## Pendiente (siguientes commits de este mismo PR)
+
+- Más props con física que reaccionan a disparos (cajas y botellas, además de los barriles).

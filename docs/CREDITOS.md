@@ -59,7 +59,6 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 | Nature Sounds Pack | Antoinemax (Antoine Goumain) | CC-BY 4.0 | **Sí** | Pasos en pasto y ambiente de mapas abiertos | [OpenGameArt](https://opengameart.org/content/nature-sounds-pack) |
 | 13 Ambient Machine Sounds | Michael Brigida y alumnos de Berklee | CC-BY 3.0 | **Sí** (texto completo en la página) | Ambiente de mapas | [OpenGameArt](https://opengameart.org/content/13-ambient-machine-sounds) |
 | Blood Splatter | ExileGL | CC0 | No | Manchas de sangre | [OpenGameArt](https://opengameart.org/content/blood-splatter) |
-| Seamless Sky Backgrounds | Screaming Brain Studios | CC0 | No | Cielos de los mapas | [OpenGameArt](https://opengameart.org/content/seamless-sky-backgrounds) |
 | Plants Textures Pack 03 | Yughues | CC0 | No | Plantas (texturas con normal y especular) | [OpenGameArt](https://opengameart.org/content/plants-textures-pack-03) |
 | Female Hurt Grunts & Groans | Nocturnal_Vanguard (voz de AuraVoice) | CC0 | No | Personajes femeninos | [OpenGameArt](https://opengameart.org/content/female-hurt-grunts-groans) |
 

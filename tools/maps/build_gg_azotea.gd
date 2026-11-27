@@ -42,19 +42,26 @@ const RED_SPAWNS := [
 var _root: Node3D
 var _world: CSGCombiner3D
 var _materials := {}
+var _lighting: Node
 
 
 func _initialize() -> void:
 	_root = Node3D.new()
 	_root.name = "GgAzotea"
 
+	_lighting = Node.new()
+	_lighting.name = "Lighting"
+	_lighting.set_script(load("res://scripts/game/map_lighting.gd"))
+	_add(_lighting)
 	_add_environment()
 	_add_lights()
+	_add_night()
 	_world = CSGCombiner3D.new()
 	_world.name = "World"
 	_world.use_collision = true
 	_add(_world)
 	_add_ground_and_perimeter()
+	_add_lamp_posts()
 	_add_north_buildings()
 	_add_courtyard()
 	_add_scaffold()
@@ -165,7 +172,7 @@ func _add_environment() -> void:
 	var world_env := WorldEnvironment.new()
 	world_env.name = "WorldEnvironment"
 	world_env.environment = env
-	_add(world_env)
+	_add_light_node("Day", world_env)
 
 
 func _add_lights() -> void:
@@ -177,7 +184,98 @@ func _add_lights() -> void:
 	sun.shadow_enabled = true
 	sun.shadow_blur = 2.5
 	sun.directional_shadow_max_distance = 70.0
-	_add(sun)
+	_add_light_node("Day", sun)
+
+
+## Agrega un nodo a la luz "Day" o "Night" (MapLighting deja solo una).
+func _add_light_node(mode: String, node: Node) -> void:
+	var holder := _lighting.get_node_or_null(mode)
+	if holder == null:
+		holder = Node3D.new()
+		holder.name = mode
+		_lighting.add_child(holder)
+		holder.owner = _root
+	holder.add_child(node, true)
+	node.owner = _root
+
+
+## Faroles: postes en el patio (siempre están) y su luz, solo de noche.
+const LAMPS := [Vector2(15, 20.5), Vector2(27.2, 15.5), Vector2(12.6, 44.0), Vector2(23.5, 30.5)]
+
+
+# --- Noche ------------------------------------------------------------------------
+
+func _add_night() -> void:
+	var sky_material := PanoramaSkyMaterial.new()
+	sky_material.panorama = load("res://assets/textures/world/sky/noche.jpg")
+	sky_material.energy_multiplier = 0.35
+	var sky := Sky.new()
+	sky.sky_material = sky_material
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.32, 0.38, 0.55)
+	env.ambient_light_energy = 0.35
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ssao_enabled = true
+	env.glow_enabled = true
+	env.glow_intensity = 0.8
+	env.glow_bloom = 0.08
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.08, 0.1, 0.16)
+	env.fog_density = 0.01
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 0.85
+	var world_env := WorldEnvironment.new()
+	world_env.name = "WorldEnvironment"
+	world_env.environment = env
+	_add_light_node("Night", world_env)
+
+	var moon := DirectionalLight3D.new()
+	moon.name = "Moon"
+	moon.rotation_degrees = Vector3(-50.0, 140.0, 0.0)
+	moon.light_color = Color(0.6, 0.7, 1.0)
+	moon.light_energy = 0.22
+	moon.shadow_enabled = true
+	moon.directional_shadow_max_distance = 60.0
+	_add_light_node("Night", moon)
+
+	# Luz de cada farol (sin sombras para cuidar los FPS).
+	for p: Vector2 in LAMPS:
+		for pp: Vector2 in [p, rot_point(p)]:
+			var lamp := OmniLight3D.new()
+			lamp.name = "Lamp"
+			lamp.light_color = Color(1.0, 0.78, 0.45)
+			lamp.light_energy = 2.2
+			lamp.omni_range = 10.0
+			lamp.omni_attenuation = 1.4
+			lamp.position = to_world(pp, 3.3)
+			_add_light_node("Night", lamp)
+
+
+func _add_lamp_posts() -> void:
+	var metal := _wtex("metal_plain", Color(0.2, 0.2, 0.22), 1.0)
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(1.0, 0.9, 0.7)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.8, 0.5)
+	glow.emission_energy_multiplier = 1.5
+	var heads := Node3D.new()
+	heads.name = "LampHeads"
+	_add(heads)
+	for p: Vector2 in LAMPS:
+		for pp: Vector2 in [p, rot_point(p)]:
+			var pole := CSGCylinder3D.new()
+			pole.name = "LampPost"
+			pole.radius = 0.08
+			pole.height = 3.4
+			pole.sides = 8
+			pole.material = metal
+			pole.position = to_world(pp, 1.7)
+			_world.add_child(pole, true)
+			pole.owner = _root
+			_prim(heads, _box(Vector3(0.35, 0.18, 0.35)), pp, 3.45, glow)
 
 
 # --- Suelo, muro exterior y edificios del borde --------------------------------
