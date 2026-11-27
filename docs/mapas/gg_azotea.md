@@ -14,6 +14,7 @@ Primer mapa de Dexgar's Classic Gun Game hecho a mano. Trazado aprobado por Conn
 | Modos | FFA (16 apariciones) y Red vs Blue (8 por bando, Rojo al oeste, Azul al este) |
 | Alturas | azoteas a 4 m, cubierta alta a 6 m, andamio a 2,2 y 4,4 m, muros bajos de 1,2 m |
 | Luz | nublado de día y noche con faroles (`-- --noche` hasta la 0.1.31) |
+| Objetos con física | 8 barriles, 14 cajas de madera, 8 de cartón y 12 botellas: se empujan caminando y saltan con los disparos |
 | Meta de rendimiento | 60 FPS estables en una GTX 1050 Ti |
 
 ## Cómo está armado
@@ -45,7 +46,3 @@ Todos los grafitis tienen tinta chorreando, en estilo spray (`tools/art/make_gra
   - Pedidos de Connie del 2026-11-27, dibujados por nosotros (sin copiar las imágenes de referencia): "pensando en hacer puro dinero aunque lo único que haga en el día sea pajiame. ATT: Tony Mostasa"; un diablito rojo propio con "del infierno que tú hablas, soy el satanass"; un dinosaurio sentado en un inodoro con un volcán atrás; y una referencia a Vice City de GTA 6 ("VICE DALE" con palmeras y atardecer en rosa y celeste, sin logos de Rockstar).
 - Grafiti propio de Claude Code en la cubierta alta, detrás del estanque: se mira de cerca y se aprieta **usar** (E) para el logro oculto Vibe Coding Larp.
 - Altar de la Santa Muerte en la bodega blanca del sur, entrando agachado por la ventila.
-
-## Pendiente (siguientes commits de este mismo PR)
-
-- Más props con física que reaccionan a disparos (cajas y botellas, además de los barriles).

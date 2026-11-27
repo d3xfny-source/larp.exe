@@ -27,6 +27,7 @@ func _run() -> void:
 	_check(_player.is_on_floor(), "el jugador aparece sobre el suelo")
 
 	_check_spawns()
+	_check_props()
 	_check_bases_hidden()
 	await _check_ladders()
 	await _check_stairs()
@@ -65,6 +66,20 @@ func _check_spawns() -> void:
 
 
 ## Desde ninguna aparición de Rojo se ve una de Azul (a la altura de los ojos).
+## Ningún objeto con física quedó metido en una pared o un edificio: si
+## hubiera uno, se cae por debajo del suelo apenas parte el mapa.
+func _check_props() -> void:
+	var props := current_scene.get_node_or_null("Props")
+	_check(props != null and props.get_child_count() >= 30, "hay objetos con física en el mapa")
+	if props == null:
+		return
+	var fallen: Array[String] = []
+	for body: Node3D in props.get_children():
+		if body.global_position.y < -0.3:
+			fallen.append(String(body.name))
+	_check(fallen.is_empty(), "ningún objeto con física se cae del mapa %s" % str(fallen))
+
+
 func _check_bases_hidden() -> void:
 	var space := _player.get_world_3d().direct_space_state
 	var eye := Vector3.UP * 1.2

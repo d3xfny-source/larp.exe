@@ -798,35 +798,88 @@ func _add_props() -> void:
 	var props := Node3D.new()
 	props.name = "Props"
 	_add(props)
+	# Barriles: se empujan caminando y saltan con los disparos.
+	var barrel := CylinderMesh.new()
+	barrel.top_radius = 0.3
+	barrel.bottom_radius = 0.3
+	barrel.height = 0.9
+	barrel.radial_segments = 12
+	var barrel_shape := CylinderShape3D.new()
+	barrel_shape.radius = 0.3
+	barrel_shape.height = 0.9
 	var barrel_mat := _wtex("metal_rust", Color(0.9, 0.8, 0.75), 1.0, true)
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.3
-	mesh.bottom_radius = 0.3
-	mesh.height = 0.9
-	mesh.radial_segments = 12
-	var shape := CylinderShape3D.new()
-	shape.radius = 0.3
-	shape.height = 0.9
-	var spots := [Vector2(25, 38), Vector2(25.9, 38.4), Vector2(31, 16.5), Vector2(4, 43.5)]
-	for p: Vector2 in spots:
+	for p: Vector2 in [Vector2(25, 38), Vector2(25.9, 38.4), Vector2(31, 16.5), Vector2(5.5, 41.2)]:
 		for pp: Vector2 in [p, rot_point(p)]:
-			var body := RigidBody3D.new()
-			body.name = "Barrel"
-			body.mass = 15.0
-			body.position = to_world(pp, 0.46)
-			props.add_child(body, true)
-			body.owner = _root
-			var mi := MeshInstance3D.new()
-			mi.name = "Mesh"
-			mi.mesh = mesh
-			mi.material_override = barrel_mat
-			body.add_child(mi)
-			mi.owner = _root
-			var col := CollisionShape3D.new()
-			col.name = "Collision"
-			col.shape = shape
-			body.add_child(col)
-			col.owner = _root
+			_rigid(props, "Barrel", barrel, barrel_shape, barrel_mat, 15.0, pp, 0.46)
+
+	# Cajas sueltas de madera (60 cm) junto a las cajas grandes del patio.
+	var crate := BoxMesh.new()
+	crate.size = Vector3.ONE * 0.6
+	var crate_shape := BoxShape3D.new()
+	crate_shape.size = crate.size
+	var crate_mat := _wtex("wood_planks", Color(0.95, 0.85, 0.7), 0.6, true)
+	for c: Vector3 in [Vector3(24.5, 19.6, 0.2), Vector3(24.6, 20.4, 0.9), Vector3(15.1, 43.6, 0.4), Vector3(43.0, 9.6, 1.1)]:
+		for pp: Vector2 in [Vector2(c.x, c.y), rot_point(Vector2(c.x, c.y))]:
+			_rigid(props, "Crate", crate, crate_shape, crate_mat, 10.0, pp, 0.31, c.z)
+
+	# Cuarto escondido del norte (la otra bodega blanca tiene el altar): solo
+	# cajas apiladas, sin copia girada.
+	for c: Vector4 in [Vector4(38.1, 1.9, 0.31, 0.0), Vector4(37.4, 1.9, 0.31, 0.3), Vector4(38.1, 1.9, 0.92, 0.6),
+			Vector4(38.1, 2.6, 0.31, 1.2), Vector4(36.6, 6.3, 0.31, 0.4), Vector4(35.1, 6.2, 0.31, 0.9)]:
+		_rigid(props, "Crate", crate, crate_shape, crate_mat, 10.0, Vector2(c.x, c.y), c.z, c.w)
+
+	# Cajas de cartón: livianas, salen volando.
+	var box := BoxMesh.new()
+	box.size = Vector3(0.45, 0.35, 0.45)
+	var box_shape := BoxShape3D.new()
+	box_shape.size = box.size
+	var box_mat := _wtex("stucco_beige", Color(0.78, 0.6, 0.4), 0.5, true)
+	for c: Vector3 in [Vector3(17.5, 21.5, 0.5), Vector3(18.1, 21.8, 1.2), Vector3(44.6, 25.2, 0.3), Vector3(29.5, 45.5, 0.8)]:
+		for pp: Vector2 in [Vector2(c.x, c.y), rot_point(Vector2(c.x, c.y))]:
+			_rigid(props, "Box", box, box_shape, box_mat, 2.0, pp, 0.18, c.z)
+
+	# Botellas sobre las cajas tapadas y los muros bajos: caen con un tiro.
+	var bottle := CylinderMesh.new()
+	bottle.top_radius = 0.015
+	bottle.bottom_radius = 0.04
+	bottle.height = 0.28
+	bottle.radial_segments = 8
+	bottle.rings = 1
+	var bottle_shape := CylinderShape3D.new()
+	bottle_shape.radius = 0.04
+	bottle_shape.height = 0.28
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.18, 0.42, 0.2, 0.85)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.roughness = 0.1
+	glass.metallic = 0.3
+	for c: Vector3 in [Vector3(22.7, 19.6, 1.3), Vector3(23.3, 20.2, 1.3), Vector3(19.9, 27.5, 1.3),
+			Vector3(12.0, 25.0, LOW_WALL), Vector3(12.0, 25.4, LOW_WALL), Vector3(12.0, 33.6, LOW_WALL)]:
+		for pp: Vector2 in [Vector2(c.x, c.y), rot_point(Vector2(c.x, c.y))]:
+			_rigid(props, "Bottle", bottle, bottle_shape, glass, 0.4, pp, c.z + 0.145)
+
+
+## Un objeto con física: se empuja caminando y reacciona a los disparos.
+func _rigid(parent: Node3D, node_name: String, mesh: Mesh, shape: Shape3D, mat: Material, mass: float, at: Vector2, y: float, yaw := 0.0) -> RigidBody3D:
+	var body := RigidBody3D.new()
+	body.name = node_name
+	body.mass = mass
+	body.position = to_world(at, y)
+	body.rotation.y = yaw
+	parent.add_child(body, true)
+	body.owner = _root
+	var mi := MeshInstance3D.new()
+	mi.name = "Mesh"
+	mi.mesh = mesh
+	mi.material_override = mat
+	body.add_child(mi)
+	mi.owner = _root
+	var col := CollisionShape3D.new()
+	col.name = "Collision"
+	col.shape = shape
+	body.add_child(col)
+	col.owner = _root
+	return body
 
 
 # --- Apariciones --------------------------------------------------------------
