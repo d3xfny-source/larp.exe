@@ -34,7 +34,7 @@ var _material := StandardMaterial3D.new()
 
 
 func _ready() -> void:
-	_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_material.roughness = 1.0
 	_material.albedo_texture = TEXTURES[team]
 	_mesh.material_override = _material
