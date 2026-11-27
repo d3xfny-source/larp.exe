@@ -1,7 +1,8 @@
 extends SceneTree
 ## Prueba de jugadores en red: este proceso abre un servidor y lanza otro
 ## proceso de Godot (tests/net_client_helper.gd) que se une como cliente.
-## Se comprueba que cada uno ve al otro, con su nombre, posición y animación.
+## Se comprueba que cada uno ve al otro, con su nombre, posición y animación,
+## que el chat llega en los dos sentidos y que la lista (Tab) muestra el ping.
 ##
 ## Uso: godot --headless --script tests/test_network_players.gd
 ## Termina con código 0 si todo pasa y 1 si algo falla.
@@ -55,6 +56,18 @@ func _run() -> void:
 		var crouched := await _wait(func() -> bool: return remote.body.current_animation().begins_with("crouch"), 10.0)
 		_check(crouched, "el host ve al cliente agachado")
 		_check(not remote.body.get_node("Model").find_children("*", "MeshInstance3D", true, false).is_empty(), "el cliente tiene cuerpo visible")
+
+		# Chat y lista de jugadores.
+		var chat: Node = current_scene.get_node("HUD/ChatBox")
+		_check("Cliente entró al servidor" in chat.get_lines(), "el chat avisa que entró el cliente")
+		_check(network.send_chat("  hola cliente  "), "el host manda un mensaje")
+		var got := await _wait(func() -> bool: return "Cliente: hola host" in chat.get_lines(), 10.0)
+		_check(got, "al host le llega el mensaje del cliente (%s)" % ", ".join(chat.get_lines()))
+		var client_id: int = remote.peer_id
+		var pinged := await _wait(func() -> bool: return network.players.get(client_id, {}).has("ping"), 5.0)
+		_check(pinged, "el host mide el ping del cliente (%d ms)" % network.ping_of(client_id))
+		var rows: Array = current_scene.get_node("HUD/PlayerList").rows_data()
+		_check(rows.size() == 2 and rows[0].host and rows[0].me and rows[1].name == "Cliente", "la lista muestra al host y al cliente")
 
 	var done := await _wait(func() -> bool: return FileAccess.file_exists(RESULT), 25.0)
 	_check(done, "el cliente terminó su parte")

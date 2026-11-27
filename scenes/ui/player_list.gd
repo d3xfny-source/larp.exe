@@ -1,0 +1,105 @@
+class_name PlayerList
+extends PanelContainer
+## Lista de jugadores al mantener Tab: nombre y ping de cada uno (D-030).
+## En la 0.1.27 se le suman bajas y nivel del Gun Game.
+
+const ROW_COLOR := Color(0.96, 0.94, 0.88)
+const ME_COLOR := Color(1.0, 0.85, 0.2)
+const ACCENT := Color(0.95, 0.2, 0.2)
+
+var _grid: GridContainer
+var _title: Label
+var _shown_key := ""
+
+
+func _ready() -> void:
+	name = "PlayerList"
+	visible = false
+	set_anchors_preset(Control.PRESET_CENTER_TOP)
+	offset_left = -260
+	offset_right = 260
+	offset_top = 90
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.04, 0.05, 0.85)
+	style.border_color = ACCENT
+	style.border_width_top = 3
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 12
+	style.content_margin_bottom = 14
+	add_theme_stylebox_override("panel", style)
+
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 8)
+	add_child(box)
+	_title = Label.new()
+	UiFonts.apply(_title, UiFonts.TITLE)
+	_title.add_theme_font_size_override("font_size", 26)
+	_title.add_theme_color_override("font_color", ROW_COLOR)
+	box.add_child(_title)
+	_grid = GridContainer.new()
+	_grid.name = "Rows"
+	_grid.columns = 2
+	_grid.add_theme_constant_override("h_separation", 24)
+	_grid.add_theme_constant_override("v_separation", 4)
+	box.add_child(_grid)
+
+
+func _process(_delta: float) -> void:
+	var want := Input.is_action_pressed("player_list") and not Settings.menu_open
+	if want != visible:
+		visible = want
+	if visible:
+		refresh()
+
+
+## Vuelve a llenar la lista si cambió algo.
+func refresh() -> void:
+	var rows := rows_data()
+	var key := str(rows)
+	if key == _shown_key:
+		return
+	_shown_key = key
+	_title.text = "JUGADORES  (%d)" % rows.size()
+	for child in _grid.get_children():
+		_grid.remove_child(child)
+		child.queue_free()
+	_add_cell("NOMBRE", ACCENT, true)
+	_add_cell("PING", ACCENT, true)
+	for row: Dictionary in rows:
+		var color := ME_COLOR if row.me else ROW_COLOR
+		_add_cell(row.name + ("  (host)" if row.host else ""), color, false)
+		_add_cell(row.ping, color, false)
+
+
+## Filas como diccionarios {name, ping, me, host}, ordenadas: host primero.
+func rows_data() -> Array:
+	var rows := []
+	if not Network.is_online():
+		rows.append({"name": Settings.player_name, "ping": "—", "me": true, "host": false})
+		return rows
+	var me := Network.my_id()
+	var ids: Array = Network.players.keys()
+	ids.sort()
+	for id: int in ids:
+		rows.append({
+			"name": Network.player_name(id),
+			"ping": "—" if id == 1 else "%d ms" % Network.ping_of(id),
+			"me": id == me,
+			"host": id == 1,
+		})
+	return rows
+
+
+func _add_cell(text: String, color: Color, header: bool) -> void:
+	var label := Label.new()
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiFonts.apply(label, UiFonts.HUD_BOLD if header else UiFonts.HUD)
+	label.add_theme_font_size_override("font_size", 15 if header else 19)
+	label.add_theme_color_override("font_color", color)
+	if not header and _grid.get_child_count() % 2 == 0:
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_grid.add_child(label)

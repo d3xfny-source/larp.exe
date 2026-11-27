@@ -9,6 +9,8 @@ signal join_failed(reason: String)
 signal left
 ## La lista de jugadores cambió (alguien entró, salió o terminó de cargar).
 signal roster_changed
+## Llegó un mensaje de chat. sender_id es 0 para avisos del servidor.
+signal chat_received(sender_id: int, sender_name: String, text: String)
 
 const DEFAULT_PORT := 7777
 const MAX_PLAYERS := 8
@@ -16,6 +18,10 @@ const MAX_PLAYERS := 8
 const JOIN_TIMEOUT := 8.0
 const MAP := "res://scenes/maps/test_map.tscn"
 const MENU := "res://scenes/ui/main_menu.tscn"
+## Largo máximo de un mensaje de chat.
+const MAX_CHAT_LENGTH := 120
+## Cada cuántos segundos el host reparte el ping de todos.
+const PING_INTERVAL := 1.0
 
 enum State { OFFLINE, HOSTING, CONNECTING, CONNECTED }
 
@@ -26,6 +32,7 @@ var _timeout := 0.0
 ## Jugadores conectados: id de red -> {"name": String, "ready": bool}.
 ## "ready" es true cuando ese jugador ya está en el mapa.
 var players := {}
+var _ping_timer := 0.0
 
 
 func _ready() -> void:
@@ -42,6 +49,11 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if state == State.HOSTING:
+		_ping_timer -= delta
+		if _ping_timer <= 0.0:
+			_ping_timer = PING_INTERVAL
+			_share_pings()
 	if state == State.CONNECTING:
 		_timeout -= delta
 		if _timeout <= 0.0:
@@ -135,6 +147,29 @@ func mark_ready() -> void:
 		_set_ready.rpc_id(1)
 
 
+## Ping de un jugador en milisegundos (el host tiene 0).
+func ping_of(id: int) -> int:
+	return int(players.get(id, {}).get("ping", 0))
+
+
+## Manda un mensaje al chat. Devuelve false si no se mandó (vacío o sin red).
+func send_chat(text: String) -> bool:
+	var clean := clean_chat(text)
+	if clean.is_empty() or not is_online():
+		return false
+	if state == State.HOSTING:
+		_relay_chat(1, clean)
+	else:
+		_chat_request.rpc_id(1, clean)
+	return true
+
+
+## Quita espacios de los bordes, saltos de línea y lo que pase del largo máximo.
+static func clean_chat(text: String) -> String:
+	var clean := text.replace("\n", " ").replace("\r", " ").replace("\t", " ").strip_edges()
+	return clean.left(MAX_CHAT_LENGTH)
+
+
 ## Texto corto para el HUD.
 func describe() -> String:
 	match state:
@@ -200,9 +235,11 @@ func _on_server_lost() -> void:
 
 func _on_peer_disconnected(id: int) -> void:
 	if state == State.HOSTING and players.has(id):
-		print("[red] Salió %s" % player_name(id))
+		var gone := player_name(id)
+		print("[red] Salió %s" % gone)
 		players.erase(id)
 		_broadcast_roster()
+		_relay_chat(0, "%s salió del servidor" % gone)
 
 
 func _broadcast_roster() -> void:
@@ -219,6 +256,7 @@ func _register(name_text: String) -> void:
 	players[id] = {"name": _unique_name(Settings.clean_name(name_text), id), "ready": false}
 	print("[red] Entró %s" % players[id].name)
 	_broadcast_roster()
+	_relay_chat(0, "%s entró al servidor" % players[id].name)
 
 
 ## Un cliente avisa al host que ya cargó el mapa.
@@ -250,3 +288,52 @@ func _unique_name(wanted: String, id: int) -> String:
 		result = "%s (%d)" % [wanted, n]
 		n += 1
 	return result
+
+
+## El host mide el ping de cada cliente con ENet y lo reparte.
+func _share_pings() -> void:
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if enet == null:
+		return
+	var pings := {}
+	for id: int in players:
+		if id == 1:
+			continue
+		var peer := enet.get_peer(id)
+		if peer != null:
+			pings[id] = int(peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
+	_apply_pings(pings)
+	_receive_pings.rpc(pings)
+
+
+@rpc("authority", "unreliable")
+func _receive_pings(pings: Dictionary) -> void:
+	_apply_pings(pings)
+
+
+func _apply_pings(pings: Dictionary) -> void:
+	for id: int in pings:
+		if players.has(id):
+			players[id]["ping"] = pings[id]
+
+
+## Un cliente pide mandar un mensaje; el host lo limpia y lo reparte.
+@rpc("any_peer", "reliable")
+func _chat_request(text: String) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if state != State.HOSTING or not players.has(id):
+		return
+	var clean := clean_chat(text)
+	if not clean.is_empty():
+		_relay_chat(id, clean)
+
+
+func _relay_chat(sender_id: int, text: String) -> void:
+	var sender_name := player_name(sender_id) if sender_id != 0 else ""
+	chat_received.emit(sender_id, sender_name, text)
+	_receive_chat.rpc(sender_id, sender_name, text)
+
+
+@rpc("authority", "reliable")
+func _receive_chat(sender_id: int, sender_name: String, text: String) -> void:
+	chat_received.emit(sender_id, sender_name, text)

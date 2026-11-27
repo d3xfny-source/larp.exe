@@ -33,6 +33,8 @@ const ACTIONS := {
 	"toggle_post": [KEY_F2],
 	"toggle_gun_game": [KEY_F3],
 	"third_person": [KEY_F5],
+	"chat": [KEY_Y],
+	"player_list": [KEY_TAB],
 }
 
 const MOUSE_ACTIONS := {

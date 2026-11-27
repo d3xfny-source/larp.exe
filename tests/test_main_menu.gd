@@ -25,6 +25,7 @@ func _run() -> void:
 	settings.reset_to_defaults()
 	_test_addresses(network)
 	_test_names(settings)
+	_test_chat_text(network)
 
 	change_scene_to_file(MENU)
 	await _frames(10)
@@ -135,6 +136,12 @@ func _test_addresses(network: Node) -> void:
 func _test_names(settings: Node) -> void:
 	_check(settings.clean_name("   ") == "Jugador", "un nombre vacío queda como Jugador")
 	_check(settings.clean_name("a".repeat(40)).length() == settings.MAX_NAME_LENGTH, "el nombre se corta a %d letras" % settings.MAX_NAME_LENGTH)
+
+
+func _test_chat_text(network: Node) -> void:
+	_check(network.clean_chat("  hola\nmundo  ") == "hola mundo", "el chat quita saltos de línea y espacios")
+	_check(network.clean_chat("x".repeat(300)).length() == network.MAX_CHAT_LENGTH, "el chat corta a %d letras" % network.MAX_CHAT_LENGTH)
+	_check(not network.send_chat("hola"), "sin red no se manda el chat")
 
 
 func _frames(count: int) -> void:

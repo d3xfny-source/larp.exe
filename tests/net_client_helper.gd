@@ -1,6 +1,7 @@
 extends SceneTree
 ## Ayudante de tests/test_network_players.gd: se une al servidor como
-## "Cliente", se para en un punto, se agacha, comprueba que ve al host y
+## "Cliente", se para en un punto, se agacha, comprueba que ve al host,
+## manda y recibe mensajes de chat, revisa la lista de jugadores y
 ## escribe el resultado en user://prueba_red_cliente.txt. No se corre solo.
 
 const MAP := "res://scenes/maps/test_map.tscn"
@@ -39,6 +40,12 @@ func _run() -> void:
 		player.global_position = CLIENT_SPOT
 		player.velocity = Vector3.ZERO
 		Input.action_press("crouch")
+		_check(network.send_chat("hola host"), "manda un mensaje")
+		var chat: Node = current_scene.get_node("HUD/ChatBox")
+		var got := await _wait(func() -> bool: return "Host: hola cliente" in chat.get_lines(), 10.0)
+		_check(got, "le llega el mensaje del host")
+		var rows: Array = current_scene.get_node("HUD/PlayerList").rows_data()
+		_check(rows.size() == 2 and rows[0].host and rows[1].me, "la lista muestra al host y a sí mismo")
 		await create_timer(2.5).timeout
 		Input.action_release("crouch")
 	var file := FileAccess.open(RESULT, FileAccess.WRITE)
