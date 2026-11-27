@@ -21,6 +21,7 @@ const LOGOS := ["res://assets/logos/godot_source_like/godot_color_white.png"]
 var _window: PanelContainer
 var _name: LineEdit
 var _port: LineEdit
+var _mode: OptionButton
 var _address: LineEdit
 var _host_button: Button
 var _join_button: Button
@@ -244,6 +245,7 @@ func _build_window() -> void:
 	var host := _group(body, "Crear servidor")
 	_port = _field(host, "Puerto", str(Settings.host_port), str(Network.DEFAULT_PORT))
 	_port.max_length = 5
+	_mode = _mode_picker(host)
 	_host_button = _button(host, "Crear servidor", _on_host_pressed)
 
 	var join := _group(body, "Unirse a un servidor")
@@ -290,6 +292,35 @@ func _group(parent: Control, text: String) -> VBoxContainer:
 	box.add_theme_constant_override("separation", 4)
 	frame.add_child(box)
 	return box
+
+
+## Lista de modos de juego para el servidor (D-037), con el último elegido.
+func _mode_picker(parent: Control) -> OptionButton:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	var label := Label.new()
+	label.text = "Modo"
+	label.custom_minimum_size.x = 56
+	row.add_child(label)
+	var picker := OptionButton.new()
+	picker.name = "Mode"
+	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for id: StringName in GameModes.ids():
+		var rules := GameModes.info(id)
+		picker.add_item("%s (%d-%d)" % [rules.name, rules.min_players, rules.max_players])
+		picker.set_item_metadata(picker.item_count - 1, id)
+		picker.set_item_tooltip(picker.item_count - 1, rules.description)
+		if String(id) == Settings.host_mode:
+			picker.select(picker.item_count - 1)
+	picker.item_selected.connect(func(index: int) -> void:
+		Settings.set_value("host_mode", String(picker.get_item_metadata(index))))
+	row.add_child(picker)
+	return picker
+
+
+func selected_mode() -> StringName:
+	return _mode.get_item_metadata(maxi(_mode.selected, 0))
 
 
 func _field(parent: Control, text: String, value: String, placeholder: String) -> LineEdit:
@@ -347,7 +378,7 @@ func _on_host_pressed() -> void:
 	_save_name()
 	var port_text := _port.text.strip_edges()
 	var port := Network.DEFAULT_PORT if port_text.is_empty() else (port_text.to_int() if port_text.is_valid_int() else -1)
-	var error := Network.host(port)
+	var error := Network.host(port, selected_mode())
 	if not error.is_empty():
 		_status.text = error
 		return

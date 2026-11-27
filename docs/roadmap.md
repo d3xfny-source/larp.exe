@@ -35,7 +35,8 @@ La alpha es Dexgar's Classic Gun Game en red entre amigos, con FFA, Red vs Blue 
 | 0.1.29 | Robustez de la red: versión, salidas y caídas del host | Hecho |
 | 0.1.30 | Builds de Windows y Linux, créditos en el juego y guía para jugar con amigos | Hecho |
 | — | Prueba 1 con amigos (FFA) | Pendiente |
-| 0.1.31 – 0.1.33 | Sistema de modos, Red vs Blue y 1v1 | Pendiente |
+| 0.1.31 | Sistema de modos: el host elige el modo y se respetan sus jugadores | Hecho |
+| 0.1.32 – 0.1.33 | Red vs Blue y 1v1 | Pendiente |
 | 0.1.34 – 0.1.36 | Texturas, primer mapa de Gun Game y pulido (el mapa es lo primero que se recorta) | Pendiente |
 | — | Prueba 2 con los tres modos | Pendiente |
 | 0.2.0 | Alpha, con su propio changelog y la etiqueta `v0.2.0-alpha` | Pendiente |
