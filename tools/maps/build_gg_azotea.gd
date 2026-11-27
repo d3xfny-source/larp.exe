@@ -1,0 +1,529 @@
+extends SceneTree
+## Genera el mapa gg_azotea (scenes/maps/gg_azotea.tscn), primera versión en
+## gris (maqueta) para probar distancias, saltos y apariciones.
+##
+## Uso (desde la carpeta del proyecto):
+##   godot --headless --script tools/maps/build_gg_azotea.gd
+##
+## Trazado aprobado por Connie (2026-11-27): docs/mapas/gg_azotea.md.
+## Inspirado en el ambiente de ankh_morpork de leggie (CS 1.6), con trazado propio.
+##
+## Las medidas se escriben como en el plano: metros, x hacia el este (0 a 60)
+## e y hacia el sur (0 a 60). El mapa tiene simetría de giro de 180 grados:
+## casi todo se escribe una vez para la mitad oeste/norte y `_both()` pone la
+## copia girada. En Godot el centro del mapa queda en el origen (y del plano = z).
+
+const OUTPUT := "res://scenes/maps/gg_azotea.tscn"
+const PROTO_SHADER := "res://assets/shaders/proto_texture.gdshader"
+const PROTO_TEXTURES := "res://assets/textures/prototype/"
+const SIZE := 60.0
+
+## Alturas (m).
+const ROOF := 4.0
+const ROOF_SLAB := 0.3
+const UPPER_DECK := 6.0
+const DECK_LOW := 2.2
+const DECK_HIGH := 4.4
+const LOW_WALL := 1.2
+const DOOR_H := 2.2
+const PERIMETER_H := 10.0
+
+## Apariciones FFA de la mitad oeste/norte (la otra mitad es la copia girada).
+const FFA_SPAWNS := [
+	Vector2(4, 22), Vector2(6, 30), Vector2(4, 38), Vector2(14, 10),
+	Vector2(30, 3), Vector2(20, 16.2), Vector2(38, 6), Vector2(17, 40),
+]
+## Apariciones de Rojo (oeste). Azul es la copia girada.
+const RED_SPAWNS := [
+	Vector2(3, 21), Vector2(3, 27), Vector2(3, 33), Vector2(3, 39),
+	Vector2(8, 21), Vector2(8, 27), Vector2(8, 33), Vector2(8, 39),
+]
+
+var _root: Node3D
+var _world: CSGCombiner3D
+var _materials := {}
+
+
+func _initialize() -> void:
+	_root = Node3D.new()
+	_root.name = "GgAzotea"
+
+	_add_environment()
+	_add_lights()
+	_world = CSGCombiner3D.new()
+	_world.name = "World"
+	_world.use_collision = true
+	_add(_world)
+	_add_ground_and_perimeter()
+	_add_north_buildings()
+	_add_courtyard()
+	_add_scaffold()
+	_add_ladders()
+	_add_props()
+	_add_spawn_points()
+	_add_game_mode()
+	_add_player_and_hud()
+	_add_net_players()
+
+	var packed := PackedScene.new()
+	var err := packed.pack(_root)
+	if err != OK:
+		push_error("No se pudo empaquetar la escena: %s" % error_string(err))
+		quit(1)
+		return
+	err = ResourceSaver.save(packed, OUTPUT)
+	if err != OK:
+		push_error("No se pudo guardar %s: %s" % [OUTPUT, error_string(err)])
+		quit(1)
+		return
+	print("Mapa guardado en ", OUTPUT)
+	_root.free()
+	quit(0)
+
+
+# --- Plano --------------------------------------------------------------------
+
+## Rectángulo del plano (x, y, ancho, fondo) girado 180 grados.
+static func rot(r: Rect2) -> Rect2:
+	return Rect2(SIZE - r.position.x - r.size.x, SIZE - r.position.y - r.size.y, r.size.x, r.size.y)
+
+
+static func rotated_rect(a: Rect2, original: Rect2) -> bool:
+	return not a.is_equal_approx(original)
+
+
+static func rot_point(p: Vector2) -> Vector2:
+	return Vector2(SIZE - p.x, SIZE - p.y)
+
+
+## Punto del plano a mundo (altura `h`).
+static func to_world(p: Vector2, h := 0.0) -> Vector3:
+	return Vector3(p.x - SIZE * 0.5, h, p.y - SIZE * 0.5)
+
+
+## Caja desde un rectángulo del plano y un rango de alturas.
+func _block(parent: Node, block_name: String, r: Rect2, from_h: float, to_h: float,
+		material: Material, operation := CSGShape3D.OPERATION_UNION) -> CSGBox3D:
+	var box := CSGBox3D.new()
+	box.name = block_name
+	box.position = to_world(r.get_center(), (from_h + to_h) * 0.5)
+	box.size = Vector3(r.size.x, to_h - from_h, r.size.y)
+	box.material = material
+	box.operation = operation
+	parent.add_child(box, true)
+	box.owner = _root
+	return box
+
+
+## La misma caja en su lugar y en el lugar girado.
+func _both(parent: Node, block_name: String, r: Rect2, from_h: float, to_h: float,
+		material: Material, operation := CSGShape3D.OPERATION_UNION) -> void:
+	_block(parent, block_name, r, from_h, to_h, material, operation)
+	_block(parent, block_name, rot(r), from_h, to_h, material, operation)
+
+
+func _group(group_name: String, parent: Node = null) -> CSGCombiner3D:
+	var group := CSGCombiner3D.new()
+	group.name = group_name
+	(parent if parent != null else _world).add_child(group, true)
+	group.owner = _root
+	return group
+
+
+# --- Ambiente: nublado de día ------------------------------------------------
+
+func _add_environment() -> void:
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.46, 0.5, 0.55)
+	sky_material.sky_horizon_color = Color(0.7, 0.71, 0.72)
+	sky_material.ground_horizon_color = Color(0.6, 0.6, 0.6)
+	sky_material.ground_bottom_color = Color(0.25, 0.25, 0.25)
+	sky_material.sun_angle_max = 40.0
+	sky_material.sun_curve = 0.3
+
+	var sky := Sky.new()
+	sky.sky_material = sky_material
+
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.7
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ssao_enabled = true
+	env.ssao_intensity = 1.4
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.66, 0.68, 0.7)
+	env.fog_density = 0.008
+	env.fog_aerial_perspective = 0.5
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.1
+	env.adjustment_saturation = 0.8
+
+	var world_env := WorldEnvironment.new()
+	world_env.name = "WorldEnvironment"
+	world_env.environment = env
+	_add(world_env)
+
+
+func _add_lights() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.name = "Sun"
+	sun.rotation_degrees = Vector3(-58.0, -30.0, 0.0)
+	sun.light_color = Color(0.95, 0.95, 1.0)
+	sun.light_energy = 0.75
+	sun.shadow_enabled = true
+	sun.shadow_blur = 2.5
+	sun.directional_shadow_max_distance = 70.0
+	_add(sun)
+
+
+# --- Suelo, muro exterior y edificios del borde --------------------------------
+
+func _add_ground_and_perimeter() -> void:
+	var concrete := _tex("grey_dark", Color(0.95, 0.93, 0.9), false, 2.0)
+	var wall := _tex("grey", Color(0.75, 0.73, 0.7))
+	_block(_world, "Ground", Rect2(-2, -2, SIZE + 4, SIZE + 4), -1.0, 0.0, concrete)
+	# Muro exterior de 1 m: los edificios del borde se apoyan en él.
+	_both(_world, "PerimeterNS", Rect2(0, 0, SIZE, 1), 0.0, PERIMETER_H, wall)
+	_both(_world, "PerimeterWE", Rect2(0, 1, 1, SIZE - 2), 0.0, PERIMETER_H, wall)
+	# Edificios del borde (no se suben).
+	_both(_world, "BrickTower", Rect2(1, 1, 9, 17), 0.0, 12.0, _tex("red_carmine", Color(0.85, 0.6, 0.55)))
+	_both(_world, "StoneHouse", Rect2(49, 1, 10, 17), 0.0, 9.0, _tex("grey_dark", Color(0.6, 0.57, 0.54)))
+
+
+# --- Bodegas del norte (y su copia girada al sur) -----------------------------
+
+func _add_north_buildings() -> void:
+	var beige := _tex("white", Color(0.86, 0.76, 0.58))
+	var white_brick := _tex("white", Color(0.95, 0.94, 0.92))
+	var steps := _tex("grey", Color(0.8, 0.8, 0.8), false, 1.0)
+	for rotated: bool in [false, true]:
+		var suffix := "S" if rotated else "N"
+		_stucco_warehouse("StuccoWarehouse" + suffix, rotated, beige, steps)
+		_white_building("WhiteBuilding" + suffix, rotated, white_brick)
+		_catwalk("Catwalk" + suffix, rotated)
+
+
+func _r(r: Rect2, rotated: bool) -> Rect2:
+	return rot(r) if rotated else r
+
+
+## Bodega de estuco: azotea a 4 m, cuarto abajo con escalera interior.
+func _stucco_warehouse(group_name: String, rotated: bool, mat: Material, step_mat: Material) -> void:
+	var g := _group(group_name)
+	var sub := CSGShape3D.OPERATION_SUBTRACTION
+	_block(g, "Shell", _r(Rect2(10, 1, 16, 13), rotated), 0.0, ROOF, mat)
+	_block(g, "Inside", _r(Rect2(10.3, 1.3, 15.4, 12.4), rotated), 0.0, ROOF - ROOF_SLAB, mat, sub)
+	_block(g, "DoorSouthW", _r(Rect2(11.5, 13.5, 1.6, 1), rotated), 0.0, DOOR_H, mat, sub)
+	_block(g, "DoorSouthE", _r(Rect2(24, 13.5, 1.6, 1), rotated), 0.0, DOOR_H, mat, sub)
+	_block(g, "DoorEast", _r(Rect2(25.5, 9, 1, 1.6), rotated), 0.0, DOOR_H, mat, sub)
+	_block(g, "WindowSouth", _r(Rect2(16, 13.5, 3, 1), rotated), 1.1, 2.1, mat, sub)
+	# Hueco en el techo sobre la escalera.
+	# Llega hasta y 9.5 para que la cabeza no choque con el techo al subir.
+	_block(g, "StairHole", _r(Rect2(10.3, 4.5, 2, 5), rotated), ROOF - ROOF_SLAB - 0.1, ROOF + 0.1, mat, sub)
+	# 16 peldaños de 25 cm, de sur a norte, pegados al muro oeste.
+	for i in 16:
+		var top := 0.25 * (i + 1)
+		_block(g, "Step%d" % i, _r(Rect2(10.3, 12.5 - 0.5 * (i + 1), 2, 0.5), rotated), 0.0, top, step_mat)
+	# Baranda alrededor del hueco y pretil hacia el patio.
+	_block(g, "HoleRail", _r(Rect2(12.3, 4.5, 0.15, 5.15), rotated), ROOF, ROOF + 1.0, mat)
+	_block(g, "HoleRailS", _r(Rect2(10.3, 9.5, 2.15, 0.15), rotated), ROOF, ROOF + 1.0, mat)
+	_block(g, "ParapetW", _r(Rect2(10, 13.75, 11.4, 0.25), rotated), ROOF, ROOF + 0.6, mat)
+	_block(g, "ParapetE", _r(Rect2(22.6, 13.75, 3.4, 0.25), rotated), ROOF, ROOF + 0.6, mat)
+
+
+## Edificio de ladrillo blanco: azotea a 4 m, bodega abajo, cubierta alta a 6 m
+## con estanque de agua.
+func _white_building(group_name: String, rotated: bool, mat: Material) -> void:
+	var g := _group(group_name)
+	var sub := CSGShape3D.OPERATION_SUBTRACTION
+	_block(g, "Shell", _r(Rect2(34, 1, 15, 11), rotated), 0.0, ROOF, mat)
+	_block(g, "Inside", _r(Rect2(34.3, 1.3, 14.4, 10.4), rotated), 0.0, ROOF - ROOF_SLAB, mat, sub)
+	_block(g, "DoorSouthW", _r(Rect2(36, 11.5, 1.6, 1), rotated), 0.0, DOOR_H, mat, sub)
+	_block(g, "DoorSouthE", _r(Rect2(45, 11.5, 1.6, 1), rotated), 0.0, DOOR_H, mat, sub)
+	_block(g, "DoorWest", _r(Rect2(33.5, 9, 1, 1.6), rotated), 0.0, DOOR_H, mat, sub)
+	_block(g, "WindowSouth", _r(Rect2(40, 11.5, 2.5, 1), rotated), 1.1, 2.1, mat, sub)
+	_block(g, "UpperDeck", _r(Rect2(42, 1, 7, 5), rotated), ROOF, UPPER_DECK, mat)
+	_block(g, "Parapet", _r(Rect2(34, 11.75, 15, 0.25), rotated), ROOF, ROOF + 0.6, mat)
+	var tank := CSGCylinder3D.new()
+	tank.name = "WaterTank"
+	tank.radius = 1.0
+	tank.height = 2.4
+	tank.sides = 16
+	var tank_pos := Vector2(47, 3.3)
+	if rotated:
+		tank_pos = rot_point(tank_pos)
+	tank.position = to_world(tank_pos, UPPER_DECK + 1.2)
+	tank.material = _tex("grey", Color(0.55, 0.6, 0.62), false, 1.0)
+	g.add_child(tank, true)
+	tank.owner = _root
+
+
+## Pasarela de vigas negras a 4 m entre las dos azoteas, sobre el pasaje.
+func _catwalk(group_name: String, rotated: bool) -> void:
+	var g := _group(group_name)
+	var beam := _tex("black", Color(0.6, 0.6, 0.6), false, 1.0)
+	_block(g, "Deck", _r(Rect2(26, 6, 8, 1.4), rotated), ROOF - 0.15, ROOF, beam)
+	_block(g, "RailN", _r(Rect2(26, 6, 8, 0.08), rotated), ROOF, ROOF + 1.0, beam)
+	_block(g, "RailS", _r(Rect2(26, 7.32, 8, 0.08), rotated), ROOF, ROOF + 1.0, beam)
+	for x: float in [26.0, 30.0, 33.85]:
+		_block(g, "Post", _r(Rect2(x, 6, 0.15, 0.15), rotated), 0.0, ROOF - 0.15, beam)
+
+
+# --- Patio: muros bajos, contenedores, cajas, jardineras, charcos -------------
+
+func _add_courtyard() -> void:
+	var g := _group("Courtyard")
+	var wall := _tex("grey", Color(0.7, 0.68, 0.64), false, 1.0)
+	for r: Rect2 in [Rect2(11.8, 18, 0.4, 2), Rect2(11.8, 24, 0.4, 4), Rect2(11.8, 32, 0.4, 4), Rect2(11.8, 40, 0.4, 2)]:
+		_both(g, "LowWall", r, 0.0, LOW_WALL, wall)
+
+	var container := _tex("blue_persian", Color(0.75, 0.85, 1.0), false, 1.0)
+	for r: Rect2 in [Rect2(36, 15, 6, 2.5), Rect2(17, 33, 6, 2.5)]:
+		for rr: Rect2 in [r, rot(r)]:
+			var c := _group("Container", g)
+			_block(c, "Shell", rr, 0.0, 2.6, container)
+			# Abierto solo por un extremo (el oeste en la mitad norte): sirve de
+			# escondite y no deja ver de punta a punta.
+			var open_w := 0.2 if not rotated_rect(rr, r) else -0.1
+			var open_e := -0.1 if not rotated_rect(rr, r) else 0.2
+			_block(c, "Inside", rr.grow_individual(open_w, -0.1, open_e, -0.1), 0.1, 2.5, container, CSGShape3D.OPERATION_SUBTRACTION)
+
+	var crate := _tex("orange_ochre", Color(0.85, 0.8, 0.7), false, 1.0)
+	var tarp := _tex("green", Color(0.5, 0.65, 0.45), false, 1.0)
+	for r: Rect2 in [Rect2(22, 19, 2, 2), Rect2(19.5, 27, 1.6, 1.6), Rect2(40.5, 9, 2, 2), Rect2(13, 43, 1.5, 1.5)]:
+		_both(g, "Crate", r, 0.0, 1.2, crate)
+		_both(g, "Tarp", r.grow(0.05), 1.2, 1.3, tarp)
+
+	# Pilas de cajas de dos alturas: cortan las vistas largas de base a base.
+	for r: Rect2 in [Rect2(23.5, 23.5, 2, 2), Rect2(33, 38, 2, 2)]:
+		_both(g, "CrateStack", r, 0.0, 1.9, crate)
+		_both(g, "CrateStackTop", Rect2(r.position + Vector2(0.4, 0.4), Vector2(1.2, 1.2)), 1.9, 2.7, crate)
+		_both(g, "Tarp", r.grow(0.05), 1.9, 2.0, tarp)
+
+	var grass := _tex("green_lime", Color(0.55, 0.7, 0.45), false, 1.0)
+	for r: Rect2 in [Rect2(13.5, 15, 3.5, 1.4), Rect2(44, 30.5, 3, 1.4)]:
+		_both(g, "Planter", r, 0.0, 0.6, grass)
+
+	# Charcos: una lámina de agua apenas sobre el suelo, sin colisión.
+	var water := _tex("water", Color(0.75, 0.85, 0.95), false, 2.0)
+	water.set_shader_parameter("roughness_value", 0.05)
+	var puddles := Node3D.new()
+	puddles.name = "Puddles"
+	_add(puddles)
+	for r: Rect2 in [Rect2(18.5, 22.5, 4, 2.6), Rect2(27, 39.5, 5, 2.6)]:
+		for rr: Rect2 in [r, rot(r)]:
+			var mesh := PlaneMesh.new()
+			mesh.size = rr.size
+			var puddle := MeshInstance3D.new()
+			puddle.name = "Puddle"
+			puddle.mesh = mesh
+			puddle.material_override = water
+			puddle.position = to_world(rr.get_center(), 0.01)
+			puddles.add_child(puddle, true)
+			puddle.owner = _root
+
+
+# --- Andamio central ------------------------------------------------------------
+
+func _add_scaffold() -> void:
+	var g := _group("Scaffold")
+	var wood := _tex("orange_ochre", Color(0.95, 0.85, 0.7), false, 1.0)
+	var post := _tex("black", Color(0.5, 0.45, 0.4), false, 1.0)
+	# Postes del piso bajo (8 x 8 m) y del piso alto (4 x 4 m, al centro).
+	for p: Vector2 in [Vector2(26, 26), Vector2(30, 26), Vector2(34, 26), Vector2(26, 30)]:
+		for pp: Vector2 in [p, rot_point(p)]:
+			_block(g, "Post", Rect2(pp - Vector2(0.15, 0.15), Vector2(0.3, 0.3)), 0.0, DECK_LOW, post)
+	for p: Vector2 in [Vector2(28, 28), Vector2(32, 28)]:
+		for pp: Vector2 in [p, rot_point(p)]:
+			_block(g, "PostHigh", Rect2(pp - Vector2(0.15, 0.15), Vector2(0.3, 0.3)), 0.0, DECK_HIGH, post)
+	_block(g, "DeckLow", Rect2(26, 26, 8, 8), DECK_LOW - 0.15, DECK_LOW, wood)
+	# Núcleo de cajas apiladas bajo el piso alto: corta la vista de base a base
+	# y es la pared donde se apoya la escalera de arriba.
+	var stack := _tex("orange_ochre", Color(0.75, 0.65, 0.5), false, 1.0)
+	_block(g, "CrateCore", Rect2(27, 27, 6, 6), 0.0, DECK_LOW - 0.15, stack)
+	_block(g, "CrateCoreHigh", Rect2(28, 28, 4, 4), DECK_LOW, DECK_HIGH - 0.15, stack)
+	# Tablones detrás de las escaleras que suben desde el suelo.
+	_both(g, "LadderBoard", Rect2(29.3, 33.85, 1.4, 0.15), 0.0, DECK_LOW - 0.15, wood)
+	_block(g, "DeckHigh", Rect2(28, 28, 4, 4), DECK_HIGH - 0.15, DECK_HIGH, wood)
+	# Cajas arriba (cobertura).
+	var crate := _tex("orange_ochre", Color(0.8, 0.7, 0.55), false, 1.0)
+	_both(g, "DeckCrate", Rect2(26.4, 31.6, 1.2, 1.2), DECK_LOW, DECK_LOW + 1.0, crate)
+	_both(g, "DeckCrate", Rect2(31.2, 26.3, 1.0, 1.0), DECK_LOW, DECK_LOW + 0.8, crate)
+	_block(g, "TopCrate", Rect2(29.4, 29.4, 1.2, 1.2), DECK_HIGH, DECK_HIGH + 0.9, crate)
+
+
+# --- Escaleras de mano rojas --------------------------------------------------
+
+## Cada escalera: pie en el plano, hacia dónde mira (afuera de la pared), alto
+## y desde qué altura arranca.
+func _add_ladders() -> void:
+	var ladders := Node3D.new()
+	ladders.name = "Ladders"
+	_add(ladders)
+	var list := [
+		# Patio → azotea de la bodega de estuco (cara sur, mira al sur).
+		{"at": Vector2(22, 14), "out": Vector2(0, 1), "from": 0.0, "to": ROOF},
+		# Azotea del edificio blanco → cubierta alta (cara sur del bloque alto).
+		{"at": Vector2(44, 6), "out": Vector2(0, 1), "from": ROOF, "to": UPPER_DECK},
+		# Suelo → piso bajo del andamio (cara sur).
+		{"at": Vector2(30, 34), "out": Vector2(0, 1), "from": 0.0, "to": DECK_LOW},
+		# Piso bajo → piso alto del andamio (cara oeste del piso alto).
+		{"at": Vector2(28, 30), "out": Vector2(-1, 0), "from": DECK_LOW, "to": DECK_HIGH},
+	]
+	var red := _tex("red", Color(0.9, 0.3, 0.3), false, 1.0)
+	for item: Dictionary in list:
+		for rotated: bool in [false, true]:
+			var at: Vector2 = item.at
+			var out: Vector2 = item.out
+			if rotated:
+				at = rot_point(at)
+				out = -out
+			_ladder(ladders, at, out, item.from, item.to, red)
+
+
+func _ladder(parent: Node, at: Vector2, out: Vector2, from_h: float, to_h: float, mat: Material) -> void:
+	var ladder := Ladder.new()
+	ladder.name = "Ladder"
+	ladder.height = to_h - from_h
+	ladder.position = to_world(at, from_h)
+	# +Z del nodo hacia afuera de la pared.
+	ladder.rotation.y = atan2(out.x, out.y)
+	parent.add_child(ladder, true)
+	ladder.owner = _root
+	# Dibujo: dos largueros y peldaños cada 30 cm, separados 5 cm de la pared.
+	var rails := CSGCombiner3D.new()
+	rails.name = "Mesh"
+	ladder.add_child(rails)
+	rails.owner = _root
+	var h := ladder.height + 0.6
+	for side: float in [-0.4, 0.4]:
+		var rail := CSGBox3D.new()
+		rail.size = Vector3(0.06, h, 0.06)
+		rail.position = Vector3(side, h * 0.5, 0.08)
+		rail.material = mat
+		rails.add_child(rail, true)
+		rail.owner = _root
+	var y := 0.3
+	while y < h:
+		var rung := CSGBox3D.new()
+		rung.size = Vector3(0.8, 0.04, 0.04)
+		rung.position = Vector3(0, y, 0.08)
+		rung.material = mat
+		rails.add_child(rung, true)
+		rung.owner = _root
+		y += 0.3
+
+
+# --- Objetos con física ---------------------------------------------------------
+
+func _add_props() -> void:
+	var props := Node3D.new()
+	props.name = "Props"
+	_add(props)
+	var barrel_mat := _tex("orange", Color(0.55, 0.45, 0.35), true, 1.0)
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.3
+	mesh.bottom_radius = 0.3
+	mesh.height = 0.9
+	mesh.radial_segments = 12
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.3
+	shape.height = 0.9
+	var spots := [Vector2(25, 38), Vector2(25.9, 38.4), Vector2(31, 16.5), Vector2(4, 43.5)]
+	for p: Vector2 in spots:
+		for pp: Vector2 in [p, rot_point(p)]:
+			var body := RigidBody3D.new()
+			body.name = "Barrel"
+			body.mass = 15.0
+			body.position = to_world(pp, 0.46)
+			props.add_child(body, true)
+			body.owner = _root
+			var mi := MeshInstance3D.new()
+			mi.name = "Mesh"
+			mi.mesh = mesh
+			mi.material_override = barrel_mat
+			body.add_child(mi)
+			mi.owner = _root
+			var col := CollisionShape3D.new()
+			col.name = "Collision"
+			col.shape = shape
+			body.add_child(col)
+			col.owner = _root
+
+
+# --- Apariciones --------------------------------------------------------------
+
+func _add_spawn_points() -> void:
+	var spawns := Node3D.new()
+	spawns.name = "SpawnPoints"
+	_add(spawns)
+	var i := 0
+	for p: Vector2 in FFA_SPAWNS:
+		for pp: Vector2 in [p, rot_point(p)]:
+			# Mira hacia el centro del mapa.
+			var to_center := Vector2(SIZE * 0.5, SIZE * 0.5) - pp
+			_spawn(spawns, "Spawn%d" % i, pp, atan2(-to_center.x, -to_center.y), &"")
+			i += 1
+	i = 0
+	for p: Vector2 in RED_SPAWNS:
+		# Rojo mira al este, Azul al oeste.
+		_spawn(spawns, "Red%d" % i, p, atan2(-1.0, 0.0), &"red")
+		_spawn(spawns, "Blue%d" % i, rot_point(p), atan2(1.0, 0.0), &"blue")
+		i += 1
+
+
+func _spawn(parent: Node, spawn_name: String, p: Vector2, yaw: float, team: StringName) -> void:
+	var point := SpawnPoint.new()
+	point.name = spawn_name
+	point.team = team
+	# El piso de las bodegas está a la altura del suelo, así que todo va a 0.05 m.
+	point.position = to_world(p, 0.05)
+	point.rotation.y = yaw
+	parent.add_child(point)
+	point.owner = _root
+
+
+# --- Modo, jugador y red --------------------------------------------------------
+
+func _add_game_mode() -> void:
+	var mode: Node = load("res://scripts/game/gun_game_mode.gd").new()
+	mode.name = "GunGame"
+	mode.set("ladder", load("res://data/gun_game/clasica.tres"))
+	_add(mode)
+
+
+func _add_player_and_hud() -> void:
+	var player: Node3D = load("res://scenes/player/player.tscn").instantiate()
+	player.position = to_world(RED_SPAWNS[1], 0.05)
+	player.rotation.y = atan2(-1.0, 0.0)
+	_add(player)
+	var hud: Node = load("res://scenes/ui/hud.tscn").instantiate()
+	_add(hud)
+
+
+func _add_net_players() -> void:
+	var net: Node = load("res://scripts/game/net_players.gd").new()
+	net.name = "NetPlayers"
+	_add(net)
+
+
+func _add(node: Node) -> void:
+	_root.add_child(node, true)
+	node.owner = _root
+
+
+func _tex(texture_name: String, tint := Color.WHITE, object_space := false, meters_per_tile := 2.0) -> ShaderMaterial:
+	var key := "%s_%s_%s_%s" % [texture_name, tint.to_html(), object_space, meters_per_tile]
+	if _materials.has(key):
+		return _materials[key]
+	var mat := ShaderMaterial.new()
+	mat.resource_name = texture_name
+	mat.shader = load(PROTO_SHADER)
+	mat.set_shader_parameter("albedo_texture", load(PROTO_TEXTURES + texture_name + ".png"))
+	mat.set_shader_parameter("tint", tint)
+	mat.set_shader_parameter("object_space", object_space)
+	mat.set_shader_parameter("meters_per_tile", meters_per_tile)
+	_materials[key] = mat
+	return mat

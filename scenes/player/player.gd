@@ -25,6 +25,8 @@ const THIRD_PERSON_OFFSET := Vector3(0.45, 0.2, 2.4)
 @export_range(0.1, 1.0) var crouch_speed_factor := 0.333
 ## Velocidad en modo noclip (m/s).
 @export var noclip_speed := 10.0
+## Velocidad al subir o bajar escaleras de mano (m/s).
+@export var ladder_speed := 3.0
 ## Tope absoluto de velocidad (m/s).
 @export var max_velocity := 66.0
 
@@ -101,6 +103,8 @@ var _camera_y_ready := false
 var _spawn_transform: Transform3D
 var _respawn_timer := 0.0
 var _protection_timer := 0.0
+## Tras soltarse de una escalera con salto, no se vuelve a enganchar enseguida.
+var _ladder_cooldown := 0.0
 ## Golpe de cámara por retroceso (grados: arriba, lado). Vuelve solo a cero.
 var _punch := Vector2.ZERO
 ## Metros andados desde el último paso que sonó.
@@ -172,6 +176,12 @@ func _physics_process(delta: float) -> void:
 	if noclip:
 		_noclip_move(input, delta)
 		return
+
+	_ladder_cooldown = maxf(_ladder_cooldown - delta, 0.0)
+	if _ladder_cooldown <= 0.0:
+		var ladder := Ladder.find_at(get_tree(), global_position, stand_height)
+		if ladder != null and _ladder_move(ladder, input):
+			return
 
 	_update_crouch()
 
@@ -507,6 +517,31 @@ func _push_rigid_bodies(wish_velocity: Vector3) -> void:
 			continue
 		var impulse := minf(missing * body.mass, push_force)
 		body.apply_impulse(push_dir * impulse, collision.get_position() - body.global_position)
+
+
+## Movimiento en una escalera de mano. Devuelve false si el jugador está al
+## pie y se aleja: entonces camina normal.
+func _ladder_move(ladder: Ladder, input: Vector2) -> bool:
+	var out := ladder.get_out_normal()
+	if _just_pressed("jump"):
+		velocity = out * 4.0 + Vector3.UP * 2.0
+		_ladder_cooldown = 0.4
+		move_and_slide()
+		return true
+	# Adelante sube; mirando hacia abajo (más de 35 grados), adelante baja.
+	var climb := -input.y
+	if _pitch < deg_to_rad(-35.0):
+		climb = -climb
+	if is_on_floor() and climb <= 0.0:
+		return false
+	var right := Basis(Vector3.UP, _yaw) * Vector3.RIGHT
+	var along := (right - out * right.dot(out)).normalized()
+	velocity = Vector3.UP * climb * ladder_speed + along * input.x * ladder_speed * 0.5
+	# Al subir se empuja un poco contra la pared, para pasar por encima del borde.
+	if climb > 0.0:
+		velocity -= out * 1.5
+	move_and_slide()
+	return true
 
 
 func _noclip_move(input: Vector2, delta: float) -> void:

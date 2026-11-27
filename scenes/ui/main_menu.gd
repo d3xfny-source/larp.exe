@@ -351,17 +351,17 @@ func _on_join_pressed() -> void:
 func _on_practice_pressed() -> void:
 	_save_name()
 	Network.leave(false)
-	get_tree().change_scene_to_file(Network.MAP)
+	get_tree().change_scene_to_file(Network.map_path())
 
 
 func _on_hosted() -> void:
 	_status.text = "Servidor abierto. Cargando el mapa…"
-	get_tree().change_scene_to_file.call_deferred(Network.MAP)
+	get_tree().change_scene_to_file.call_deferred(Network.map_path())
 
 
 func _on_joined() -> void:
 	_status.text = "Conectado. Cargando el mapa…"
-	get_tree().change_scene_to_file.call_deferred(Network.MAP)
+	get_tree().change_scene_to_file.call_deferred(Network.map_path())
 
 
 func _on_join_failed(reason: String) -> void:

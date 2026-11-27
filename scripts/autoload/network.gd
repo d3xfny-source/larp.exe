@@ -16,12 +16,21 @@ const DEFAULT_PORT := 7777
 const MAX_PLAYERS := 8
 ## Segundos de espera al unirse antes de darse por vencido.
 const JOIN_TIMEOUT := 8.0
-const MAP := "res://scenes/maps/test_map.tscn"
+## Mapa de las partidas. Hasta que el host pueda elegir mapa (0.1.30) es fijo.
+const MAP := "res://scenes/maps/gg_azotea.tscn"
+## Mapa de prueba oculto, para probar mecánicas. Se abre lanzando el juego con
+## `-- --mapa-prueba` (en red, todos tienen que usarlo).
+const TEST_MAP := "res://scenes/maps/test_map.tscn"
 const MENU := "res://scenes/ui/main_menu.tscn"
 ## Largo máximo de un mensaje de chat.
 const MAX_CHAT_LENGTH := 120
 ## Cada cuántos segundos el host reparte el ping de todos.
 const PING_INTERVAL := 1.0
+
+## El mapa que se carga al jugar.
+static func map_path() -> String:
+	return TEST_MAP if OS.get_cmdline_user_args().has("--mapa-prueba") else MAP
+
 
 enum State { OFFLINE, HOSTING, CONNECTING, CONNECTED }
 

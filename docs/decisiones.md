@@ -2,6 +2,11 @@
 
 Decisiones de diseño y tecnología, de la más reciente a la más antigua. Cada entrada dice qué se decidió, por qué y qué alternativas se descartaron. Si una decisión se cambia, no se borra: se agrega una nueva entrada que la reemplaza.
 
+## D-031 · 2026-11-27 · gg_azotea: trazado propio con simetría de giro
+**Decisión:** el primer mapa hecho a mano es gg_azotea, de 60 × 60 m y todo cerrado, con simetría de giro de 180 grados (cada rincón tiene su copia girada en el opuesto) y Rojo al oeste, Azul al este. Se genera con `tools/maps/build_gg_azotea.gd` para poder ajustar medidas sin rehacerlo a mano, y una prueba revisa que ninguna aparición de un bando vea las del otro. Las escaleras de mano funcionan como en los shooters de los 2000. Las partidas pasan a gg_azotea y el mapa de prueba queda oculto (`-- --mapa-prueba`), como pidió Connie.
+**Motivo:** Connie aprobó el trazado (2026-11-27). La simetría de giro hace justo Red vs Blue sin que el mapa se vea como un espejo, y el ambiente se toma de `ankh_morpork` de leggie sin copiar su diseño, porque su licencia es solo para CS 1.6.
+**Alternativas descartadas:** recrear `ankh_morpork` 1:1 (licencia); mapa en espejo (se ve artificial); armarlo a mano en el editor (difícil de ajustar y de revisar en un PR).
+
 ## D-030 · 2026-11-27 · Chat de texto y lista de jugadores
 **Decisión:** en red, Y abre una línea para escribir abajo a la izquierda (Enter manda, Esc cancela) y mientras se escribe el jugador no se mueve ni dispara. El mensaje va al host, que lo limpia (sin saltos de línea, hasta 120 letras) y lo reparte a todos con el nombre de quien lo mandó; así nadie puede hacerse pasar por otro. El host también avisa en amarillo cuando alguien entra o sale. Los mensajes se borran solos a los 10 s y quedan los últimos 8. Mantener Tab muestra la lista de jugadores con su ping, que el host mide con ENet cada segundo y reparte a todos; el host va primero y uno mismo sale en amarillo. En la 0.1.27 la lista suma bajas y nivel.
 **Motivo:** paso C3 del camino a la alpha. Y y Tab son las teclas de siempre en Counter-Strike, que es la referencia del juego.
