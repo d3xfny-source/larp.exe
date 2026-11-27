@@ -4,5 +4,5 @@
 *.translation
 export/
 *.tmp
-build/
-data/creditos/
+/build/
+/data/creditos/
