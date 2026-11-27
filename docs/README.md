@@ -8,6 +8,7 @@ Toda la documentación del proyecto vive en esta carpeta. Si algo cambia en el j
 | [versionado.md](versionado.md) | Reglas de versiones `[X.Y.Z]`, nombres de PR y qué revisar antes de hacer merge. |
 | [roadmap.md](roadmap.md) | Fases del prototipo, qué está hecho y qué sigue. |
 | [juegos/](juegos/) | Fichas de los juegos hechos dentro de LARP.EXE, empezando por [Dexgar's Classic Gun Game](juegos/dexgars-classic-gun-game.md). |
+| [mapas/](mapas/) | Fichas de los mapas: [gg_azotea](mapas/gg_azotea.md) y [gg_india](mapas/gg_india.md). |
 | [decisiones.md](decisiones.md) | Registro de decisiones de diseño y tecnología, con fecha y motivo. |
 | [arte.md](arte.md) | Guía de dirección artística: look Source, paleta, fuentes, límites de modelos y texturas. |
 | [CREDITOS.md](CREDITOS.md) | Créditos internos de assets y herramientas de terceros. La ventana Créditos del juego se arma con este archivo. |

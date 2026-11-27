@@ -46,6 +46,8 @@ func _test_actions() -> void:
 
 func _test_split() -> void:
 	root.get_node("Achievements").require_human_rival = true
+	# Se prueba en el mapa de prueba, que tiene blancos de práctica.
+	load("res://scripts/autoload/network.gd").use_test_map = true
 	change_scene_to_file(SPLIT)
 	await _frames(6)
 	var split := current_scene

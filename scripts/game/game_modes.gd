@@ -5,7 +5,7 @@ class_name GameModes
 ## cliente al aceptarlo. Las reglas solo se exigen en red: sin red (práctica o
 ## pantalla dividida) se juega siempre.
 ##
-## Para agregar un modo: una entrada en LIST. 1v1 (0.1.33) se suma aquí
+## Para agregar un modo: una entrada en LIST. 1v1 (0.1.37) se suma aquí
 ## cuando sus reglas estén hechas.
 ##
 ## Equipos (D-038): los bandos son NO_TEAM, RED y BLUE, con los mismos valores

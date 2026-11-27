@@ -22,7 +22,14 @@ const DEFAULT_PORT := 7777
 const MAX_PLAYERS := 8
 ## Segundos de espera al unirse antes de darse por vencido.
 const JOIN_TIMEOUT := 8.0
-const MAP := "res://scenes/maps/test_map.tscn"
+## Mapa de las partidas. Hasta que el host pueda elegir mapa (0.1.30) es fijo.
+const MAP := "res://scenes/maps/gg_azotea.tscn"
+## Mapa de prueba oculto, para probar mecánicas. Se abre lanzando el juego con
+## `-- --mapa-prueba` (en red, todos tienen que usarlo).
+const TEST_MAP := "res://scenes/maps/test_map.tscn"
+## Mapas que se pueden elegir con `-- --mapa <nombre>` hasta que el host los
+## elija al crear la partida (sistema de modos). gg_india es para 1v1 y 2v2.
+const MAPS := ["gg_azotea", "gg_india"]
 const MENU := "res://scenes/ui/main_menu.tscn"
 ## Largo máximo de un mensaje de chat.
 const MAX_CHAT_LENGTH := 120
@@ -34,6 +41,21 @@ const PEER_TIMEOUT_MS := 8000
 const CLOSE_GRACE := 0.5
 ## Segundos que el host espera antes de cortar a un cliente rechazado.
 const REJECT_GRACE := 1.0
+
+## Las pruebas de mecánicas lo activan para jugar en el mapa de prueba.
+static var use_test_map := false
+
+
+## El mapa que se carga al jugar.
+static func map_path() -> String:
+	var args := OS.get_cmdline_user_args()
+	if use_test_map or args.has("--mapa-prueba"):
+		return TEST_MAP
+	var i := args.find("--mapa")
+	if i >= 0 and i + 1 < args.size() and MAPS.has(args[i + 1]):
+		return "res://scenes/maps/%s.tscn" % args[i + 1]
+	return MAP
+
 
 enum State { OFFLINE, HOSTING, CONNECTING, CONNECTED }
 

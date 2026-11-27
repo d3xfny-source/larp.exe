@@ -6,7 +6,7 @@ extends SceneTree
 ## Termina con código 0 si todo pasa y 1 si algo falla.
 
 const STATS := ["kills", "knife_kills", "headshots", "wins", "matches", "flawless_wins", "comeback_wins", "best_streak", "knifed", "top_speed", "levels_up",
-	"konami", "void_falls", "missing_models", "bsod", "pacifist", "jedi", "speedrun", "rage_quits", "lag_wins"]
+	"konami", "void_falls", "missing_models", "bsod", "pacifist", "jedi", "speedrun", "rage_quits", "lag_wins", "vibe_coding"]
 const PHASE_PLAYING := 2
 
 var _failures := 0
