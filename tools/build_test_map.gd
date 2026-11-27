@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_add_game_mode()
 	_add_missing_model()
 	_add_player_and_hud()
+	_add_net_players()
 
 	var packed := PackedScene.new()
 	var err := packed.pack(_root)
@@ -464,6 +465,12 @@ func _add_missing_model() -> void:
 	missing.name = "MissingModel"
 	missing.position = Vector3(-18.6, 0.02, -19.6)
 	_add(missing)
+
+
+func _add_net_players() -> void:
+	var net: Node = load("res://scripts/game/net_players.gd").new()
+	net.name = "NetPlayers"
+	_add(net)
 
 
 # --- Jugador ------------------------------------------------------------------
