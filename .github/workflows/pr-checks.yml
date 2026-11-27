@@ -66,6 +66,8 @@ jobs:
         run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_achievements.gd
       - name: Robustez de la red
         run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_network_robustness.gd
+      - name: Builds y créditos
+        run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_builds.gd
       - name: Pantalla dividida
         run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_split_screen.gd
       - name: Pantalla de arranque

@@ -10,6 +10,16 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 2. En el gestor de proyectos de Godot pulsa **Importar** y elige el archivo `project.godot` de esta carpeta.
 3. Pulsa **F5** (o el botón de reproducir) para jugar en el mapa de prueba.
 
+## Builds para jugar con amigos
+
+Cada merge a `main` arma el juego para Linux y Windows: en GitHub, pestaña **Actions**, workflow **Builds**, se bajan los zips desde la última ejecución (también se puede lanzar a mano con **Run workflow**). Cada zip trae un solo ejecutable y la guía [jugar con amigos](docs/jugar-con-amigos.md) (playit.gg o Tailscale, para Starlink).
+
+Para armarlas en tu PC hacen falta las plantillas de exportación de Godot 4.7.2:
+
+```
+tools/build/exportar.sh /ruta/a/godot
+```
+
 ## Controles
 
 | Tecla | Acción |

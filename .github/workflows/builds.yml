@@ -1,0 +1,61 @@
+name: Builds
+
+# Arma el juego para Linux y Windows (D-036). Corre en cada merge a main y
+# también a mano desde la pestaña Actions ("Run workflow"). Los zips quedan
+# como artefactos de la ejecución durante 30 días.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: builds-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  builds:
+    name: Builds de Linux y Windows
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.2-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar Godot
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot"
+      - name: Plantillas de exportación en caché
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.7.2.stable
+          key: godot-templates-4.7.2-stable-linux-windows
+      - name: Descargar plantillas de exportación
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/templates.tpz" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          mkdir -p ~/.local/share/godot/export_templates/4.7.2.stable
+          unzip -q -j "$RUNNER_TEMP/templates.tpz" templates/linux_release.x86_64 templates/windows_release_x86_64.exe templates/version.txt -d ~/.local/share/godot/export_templates/4.7.2.stable
+          rm "$RUNNER_TEMP/templates.tpz"
+      - name: Exportar
+        run: tools/build/exportar.sh "$RUNNER_TEMP/godot"
+      - name: Probar que la build de Linux arranca
+        run: timeout 120 build/linux/LARP.EXE.x86_64 --headless --quit-after 300
+      - name: Versión
+        id: version
+        run: echo "version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LARP.EXE-${{ steps.version.outputs.version }}-linux
+          path: build/LARP.EXE-${{ steps.version.outputs.version }}-linux.zip
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LARP.EXE-${{ steps.version.outputs.version }}-windows
+          path: build/LARP.EXE-${{ steps.version.outputs.version }}-windows.zip
+          retention-days: 30
