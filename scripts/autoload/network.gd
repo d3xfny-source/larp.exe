@@ -284,7 +284,7 @@ func _set_timeout(id: int) -> void:
 		return
 	var peer := enet.get_peer(id)
 	if peer != null:
-		peer.set_timeout(0, PEER_TIMEOUT_MS / 2, PEER_TIMEOUT_MS)
+		peer.set_timeout(32, PEER_TIMEOUT_MS / 2, PEER_TIMEOUT_MS)
 
 
 func _on_failed(reason: String) -> void:
