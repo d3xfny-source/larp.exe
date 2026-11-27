@@ -164,27 +164,27 @@ func _physics_process(delta: float) -> void:
 		return
 
 	for i in 10:
-		if Input.is_action_just_pressed("weapon_%d" % (i + 1)):
+		if Input.is_action_just_pressed(_player.act("weapon_%d" % (i + 1))):
 			equip(i)
-	if Input.is_action_just_pressed("weapon_next"):
+	if Input.is_action_just_pressed(_player.act("weapon_next")):
 		equip(wrapi(current_index + 1, 0, loadout.size()))
-	elif Input.is_action_just_pressed("weapon_prev"):
+	elif Input.is_action_just_pressed(_player.act("weapon_prev")):
 		equip(wrapi(current_index - 1, 0, loadout.size()))
-	elif Input.is_action_just_pressed("weapon_last") and _last_index >= 0:
+	elif Input.is_action_just_pressed(_player.act("weapon_last")) and _last_index >= 0:
 		equip(_last_index)
-	elif Input.is_action_just_pressed("weapon_melee"):
+	elif Input.is_action_just_pressed(_player.act("weapon_melee")):
 		for i in loadout.size():
 			if loadout[i] != null and loadout[i].is_melee():
 				equip(i)
 				break
 
-	if Input.is_action_just_pressed("reload"):
+	if Input.is_action_just_pressed(_player.act("reload")):
 		start_reload()
 
-	var trigger := Input.is_action_pressed("fire")
+	var trigger := Input.is_action_pressed(_player.act("fire"))
 	if trigger and (current.automatic or _trigger_released):
 		try_fire()
-	elif current.is_melee() and Input.is_action_pressed("alt_fire"):
+	elif current.is_melee() and Input.is_action_pressed(_player.act("alt_fire")):
 		try_fire(true)
 	_trigger_released = not trigger
 
@@ -205,12 +205,12 @@ func try_fire(alt := false) -> bool:
 		return false
 	if current.is_melee():
 		_melee_attack(alt)
-		Settings.vibrate(0.25, 0.0, 0.08)
+		_player.vibrate(0.25, 0.0, 0.08)
 	else:
 		_fire()
 		# Escopetas y rifles pesados vibran más que las pistolas y SMG.
 		var kick := clampf(current.recoil_pitch / 4.0, 0.15, 1.0)
-		Settings.vibrate(kick, kick * 0.6, 0.07 + kick * 0.08)
+		_player.vibrate(kick, kick * 0.6, 0.07 + kick * 0.08)
 	return true
 
 
@@ -250,9 +250,12 @@ func _fire() -> void:
 	var cone := get_current_spread()
 	Sfx.play(self, current.fire_sound, current.fire_volume_db)
 	_impact_sound_done = false
+	var dirs := PackedVector3Array()
 	for i in current.pellets:
 		var dir := _spread_direction(basis, cone)
+		dirs.append(dir)
 		_trace(origin, dir)
+	_send_shot(origin, dirs, false, false)
 
 	_bloom += current.bloom_per_shot
 	_player.add_view_punch(current.recoil_pitch, _rng.randf_range(-current.recoil_yaw, current.recoil_yaw))
@@ -274,6 +277,10 @@ func _melee_attack(alt: bool) -> void:
 	Sfx.play(self, current.fire_sound, -2.0, 0.1)
 	_impact_sound_done = false
 	# El primer rayo que toque algo decide el golpe (primero el del centro).
+	var sweep := PackedVector3Array()
+	for offset: Vector2 in MELEE_SWEEP:
+		sweep.append((basis * Basis.from_euler(Vector3(deg_to_rad(offset.y), deg_to_rad(offset.x), 0.0)) * Vector3.FORWARD).normalized())
+	_send_shot(origin, sweep, alt, true)
 	for offset: Vector2 in MELEE_SWEEP:
 		var dir := (basis * Basis.from_euler(Vector3(deg_to_rad(offset.y), deg_to_rad(offset.x), 0.0)) * Vector3.FORWARD).normalized()
 		var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * current.melee_range)
@@ -321,10 +328,24 @@ func _trace(origin: Vector3, dir: Vector3) -> void:
 	_apply_hit(result, origin, dir, current.damage, true)
 
 
+## En red, el disparo va al host, que decide a quién le dio (D-031).
+func _send_shot(origin: Vector3, dirs: PackedVector3Array, alt: bool, melee: bool) -> void:
+	if not Network.is_online():
+		return
+	var net := get_tree().get_first_node_in_group(&"net_players")
+	if net != null:
+		net.send_shot(current.id, origin, dirs, alt, melee)
+
+
 func _apply_hit(result: Dictionary, origin: Vector3, dir: Vector3, base_damage: float, use_falloff: bool) -> void:
 	var collider := result.collider as Node
 	var point: Vector3 = result.position
 	var normal: Vector3 = result.normal
+	# A otro jugador en red solo se le ve la sangre: el daño lo decide el host.
+	if collider != null and collider.is_in_group(&"remote_player"):
+		_spawn_impact(point, normal, Color(0.7, 0.05, 0.05), null)
+		_impact_sound(point, current.reload_sound if current.is_melee() else Sfx.stream("impact_flesh"))
+		return
 	var target := Health.find_for(collider)
 	if target != null:
 		var zone := Health.zone_of(collider)

@@ -27,9 +27,15 @@ const MAX_CHAT_LENGTH := 120
 ## Cada cuántos segundos el host reparte el ping de todos.
 const PING_INTERVAL := 1.0
 
+## Las pruebas de mecánicas lo activan para jugar en el mapa de prueba.
+static var use_test_map := false
+
+
 ## El mapa que se carga al jugar.
 static func map_path() -> String:
-	return TEST_MAP if OS.get_cmdline_user_args().has("--mapa-prueba") else MAP
+	if use_test_map or OS.get_cmdline_user_args().has("--mapa-prueba"):
+		return TEST_MAP
+	return MAP
 
 
 enum State { OFFLINE, HOSTING, CONNECTING, CONNECTED }

@@ -1,7 +1,7 @@
 class_name PlayerList
 extends PanelContainer
 ## Lista de jugadores al mantener Tab: nombre y ping de cada uno (D-030).
-## En la 0.1.27 se le suman bajas y nivel del Gun Game.
+## Durante un Gun Game también el nivel y las bajas, ordenados por nivel.
 
 const ROW_COLOR := Color(0.96, 0.94, 0.88)
 const ME_COLOR := Color(1.0, 0.85, 0.2)
@@ -66,11 +66,19 @@ func refresh() -> void:
 	for child in _grid.get_children():
 		_grid.remove_child(child)
 		child.queue_free()
+	var with_game: bool = not rows.is_empty() and rows[0].has("level")
+	_grid.columns = 4 if with_game else 2
 	_add_cell("NOMBRE", ACCENT, true)
+	if with_game:
+		_add_cell("NIVEL", ACCENT, true)
+		_add_cell("BAJAS", ACCENT, true)
 	_add_cell("PING", ACCENT, true)
 	for row: Dictionary in rows:
 		var color := ME_COLOR if row.me else ROW_COLOR
 		_add_cell(row.name + ("  (host)" if row.host else ""), color, false)
+		if with_game:
+			_add_cell(str(row.level + 1), color, false)
+			_add_cell(str(row.kills), color, false)
 		_add_cell(row.ping, color, false)
 
 
@@ -85,11 +93,24 @@ func rows_data() -> Array:
 	ids.sort()
 	for id: int in ids:
 		rows.append({
+			"id": id,
 			"name": Network.player_name(id),
 			"ping": "—" if id == 1 else "%d ms" % Network.ping_of(id),
 			"me": id == me,
 			"host": id == 1,
 		})
+	# Con un Gun Game en curso se suman nivel y bajas, y se ordena por nivel.
+	var mode := get_tree().get_first_node_in_group(&"game_mode") if is_inside_tree() else null
+	if mode != null and mode.active:
+		var board := {}
+		for entry: Dictionary in mode.get_scoreboard():
+			board[entry.id] = entry
+		for row: Dictionary in rows:
+			var entry: Dictionary = board.get(row.id, {})
+			row["level"] = entry.get("level", 0)
+			row["kills"] = entry.get("total_kills", 0)
+		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return a.level > b.level or (a.level == b.level and a.kills > b.kills))
 	return rows
 
 
@@ -100,6 +121,6 @@ func _add_cell(text: String, color: Color, header: bool) -> void:
 	UiFonts.apply(label, UiFonts.HUD_BOLD if header else UiFonts.HUD)
 	label.add_theme_font_size_override("font_size", 15 if header else 19)
 	label.add_theme_color_override("font_color", color)
-	if not header and _grid.get_child_count() % 2 == 0:
+	if not header and _grid.get_child_count() % _grid.columns == 0:
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_grid.add_child(label)

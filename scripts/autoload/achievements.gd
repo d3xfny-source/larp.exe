@@ -38,6 +38,12 @@ var _gun_kills_this_match := 0
 var _last_death_msec := -1
 ## Las pruebas lo cambian para simular FPS bajos (-1 = FPS reales).
 var debug_fps := -1
+## Los logros de ganar piden al menos un rival humano (en red). Las pruebas
+## de un jugador lo apagan.
+var require_human_rival := true
+## Cuadros y segundos jugados en la partida, para el FPS promedio (Lag Master).
+var _match_frames := 0
+var _match_seconds := 0.0
 
 
 func _ready() -> void:
@@ -48,6 +54,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _counting():
+		_match_frames += 1
+		_match_seconds += _delta
 	# Velocidad máxima (bunny hop). Solo durante una partida y sin noclip.
 	if _counting() and is_instance_valid(_player) and not _player.noclip:
 		var speed: float = _player.get_horizontal_speed() * _player.UNITS_PER_METER
@@ -173,7 +182,11 @@ func _watch_mode(mode: Node) -> void:
 func _watch_player(player: Node) -> void:
 	if not is_instance_valid(player) or player == _player:
 		return
-	if player.has_method("is_multiplayer_authority") and player.is_inside_tree() and not player.is_multiplayer_authority():
+	# Los demás jugadores en red (RemotePlayer) no cuentan.
+	if player.is_in_group(&"remote_player"):
+		return
+	# En pantalla dividida los logros son del jugador 1 (teclado y ratón).
+	if player.get("input_prefix") == "p2_":
 		return
 	if not player.has_node("Health") or player.get("weapons") == null:
 		return
@@ -238,6 +251,20 @@ func current_fps() -> float:
 	return float(debug_fps) if debug_fps >= 0 else Engine.get_frames_per_second()
 
 
+## FPS promedio de toda la partida (Lag Master). Sin datos, el FPS actual.
+func match_average_fps() -> float:
+	if debug_fps >= 0 or _match_seconds <= 0.0:
+		return current_fps()
+	return _match_frames / _match_seconds
+
+
+## Hay al menos otra persona en la partida (no solo blancos de práctica): en
+## red o en pantalla dividida.
+func has_human_rival() -> bool:
+	return not require_human_rival or Network.players.size() >= 2 \
+		or (is_inside_tree() and get_tree().get_nodes_in_group(&"player").size() >= 2)
+
+
 func _on_level_changed(player: Node, level: int) -> void:
 	if player != _player or not is_instance_valid(_mode):
 		return
@@ -259,6 +286,8 @@ func _on_phase_changed(phase: int) -> void:
 		_kills_this_match = 0
 		_gun_kills_this_match = 0
 		_streak = 0
+		_match_frames = 0
+		_match_seconds = 0.0
 		if is_instance_valid(_player):
 			_player.set_meta("achievements_level", 0)
 
@@ -269,14 +298,14 @@ func _on_player_won(player: Node) -> void:
 	add_stat("matches")
 	if _kills_this_match == 0:
 		trigger("pacifist")
-	if player != _player:
+	if player != _player or not has_human_rival():
 		return
 	add_stat("wins")
 	if _gun_kills_this_match == 0 and _kills_this_match > 0:
 		trigger("jedi")
 	if _mode.time_limit > 0.0 and _mode.match_time <= _mode.time_limit * SPEEDRUN_FRACTION:
 		trigger("speedrun")
-	if current_fps() < LAG_FPS:
+	if match_average_fps() < LAG_FPS:
 		trigger("lag_wins")
 	if _deaths_this_match == 0:
 		add_stat("flawless_wins")

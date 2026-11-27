@@ -76,6 +76,13 @@ const JOY_AXES := {
 	"alt_fire": [JOY_AXIS_TRIGGER_LEFT, 1.0],    # L2
 }
 
+## Pantalla dividida (D-033): cada jugador local usa copias de las acciones de
+## juego con su prefijo. "p1_" solo con teclado y ratón, "p2_" solo con un mando.
+const SPLIT_KEYBOARD := "p1_"
+const SPLIT_PAD := "p2_"
+## Acciones que no se copian: son de la pantalla entera (menú, ayuda, filtros…).
+const SHARED_ACTIONS := ["pause_menu", "toggle_help", "toggle_post", "toggle_gun_game", "chat", "player_list"]
+
 ## Zona muerta de los sticks (los gatillos usan TRIGGER_DEADZONE).
 const STICK_DEADZONE := 0.15
 const TRIGGER_DEADZONE := 0.3
@@ -130,3 +137,38 @@ func _add_joypad_events() -> void:
 		event.device = -1
 		if not InputMap.action_has_event(action, event):
 			InputMap.action_add_event(action, event)
+
+
+## Acciones de juego que cada jugador local tiene por separado.
+static func player_actions() -> Array[String]:
+	var names: Array[String] = []
+	for group: Dictionary in [ACTIONS, MOUSE_ACTIONS, JOY_BUTTONS, JOY_AXES]:
+		for action: String in group:
+			if action not in SHARED_ACTIONS and action not in names:
+				names.append(action)
+	return names
+
+
+## Crea (o rehace) las acciones de pantalla dividida: "p1_" con las teclas y
+## botones del ratón de cada acción, "p2_" con los botones y ejes del mando
+## `pad_device` (un número de mando de Godot).
+func setup_split(pad_device: int) -> void:
+	for action: String in player_actions():
+		for prefix: String in [SPLIT_KEYBOARD, SPLIT_PAD]:
+			var copy := prefix + action
+			if InputMap.has_action(copy):
+				InputMap.erase_action(copy)
+			InputMap.add_action(copy, InputMap.action_get_deadzone(action))
+		for event: InputEvent in InputMap.action_get_events(action):
+			if event is InputEventKey or event is InputEventMouseButton:
+				InputMap.action_add_event(SPLIT_KEYBOARD + action, event.duplicate())
+			elif event is InputEventJoypadButton or event is InputEventJoypadMotion:
+				var pad_event: InputEvent = event.duplicate()
+				pad_event.device = pad_device
+				InputMap.action_add_event(SPLIT_PAD + action, pad_event)
+
+
+## El mando del segundo jugador: el primero conectado (o 0 si no hay ninguno).
+static func first_pad() -> int:
+	var pads := Input.get_connected_joypads()
+	return pads[0] if not pads.is_empty() else 0

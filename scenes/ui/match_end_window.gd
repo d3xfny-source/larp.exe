@@ -72,25 +72,32 @@ func _ready() -> void:
 
 ## Rellena la ventana. `local` es el jugador de esta pantalla ("Tú").
 func show_results(mode: GunGameMode, local: Player) -> void:
-	var winner_name := "Nadie" if mode.winner == null else _name_of(mode.winner, local)
-	_winner_label.text = "¡Ganaste!" if mode.winner == local else "Ganador: %s" % winner_name
+	var winner_name := "Nadie"
+	if mode.winner != null:
+		winner_name = _name_of(mode.winner, local)
+	elif mode.winner_name != "":
+		winner_name = mode.winner_name
+	_winner_label.text = "¡Ganaste!" if mode.winner == local and local != null else "Ganador: %s" % winner_name
 	_time_label.text = "Tiempo: %s" % format_time(mode.match_time)
 	for child in _table.get_children():
 		child.queue_free()
 	for header in ["Jugador", "Nivel", "Bajas", "Muertes"]:
 		_cell(header, true)
-	var players := mode.get_players()
-	players.sort_custom(func(a: Player, b: Player) -> bool: return mode.get_level(a) > mode.get_level(b))
-	for player in players:
-		_cell(_name_of(player, local), false)
-		_cell(str(mode.get_level(player) + 1), false)
-		_cell(str(mode.get_total_kills(player)), false)
-		_cell(str(mode.get_deaths(player)), false)
+	for row: Dictionary in mode.get_scoreboard():
+		# En pantalla dividida las dos filas son de este PC: "Tú" solo la de esta mitad.
+		var mine: bool = row.node == local if row.has("node") and local != null else row.me
+		_cell("Tú" if mine else row.name, false)
+		_cell(str(row.level + 1), false)
+		_cell(str(row.total_kills), false)
+		_cell(str(row.deaths), false)
 	_center.call_deferred()
 
 
 func update_restart(seconds: float) -> void:
-	_restart_label.text = "Nueva partida en %d s  //  F3 para salir" % ceili(seconds)
+	if Network.state == Network.State.CONNECTED:
+		_restart_label.text = "Nueva partida en %d s  //  la empieza el host" % ceili(seconds)
+	else:
+		_restart_label.text = "Nueva partida en %d s  //  F3 para salir" % ceili(seconds)
 
 
 static func format_time(seconds: float) -> String:
@@ -99,7 +106,7 @@ static func format_time(seconds: float) -> String:
 
 
 func _name_of(player: Player, local: Player) -> String:
-	return "Tú" if player == local else player.name
+	return "Tú" if player == local else GunGameMode.display_name(player)
 
 
 func _cell(text: String, header: bool) -> void:

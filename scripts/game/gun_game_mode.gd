@@ -6,8 +6,11 @@ extends Node
 ## más alto al acabarse el tiempo).
 ##
 ## Partida: cuenta atrás → juego → pantalla de fin → reinicio automático.
-## Por ahora se prueba en el mapa de prototipo contra los blancos de práctica:
-## F3 empieza o termina el Gun Game.
+## Sin red se juega contra los blancos de práctica. En red (D-032) el host
+## manda la partida: F3 la empieza o la termina, reparte la semilla del orden
+## de armas y la fase, decide el ganador y reinicia. Cada jugador lleva su
+## propio nivel (sube con las bajas que le confirma el host) y lo reparte a
+## todos para la lista (Tab) y la pantalla de fin.
 
 signal started
 signal stopped
@@ -33,6 +36,8 @@ const GROUP := &"game_mode"
 ## Segundos que se ve la pantalla de fin antes de reiniciar.
 @export var end_screen_time := 8.0
 
+## Solo cuentan las bajas a otros jugadores (pantalla dividida, D-033).
+var players_only := false
 var active := false
 var phase: Phase = Phase.IDLE
 ## Segundos que quedan de la fase actual (cuenta atrás o pantalla de fin).
@@ -40,6 +45,11 @@ var phase_time_left := 0.0
 ## Segundos jugados desde que terminó la cuenta atrás.
 var match_time := 0.0
 var winner: Player
+## Ganador en red: id de red y nombre (winner solo es el Player si gana este PC).
+var winner_id := 0
+var winner_name := ""
+## Progreso de los demás jugadores en red: id -> {"level", "total_kills", "deaths"}.
+var remote_stats := {}
 ## Lista de la ronda actual, con el orden ya sorteado. El HUD la lee de aquí.
 var round_ladder: GunGameLadder
 ## Semilla del sorteo de la ronda (en red la mandará el host a los clientes).
@@ -59,6 +69,9 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_gun_game"):
+		# En red solo el host empieza o termina la partida.
+		if Network.state == Network.State.CONNECTED:
+			return
 		if active:
 			stop()
 		else:
@@ -74,11 +87,11 @@ func _physics_process(delta: float) -> void:
 				_set_phase(Phase.PLAYING)
 		Phase.PLAYING:
 			match_time += delta
-			if time_limit > 0.0 and match_time >= time_limit:
-				_end(get_leader())
+			if time_limit > 0.0 and match_time >= time_limit and not _is_client():
+				_end_by_time()
 		Phase.ENDED:
 			phase_time_left -= delta
-			if phase_time_left <= 0.0:
+			if phase_time_left <= 0.0 and not _is_client():
 				restart()
 
 
@@ -97,6 +110,8 @@ func start() -> void:
 		_register(node as Player)
 	_begin_round()
 	started.emit()
+	if _is_host():
+		_to_peers(&"_net_start", [round_seed, phase, match_time])
 
 
 ## Vuelve a empezar con los mismos jugadores, todos desde el nivel 1.
@@ -112,7 +127,10 @@ func restart() -> void:
 		state.total_kills = 0
 		state.deaths = 0
 		_apply_loadout(player)
+	remote_stats.clear()
 	_begin_round()
+	if _is_host():
+		_to_peers(&"_net_start", [round_seed, phase, match_time])
 
 
 func stop() -> void:
@@ -126,14 +144,21 @@ func stop() -> void:
 			player.weapons.locked = false
 			player.weapons.set_loadout(_state[player].free_loadout)
 	_state.clear()
+	remote_stats.clear()
 	winner = null
+	winner_id = 0
+	winner_name = ""
 	round_ladder = null
 	_set_phase(Phase.IDLE)
 	stopped.emit()
+	if _is_host():
+		_to_peers(&"_net_stop", [])
 
 
 func _begin_round() -> void:
 	winner = null
+	winner_id = 0
+	winner_name = ""
 	match_time = 0.0
 	for player: Player in _state:
 		player.respawn()
@@ -149,6 +174,14 @@ func _roll_round(seed_value: int = -1) -> void:
 
 func _end(won_by: Player) -> void:
 	if phase == Phase.ENDED:
+		return
+	if Network.is_online():
+		# En red gana quien el host diga: un cliente solo avisa que llegó.
+		if _is_client():
+			if won_by != null:
+				_net_claim_win.rpc_id(1)
+			return
+		_finish_online(1 if won_by != null else _leader_id())
 		return
 	winner = won_by
 	_set_phase(Phase.ENDED)
@@ -201,6 +234,31 @@ func get_players() -> Array[Player]:
 	return players
 
 
+## Tabla de la partida para la lista (Tab) y la pantalla de fin: un
+## diccionario por jugador {id, name, level, total_kills, deaths, me},
+## ordenada por nivel y después por bajas.
+func get_scoreboard() -> Array:
+	var rows := []
+	for player: Player in _state:
+		rows.append({"id": Network.my_id() if Network.is_online() else 0,
+			"name": Network.player_name(Network.my_id()) if Network.is_online() else display_name(player),
+			"level": get_level(player), "total_kills": get_total_kills(player),
+			"deaths": get_deaths(player), "me": true, "node": player})
+	for id: int in remote_stats:
+		if Network.players.has(id):
+			var stats: Dictionary = remote_stats[id]
+			rows.append({"id": id, "name": Network.player_name(id), "level": stats.level,
+				"total_kills": stats.total_kills, "deaths": stats.deaths, "me": false})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a.level > b.level or (a.level == b.level and a.total_kills > b.total_kills))
+	return rows
+
+
+## Nombre de un jugador de este PC ("Jugador 2" en pantalla dividida).
+static func display_name(player: Node) -> String:
+	return str(player.get_meta(&"display_name", player.name))
+
+
 ## Quien va más alto (desempata quien tiene más bajas).
 func get_leader() -> Player:
 	var best: Player = null
@@ -238,13 +296,26 @@ func _apply_loadout(player: Player) -> void:
 	player.weapons.set_loadout(loadout, 0)
 
 
-func _on_died(_info: DamageInfo, player: Player) -> void:
-	if _state.has(player):
-		_state[player].deaths += 1
+func _on_died(info: DamageInfo, player: Player) -> void:
+	if not _state.has(player):
+		return
+	_state[player].deaths += 1
+	# En red la víctima se baja sola el nivel si la mataron con el cuchillo.
+	if Network.is_online() and phase == Phase.PLAYING and info != null and info.attacker != null \
+			and info.attacker != player and ladder.melee_steals_level and ladder.melee != null \
+			and info.cause == ladder.melee.id:
+		_set_level.call_deferred(player, maxi(get_level(player) - 1, 0))
+	_share_progress()
 
 
 func _on_kill(target: Health, info: DamageInfo, player: Player) -> void:
 	if not active or phase != Phase.PLAYING or not _state.has(player):
+		return
+	# En red solo cuentan las bajas a otros jugadores, no a los blancos.
+	if Network.is_online() and (target == null or not target.get_parent().is_in_group(&"remote_player")):
+		return
+	# En pantalla dividida tampoco.
+	if players_only and (target == null or not target.get_parent() is Player):
 		return
 	# Baja con el arma cuerpo a cuerpo: la víctima baja un nivel.
 	if ladder.melee_steals_level and ladder.melee != null and info.cause == ladder.melee.id:
@@ -254,6 +325,7 @@ func _on_kill(target: Health, info: DamageInfo, player: Player) -> void:
 	var state: Dictionary = _state[player]
 	state.total_kills += 1
 	state.kills += 1
+	_share_progress()
 	if state.kills < ladder.kills_per_level:
 		return
 	if round_ladder.is_last_level(state.level):
@@ -273,3 +345,122 @@ func _set_level(player: Player, level: int) -> void:
 	state.kills = 0
 	_apply_loadout(player)
 	level_changed.emit(player, level)
+	_share_progress()
+
+
+# --- Red (D-032) -------------------------------------------------------------
+
+## Manda un RPC solo a los jugadores que ya están en el mapa.
+func _to_peers(method: StringName, args: Array) -> void:
+	for id in Network.peers_in_game():
+		callv(&"rpc_id", [id, method] + args)
+
+
+func _is_host() -> bool:
+	return Network.state == Network.State.HOSTING
+
+
+func _is_client() -> bool:
+	return Network.state == Network.State.CONNECTED
+
+
+## Un cliente que acaba de cargar el mapa pide la partida en curso.
+func request_state() -> void:
+	if _is_client():
+		_net_request_state.rpc_id(1)
+
+
+@rpc("any_peer", "reliable")
+func _net_request_state() -> void:
+	if _is_host() and active:
+		_net_start.rpc_id(multiplayer.get_remote_sender_id(), round_seed, phase, match_time)
+		for player: Player in _state:
+			_net_progress.rpc_id(multiplayer.get_remote_sender_id(), get_level(player), get_total_kills(player), get_deaths(player))
+
+
+## El host empieza (o reinicia) la partida en los clientes con su misma semilla.
+@rpc("authority", "reliable")
+func _net_start(seed_value: int, start_phase: int, played: float) -> void:
+	_roll_round(seed_value)
+	if not active:
+		active = true
+		for node in get_tree().get_nodes_in_group("player"):
+			_register(node as Player)
+		started.emit()
+	remote_stats.clear()
+	for player: Player in _state:
+		var state: Dictionary = _state[player]
+		state.level = 0
+		state.kills = 0
+		state.total_kills = 0
+		state.deaths = 0
+		_apply_loadout(player)
+	_begin_round()
+	match_time = played
+	if start_phase != Phase.COUNTDOWN:
+		_set_phase(start_phase as Phase)
+	_share_progress()
+
+
+@rpc("authority", "reliable")
+func _net_stop() -> void:
+	if active:
+		stop()
+
+
+## Cada jugador reparte su nivel, bajas y muertes.
+func _share_progress() -> void:
+	if not Network.is_online() or not active:
+		return
+	for player: Player in _state:
+		_to_peers(&"_net_progress", [get_level(player), get_total_kills(player), get_deaths(player)])
+
+
+@rpc("any_peer", "reliable")
+func _net_progress(level: int, total_kills: int, deaths: int) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	remote_stats[id] = {"level": level, "total_kills": total_kills, "deaths": deaths}
+
+
+## Un cliente avisa que consiguió la baja con la última arma.
+@rpc("any_peer", "reliable")
+func _net_claim_win() -> void:
+	if _is_host() and active and phase == Phase.PLAYING:
+		_finish_online(multiplayer.get_remote_sender_id())
+
+
+func _end_by_time() -> void:
+	if Network.is_online():
+		_finish_online(_leader_id())
+	else:
+		_end(get_leader())
+
+
+## Id de red de quien va primero (0 si no hay nadie).
+func _leader_id() -> int:
+	var rows := get_scoreboard()
+	return rows[0].id if not rows.is_empty() else 0
+
+
+func _finish_online(winner_peer: int) -> void:
+	_apply_end(winner_peer)
+	_to_peers(&"_net_end", [winner_peer])
+
+
+@rpc("authority", "reliable")
+func _net_end(winner_peer: int) -> void:
+	_apply_end(winner_peer)
+
+
+func _apply_end(winner_peer: int) -> void:
+	if phase == Phase.ENDED or not active:
+		return
+	winner_id = winner_peer
+	winner_name = Network.player_name(winner_peer) if winner_peer != 0 else ""
+	winner = null
+	if winner_peer == Network.my_id():
+		for player: Player in _state:
+			winner = player
+	_set_phase(Phase.ENDED)
+	if winner_peer != 0:
+		player_won.emit(winner)

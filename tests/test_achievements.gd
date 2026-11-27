@@ -20,6 +20,9 @@ func _run() -> void:
 	var achievements: Node = root.get_node("Achievements")
 	achievements.save_path = "user://logros_prueba.cfg"
 	achievements.reset_progress()
+	_check(not achievements.has_human_rival(), "sin red no hay rival humano: los logros de ganar no cuentan")
+	# El resto de la prueba juega contra blancos, así que se apaga esa regla.
+	achievements.require_human_rival = false
 	_test_data(achievements)
 	await _test_match(achievements)
 	await _test_specials(achievements)
