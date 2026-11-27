@@ -183,9 +183,14 @@ func _physics_process(delta: float) -> void:
 		start_reload()
 
 	var trigger := Input.is_action_pressed(_player.act("fire"))
+	# En Linux el panel táctil del DualSense también es un touchpad de ratón:
+	# al apretarlo llega un clic, que no debe disparar (D-042).
+	var touchpad := _player.uses_mouse and Inputs.touchpad_recent()
+	if touchpad:
+		trigger = false
 	if trigger and (current.automatic or _trigger_released):
 		try_fire()
-	elif current.is_melee() and Input.is_action_pressed(_player.act("alt_fire")):
+	elif current.is_melee() and not touchpad and Input.is_action_pressed(_player.act("alt_fire")):
 		try_fire(true)
 	_trigger_released = not trigger
 

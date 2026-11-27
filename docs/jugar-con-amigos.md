@@ -63,6 +63,13 @@ Ejemplos que funcionan: `192.168.1.20`, `100.101.102.103`, `algo.gl.at.ply.gg:12
 - Quien entra con la partida empezada se suma en el nivel 1 (en Red vs Blue, al equipo con menos jugadores).
 - Si el host cierra el juego o se le corta internet, todos vuelven al menú con un aviso. Se vuelve a crear el servidor y listo.
 
+## Mando DualSense en Linux
+
+En Linux el panel táctil del DualSense también funciona como touchpad de notebook y mueve el ratón (en pantalla dividida, la mira del jugador 1). El juego ya no dispara al apretarlo, pero para que deje de mover el ratón:
+
+- **Escritorio KDE (Bazzite, SteamOS en modo escritorio):** Preferencias del sistema, Touchpad, elegir "DualSense Wireless Controller Touchpad" y desmarcar "Activado" (o "Desactivar touchpad").
+- **Con Steam abierto:** agregar LARP.EXE a Steam como "juego que no es de Steam" y abrirlo desde ahí; en la configuración del mando del juego, poner el panel táctil sin función (o desactivar Steam Input para el juego).
+
 ## Si algo falla
 
 | Qué dice el menú | Qué revisar |

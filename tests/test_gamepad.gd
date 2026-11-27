@@ -106,6 +106,31 @@ func _test_fire(player: Node) -> void:
 	await _frames(2)
 	_check(weapons.get_mag() < before, "R2 dispara (%d → %d balas)" % [before, weapons.get_mag()])
 
+	# El clic del panel táctil llega también como clic de ratón: no dispara (D-042).
+	await _frames(int(4.0 * 66))
+	var inputs: Node = root.get_node("Inputs")
+	var shots := [0]
+	var count_shot := func(_w: Resource) -> void: shots[0] += 1
+	weapons.fired.connect(count_shot)
+	_button(JOY_BUTTON_TOUCHPAD, true)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	Input.parse_input_event(click)
+	await _frames(6)
+	_check(inputs.touchpad_recent() and shots[0] == 0, "el clic del panel táctil no dispara (%d disparos)" % shots[0])
+	weapons.fired.disconnect(count_shot)
+	_button(JOY_BUTTON_TOUCHPAD, false)
+	click = click.duplicate()
+	click.pressed = false
+	Input.parse_input_event(click)
+	await create_timer(0.4).timeout
+	_check(not inputs.touchpad_recent(), "al soltarlo el ratón vuelve a disparar")
+	# Apretar el panel táctil también empezó o terminó el Gun Game: se deja como estaba.
+	var mode: Node = current_scene.get_node_or_null("GunGame")
+	if mode != null and mode.active:
+		mode.stop()
+
 	_button(JOY_BUTTON_DPAD_DOWN, true)
 	await _frames(2)
 	_button(JOY_BUTTON_DPAD_DOWN, false)
