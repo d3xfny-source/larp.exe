@@ -21,6 +21,9 @@ const MAP := "res://scenes/maps/gg_azotea.tscn"
 ## Mapa de prueba oculto, para probar mecánicas. Se abre lanzando el juego con
 ## `-- --mapa-prueba` (en red, todos tienen que usarlo).
 const TEST_MAP := "res://scenes/maps/test_map.tscn"
+## Mapas que se pueden elegir con `-- --mapa <nombre>` hasta que el host los
+## elija al crear la partida (sistema de modos). gg_india es para 1v1 y 2v2.
+const MAPS := ["gg_azotea", "gg_india"]
 const MENU := "res://scenes/ui/main_menu.tscn"
 ## Largo máximo de un mensaje de chat.
 const MAX_CHAT_LENGTH := 120
@@ -33,8 +36,12 @@ static var use_test_map := false
 
 ## El mapa que se carga al jugar.
 static func map_path() -> String:
-	if use_test_map or OS.get_cmdline_user_args().has("--mapa-prueba"):
+	var args := OS.get_cmdline_user_args()
+	if use_test_map or args.has("--mapa-prueba"):
 		return TEST_MAP
+	var i := args.find("--mapa")
+	if i >= 0 and i + 1 < args.size() and MAPS.has(args[i + 1]):
+		return "res://scenes/maps/%s.tscn" % args[i + 1]
 	return MAP
 
 
