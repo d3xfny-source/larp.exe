@@ -5,7 +5,7 @@ extends SceneTree
 ## Termina con código 0 si todo pasa y 1 si algo falla.
 
 const MENU := "res://scenes/ui/main_menu.tscn"
-const MAP := "res://scenes/maps/test_map.tscn"
+const MAP := "res://scenes/maps/gg_azotea.tscn"
 const PORT := 27999
 # Estados de Network.State (sin nombrar la clase: usa autoloads).
 const OFFLINE := 0

@@ -26,6 +26,7 @@
 		{"id": "jedi", "name": "I'm a jedi, like my father before me", "description": "Gana una partida solo con el cuchillo.", "stat": "jedi", "goal": 1, "special": true},
 		{"id": "speedrun", "name": "I'm John Speedrun", "description": "Gana una partida en el primer 20 % del tiempo.", "stat": "speedrun", "goal": 1, "special": true},
 		{"id": "rage_quit", "name": "Rage Quit", "description": "Sal de un servidor justo después de morir.", "stat": "rage_quits", "goal": 1, "special": true},
-		{"id": "lag_master", "name": "Lag Master", "description": "Gana una partida con menos de 20 FPS.", "stat": "lag_wins", "goal": 1, "special": true}
+		{"id": "lag_master", "name": "Lag Master", "description": "Gana una partida con menos de 20 FPS.", "stat": "lag_wins", "goal": 1, "special": true},
+		{"id": "vibe_coding_larp", "name": "Vibe Coding Larp", "description": "Encuentra el grafiti de Claude Code en gg_azotea y úsalo.", "stat": "vibe_coding", "goal": 1, "special": true, "hidden": true}
 	]
 }

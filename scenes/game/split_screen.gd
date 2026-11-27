@@ -11,7 +11,6 @@ extends Node
 ## Sin red: el menú de pausa y los avisos de logros son de la pantalla entera.
 ## Los logros cuentan para el jugador 1.
 
-const MAP := "res://scenes/maps/test_map.tscn"
 const PLAYER := "res://scenes/player/player.tscn"
 const HUD := "res://scenes/ui/hud.tscn"
 ## Capas de dibujo (1 a 20): armas en primera persona y cuerpo de cada jugador.
@@ -38,7 +37,7 @@ func _ready() -> void:
 	Inputs.setup_split(pad_device)
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
-	_map = (load(MAP) as PackedScene).instantiate()
+	_map = (load(Network.map_path()) as PackedScene).instantiate()
 	var first: Player = _map.get_node("Player")
 	var second: Player = (load(PLAYER) as PackedScene).instantiate()
 	second.name = "Player2"

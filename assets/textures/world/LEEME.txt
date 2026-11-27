@@ -1,0 +1,9 @@
+Texturas del mundo (mapas reales).
+
+sbs/  Screaming Brain Studios, Tiny Texture Pack 1, 2 y 3 (CC0). Renombradas por uso:
+      concrete=Stone_07, stucco_beige=Plaster_09, brick_white=Bricks_23, brick_red=Bricks_22,
+      stone_dark=Bricks_16, brick_dark=Bricks_25, wood_planks=Wood_17, wood_dark=Wood_22,
+      metal_corrugated=Metal_05, metal_rust=Metal_11, metal_plain=Metal_17, tarp=Cloth_17,
+      tile_floor=Tile_02, grass=Grass_09, roof_slate=Roofs_19.
+sky/  Screaming Brain Studios, Seamless Sky Backgrounds (CC0):
+      nublado = Cloudy_Sky-Blue_04 desaturado y oscurecido; noche = Cloudy_Sky-Night_03 oscurecido.

@@ -17,6 +17,7 @@ const ACTIONS := {
 	"noclip": [KEY_V],
 	"respawn": [KEY_K],
 	"reload": [KEY_R],
+	"use": [KEY_E],
 	"weapon_1": [KEY_1],
 	"weapon_2": [KEY_2],
 	"weapon_3": [KEY_3],
@@ -55,6 +56,7 @@ const JOY_BUTTONS := {
 	"weapon_next": [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_RIGHT],  # R1 o derecha
 	"weapon_prev": [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_DPAD_LEFT],    # L1 o izquierda
 	"weapon_melee": [JOY_BUTTON_DPAD_DOWN],      # Abajo: arma cuerpo a cuerpo
+	"use": [JOY_BUTTON_DPAD_UP],                 # Arriba: usar
 	"pause_menu": [JOY_BUTTON_START],            # Options
 	"toggle_help": [JOY_BUTTON_BACK],            # Create
 	"toggle_gun_game": [JOY_BUTTON_TOUCHPAD],    # Panel táctil (clic)
