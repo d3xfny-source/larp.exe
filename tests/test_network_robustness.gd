@@ -31,8 +31,11 @@ func _run() -> void:
 	await _frames(5)
 	var net: Node = current_scene.get_node("NetPlayers")
 	var mode: Node = current_scene.get_node("GunGame")
-	mode.start()
 	var chat: Node = current_scene.get_node("HUD/ChatBox")
+	# Solo, el host no puede empezar el FFA (D-037).
+	mode.start()
+	_check(not mode.active, "solo no se puede empezar el FFA")
+	_check(Array(chat.get_lines()).any(func(line: String) -> bool: return "al menos 2 jugadores" in line), "el chat dice que faltan jugadores")
 
 	# 1. Otra versión: el host lo rechaza y no entra a la lista.
 	var old_pid := _launch("old")
@@ -43,11 +46,13 @@ func _run() -> void:
 	_check(await _wait(func() -> bool: return _network.multiplayer.get_peers().is_empty(), 5.0), "el host corta al cliente rechazado")
 	OS.kill(old_pid)
 
-	# 2. Entra a mitad de partida y se va.
+	# 2. Entra, empieza la partida y se va a la mitad.
 	_launch("leave")
 	var joined := await _wait(func() -> bool: return net.remote_count() == 1, 25.0)
-	_check(joined, "un cliente entra a mitad de partida")
+	_check(joined, "entra un cliente")
 	if joined:
+		mode.start()
+		_check(mode.active, "con dos jugadores el host empieza la partida")
 		var id: int = _network.players.keys().filter(func(i: int) -> bool: return i != 1)[0]
 		_check(await _wait(func() -> bool: return mode.remote_stats.has(id), 10.0), "el cliente aparece en la partida")
 		var gone := await _wait(func() -> bool: return net.remote_count() == 0 and _network.players.size() == 1, 15.0)

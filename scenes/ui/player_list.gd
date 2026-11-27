@@ -62,7 +62,7 @@ func refresh() -> void:
 	if key == _shown_key:
 		return
 	_shown_key = key
-	_title.text = "JUGADORES  (%d)" % rows.size()
+	_title.text = "JUGADORES  (%d)  //  %s" % [rows.size(), GameModes.display_name(Network.mode_id).to_upper()]
 	for child in _grid.get_children():
 		_grid.remove_child(child)
 		child.queue_free()

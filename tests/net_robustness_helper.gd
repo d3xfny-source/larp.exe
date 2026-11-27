@@ -43,6 +43,7 @@ func _run() -> void:
 
 	var connected := await _wait(func() -> bool: return network.is_online(), 10.0)
 	_check(connected, "se conecta al host")
+	_check(String(network.mode_id) == "ffa" and "FFA" in network.describe(), "recibe el modo del servidor (%s)" % network.describe())
 	if not connected:
 		_finish(network)
 		return

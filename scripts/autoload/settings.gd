@@ -23,6 +23,7 @@ const DEFAULTS := {
 	"player_name": "Jugador",
 	"last_address": "",
 	"host_port": 7777,
+	"host_mode": "ffa",
 }
 
 const MAX_NAME_LENGTH := 20
@@ -47,6 +48,8 @@ var vibration: bool = DEFAULTS.vibration
 var player_name: String = DEFAULTS.player_name
 var last_address: String = DEFAULTS.last_address
 var host_port: int = DEFAULTS.host_port
+## Último modo de juego elegido al crear un servidor (D-037).
+var host_mode: String = DEFAULTS.host_mode
 
 ## Verdadero mientras un menú tiene el control: el jugador no se mueve ni mira.
 var menu_open := false
@@ -87,7 +90,7 @@ func set_value(key: String, value: Variant) -> void:
 ## Restablece las opciones. El nombre, la dirección y el puerto se conservan.
 func reset_to_defaults() -> void:
 	for key: String in DEFAULTS:
-		if key in ["player_name", "last_address", "host_port"]:
+		if key in ["player_name", "last_address", "host_port", "host_mode"]:
 			continue
 		set(key, DEFAULTS[key])
 	apply()
