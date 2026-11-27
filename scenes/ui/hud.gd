@@ -12,6 +12,8 @@ R  recargar
 1-9 / RUEDA  cambiar de arma, 0 cuchillo
 Q  arma anterior
 K  reaparecer
+Y  chat (en red)
+TAB  lista de jugadores
 ESC  menú de pausa y opciones
 F1  mostrar u ocultar ayuda
 F2  filtro retro
@@ -81,6 +83,13 @@ func _ready() -> void:
 	_kill_feed = KillFeed.new()
 	_kill_feed.name = "KillFeed"
 	add_child(_kill_feed)
+
+	var chat := ChatBox.new()
+	chat.name = "ChatBox"
+	add_child(chat)
+
+	var player_list := PlayerList.new()
+	add_child(player_list)
 
 	var toast := AchievementToast.new()
 	toast.name = "AchievementToast"
