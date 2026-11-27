@@ -106,6 +106,16 @@ var _punch := Vector2.ZERO
 ## Metros andados desde el último paso que sonó.
 var _step_distance := 0.0
 
+## Pantalla dividida (D-033): prefijo de sus acciones ("" = las normales,
+## "p1_" teclado y ratón, "p2_" mando) y si mira con el ratón.
+var input_prefix := ""
+var uses_mouse := true
+## Mando que vibra con este jugador (-1 = todos los conectados, 0 o más = ese
+## mando, -2 = ninguno).
+var joy_device := -1
+## En pantalla dividida el cuerpo siempre se dibuja (cada cámara esconde el suyo).
+var body_always_visible := false
+
 @onready var _collider: CollisionShape3D = $Collider
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera
@@ -133,7 +143,7 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	Settings.changed.connect(_apply_settings)
 	_apply_settings()
-	avatar.set_shadow_only(true)
+	avatar.set_shadow_only(not body_always_visible)
 	_update_head(0.0)
 
 
@@ -142,18 +152,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if is_dead:
 		return
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and uses_mouse and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
 		var sensitivity := Settings.mouse_radians_per_pixel()
 		_yaw -= motion.relative.x * sensitivity
 		_pitch = clampf(_pitch - motion.relative.y * sensitivity, deg_to_rad(-89.0), deg_to_rad(89.0))
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed("third_person"):
+	elif event.is_action_pressed(act(&"third_person")):
 		set_third_person(not third_person)
-	elif event.is_action_pressed("noclip"):
+	elif event.is_action_pressed(act(&"noclip")):
 		set_noclip(not noclip)
-	elif event.is_action_pressed("respawn"):
+	elif event.is_action_pressed(act(&"respawn")):
 		respawn()
 
 
@@ -167,7 +177,7 @@ func _physics_process(delta: float) -> void:
 			end_spawn_protection()
 
 	_joypad_look(delta)
-	var input := Vector2.ZERO if Settings.menu_open else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input := Vector2.ZERO if Settings.menu_open else Input.get_vector(act(&"move_left"), act(&"move_right"), act(&"move_forward"), act(&"move_back"))
 
 	if noclip:
 		_noclip_move(input, delta)
@@ -224,7 +234,7 @@ func _process(delta: float) -> void:
 ## esconden las armas en primera persona.
 func set_third_person(enabled: bool) -> void:
 	third_person = enabled
-	avatar.set_shadow_only(not enabled)
+	avatar.set_shadow_only(not enabled and not body_always_visible)
 	weapons.visible = not enabled
 	if not enabled:
 		_camera.position = Vector3.ZERO
@@ -338,7 +348,7 @@ func _update_footsteps(delta: float) -> void:
 func _joypad_look(delta: float) -> void:
 	if Settings.menu_open:
 		return
-	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	var stick := Input.get_vector(act(&"look_left"), act(&"look_right"), act(&"look_up"), act(&"look_down"))
 	if stick == Vector2.ZERO:
 		return
 	stick *= stick.length()
@@ -351,12 +361,12 @@ func _joypad_look(delta: float) -> void:
 func _on_damaged(amount: float, _info: DamageInfo) -> void:
 	if not health.is_dead() and amount >= 1.0:
 		Sfx.play(self, Sfx.pick("hurt", 6), -2.0, 0.08)
-		Settings.vibrate(0.3, clampf(amount / 60.0, 0.25, 1.0), 0.2)
+		vibrate(0.3, clampf(amount / 60.0, 0.25, 1.0), 0.2)
 
 
 func _on_died(info: DamageInfo) -> void:
 	Sfx.play(self, Sfx.pick("death", 2))
-	Settings.vibrate(0.6, 1.0, 0.45)
+	vibrate(0.6, 1.0, 0.45)
 	is_dead = true
 	last_death = info
 	avatar.play_death()
@@ -625,9 +635,20 @@ func _apply_settings() -> void:
 
 
 ## Teclas del jugador; con un menú abierto cuentan como sueltas.
+## El nombre de la acción para este jugador (con su prefijo en pantalla dividida).
+func act(action: StringName) -> StringName:
+	return action if input_prefix == "" else StringName(input_prefix + action)
+
+
+## Vibra el mando de este jugador (si tiene).
+func vibrate(weak: float, strong: float, duration: float) -> void:
+	if joy_device != -2:
+		Settings.vibrate(weak, strong, duration, joy_device)
+
+
 func _pressed(action: StringName) -> bool:
-	return not Settings.menu_open and not is_dead and Input.is_action_pressed(action)
+	return not Settings.menu_open and not is_dead and Input.is_action_pressed(act(action))
 
 
 func _just_pressed(action: StringName) -> bool:
-	return not Settings.menu_open and not is_dead and Input.is_action_just_pressed(action)
+	return not Settings.menu_open and not is_dead and Input.is_action_just_pressed(act(action))

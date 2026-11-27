@@ -164,27 +164,27 @@ func _physics_process(delta: float) -> void:
 		return
 
 	for i in 10:
-		if Input.is_action_just_pressed("weapon_%d" % (i + 1)):
+		if Input.is_action_just_pressed(_player.act("weapon_%d" % (i + 1))):
 			equip(i)
-	if Input.is_action_just_pressed("weapon_next"):
+	if Input.is_action_just_pressed(_player.act("weapon_next")):
 		equip(wrapi(current_index + 1, 0, loadout.size()))
-	elif Input.is_action_just_pressed("weapon_prev"):
+	elif Input.is_action_just_pressed(_player.act("weapon_prev")):
 		equip(wrapi(current_index - 1, 0, loadout.size()))
-	elif Input.is_action_just_pressed("weapon_last") and _last_index >= 0:
+	elif Input.is_action_just_pressed(_player.act("weapon_last")) and _last_index >= 0:
 		equip(_last_index)
-	elif Input.is_action_just_pressed("weapon_melee"):
+	elif Input.is_action_just_pressed(_player.act("weapon_melee")):
 		for i in loadout.size():
 			if loadout[i] != null and loadout[i].is_melee():
 				equip(i)
 				break
 
-	if Input.is_action_just_pressed("reload"):
+	if Input.is_action_just_pressed(_player.act("reload")):
 		start_reload()
 
-	var trigger := Input.is_action_pressed("fire")
+	var trigger := Input.is_action_pressed(_player.act("fire"))
 	if trigger and (current.automatic or _trigger_released):
 		try_fire()
-	elif current.is_melee() and Input.is_action_pressed("alt_fire"):
+	elif current.is_melee() and Input.is_action_pressed(_player.act("alt_fire")):
 		try_fire(true)
 	_trigger_released = not trigger
 
@@ -205,12 +205,12 @@ func try_fire(alt := false) -> bool:
 		return false
 	if current.is_melee():
 		_melee_attack(alt)
-		Settings.vibrate(0.25, 0.0, 0.08)
+		_player.vibrate(0.25, 0.0, 0.08)
 	else:
 		_fire()
 		# Escopetas y rifles pesados vibran más que las pistolas y SMG.
 		var kick := clampf(current.recoil_pitch / 4.0, 0.15, 1.0)
-		Settings.vibrate(kick, kick * 0.6, 0.07 + kick * 0.08)
+		_player.vibrate(kick, kick * 0.6, 0.07 + kick * 0.08)
 	return true
 
 

@@ -29,6 +29,9 @@ CUADRADO  recargar   TRIÁNGULO  arma anterior
 R1 / L1 / CRUCETA  cambiar de arma (abajo: cuchillo)
 OPTIONS  menú   CREATE  ayuda   PANEL TÁCTIL  Gun Game"""
 
+## Con false no crea el menú de pausa, el chat, la lista Tab ni los avisos de
+## logros: en pantalla dividida esos son de la pantalla entera (D-033).
+var with_menus := true
 var _player: Player
 var _speed_label: Label
 var _status_label: Label
@@ -84,16 +87,17 @@ func _ready() -> void:
 	_kill_feed.name = "KillFeed"
 	add_child(_kill_feed)
 
-	var chat := ChatBox.new()
-	chat.name = "ChatBox"
-	add_child(chat)
+	if with_menus:
+		var chat := ChatBox.new()
+		chat.name = "ChatBox"
+		add_child(chat)
 
-	var player_list := PlayerList.new()
-	add_child(player_list)
+		var player_list := PlayerList.new()
+		add_child(player_list)
 
-	var toast := AchievementToast.new()
-	toast.name = "AchievementToast"
-	add_child(toast)
+		var toast := AchievementToast.new()
+		toast.name = "AchievementToast"
+		add_child(toast)
 
 	_level_label = Label.new()
 	_level_label.name = "LevelUp"
@@ -201,11 +205,25 @@ func _ready() -> void:
 	_end_window.visible = false
 	add_child(_end_window)
 
-	var pause_menu := PauseMenu.new()
-	pause_menu.name = "PauseMenu"
-	add_child(pause_menu)
+	if not with_menus:
+		# En media pantalla el título del Gun Game baja para no tapar la versión.
+		_game_label.position.y = 54
+		_clock_label.position.y = 82
+	if with_menus:
+		var pause_menu := PauseMenu.new()
+		pause_menu.name = "PauseMenu"
+		add_child(pause_menu)
 	Settings.changed.connect(_apply_settings)
 	_apply_settings()
+
+
+## El jugador de esta pantalla (sin llamarla, el primero del grupo "player").
+func set_player(player: Player) -> void:
+	_player = player
+
+
+func get_player() -> Player:
+	return _player
 
 
 func _unhandled_input(event: InputEvent) -> void:

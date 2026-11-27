@@ -64,12 +64,15 @@ func mouse_radians_per_pixel() -> float:
 	return sensitivity * SENSITIVITY_SCALE
 
 
-## Hace vibrar todos los mandos conectados (si la vibración está activa).
-## weak y strong van de 0 a 1 (motor fino y motor fuerte).
-func vibrate(weak: float, strong: float, duration: float) -> void:
+## Hace vibrar los mandos conectados (si la vibración está activa).
+## weak y strong van de 0 a 1 (motor fino y motor fuerte). Con `only_device`
+## (0 o más) vibra solo ese mando, para la pantalla dividida.
+func vibrate(weak: float, strong: float, duration: float, only_device := -1) -> void:
 	if not vibration:
 		return
 	for device in Input.get_connected_joypads():
+		if only_device >= 0 and device != only_device:
+			continue
 		Input.start_joy_vibration(device, clampf(weak, 0.0, 1.0), clampf(strong, 0.0, 1.0), duration)
 
 

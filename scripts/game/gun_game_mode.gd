@@ -36,6 +36,8 @@ const GROUP := &"game_mode"
 ## Segundos que se ve la pantalla de fin antes de reiniciar.
 @export var end_screen_time := 8.0
 
+## Solo cuentan las bajas a otros jugadores (pantalla dividida, D-033).
+var players_only := false
 var active := false
 var phase: Phase = Phase.IDLE
 ## Segundos que quedan de la fase actual (cuenta atrás o pantalla de fin).
@@ -239,9 +241,9 @@ func get_scoreboard() -> Array:
 	var rows := []
 	for player: Player in _state:
 		rows.append({"id": Network.my_id() if Network.is_online() else 0,
-			"name": Network.player_name(Network.my_id()) if Network.is_online() else player.name,
+			"name": Network.player_name(Network.my_id()) if Network.is_online() else display_name(player),
 			"level": get_level(player), "total_kills": get_total_kills(player),
-			"deaths": get_deaths(player), "me": true})
+			"deaths": get_deaths(player), "me": true, "node": player})
 	for id: int in remote_stats:
 		if Network.players.has(id):
 			var stats: Dictionary = remote_stats[id]
@@ -250,6 +252,11 @@ func get_scoreboard() -> Array:
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a.level > b.level or (a.level == b.level and a.total_kills > b.total_kills))
 	return rows
+
+
+## Nombre de un jugador de este PC ("Jugador 2" en pantalla dividida).
+static func display_name(player: Node) -> String:
+	return str(player.get_meta(&"display_name", player.name))
 
 
 ## Quien va más alto (desempata quien tiene más bajas).
@@ -306,6 +313,9 @@ func _on_kill(target: Health, info: DamageInfo, player: Player) -> void:
 		return
 	# En red solo cuentan las bajas a otros jugadores, no a los blancos.
 	if Network.is_online() and (target == null or not target.get_parent().is_in_group(&"remote_player")):
+		return
+	# En pantalla dividida tampoco.
+	if players_only and (target == null or not target.get_parent() is Player):
 		return
 	# Baja con el arma cuerpo a cuerpo: la víctima baja un nivel.
 	if ladder.melee_steals_level and ladder.melee != null and info.cause == ladder.melee.id:

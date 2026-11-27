@@ -1,7 +1,7 @@
 class_name MainMenu
 extends Control
 ## Menú principal: nombre del jugador, crear servidor, unirse por dirección,
-## practicar sin red, opciones y salir. Estilo Windows retro como el menú de
+## practicar sin red, pantalla dividida para 2, opciones y salir. Estilo Windows retro como el menú de
 ## pausa; se maneja con ratón, teclado o mando (cruceta y Cruz).
 ## Logo, ícono y fondo: assets/branding/, generados con tools/art/make_branding.py (D-027).
 
@@ -15,6 +15,7 @@ const SIGNAL_RED := Color("#F23333")
 ## Logos de la franja de abajo, de izquierda a derecha.
 const LOGO := "res://assets/branding/logo.png"
 const BACKGROUND := "res://assets/branding/menu_background.jpg"
+const SPLIT_SCREEN := "res://scenes/game/split_screen.tscn"
 const LOGOS := ["res://assets/logos/godot_source_like/godot_color_white.png"]
 
 var _window: PanelContainer
@@ -255,6 +256,7 @@ func _build_window() -> void:
 	buttons.add_theme_constant_override("separation", 6)
 	body.add_child(buttons)
 	_button(buttons, "Practicar", _on_practice_pressed)
+	_button(buttons, "2 jugadores", _on_split_pressed)
 	_button(buttons, "Logros", func() -> void: _achievements.open())
 	_button(buttons, "Opciones", func() -> void: _options.open())
 	_button(buttons, "Salir", func() -> void: get_tree().quit())
@@ -352,6 +354,13 @@ func _on_practice_pressed() -> void:
 	_save_name()
 	Network.leave(false)
 	get_tree().change_scene_to_file(Network.MAP)
+
+
+## Pantalla dividida en este PC: jugador 1 con teclado y ratón, jugador 2 con mando.
+func _on_split_pressed() -> void:
+	_save_name()
+	Network.leave(false)
+	get_tree().change_scene_to_file(SPLIT_SCREEN)
 
 
 func _on_hosted() -> void:

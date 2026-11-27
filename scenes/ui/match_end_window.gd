@@ -84,7 +84,9 @@ func show_results(mode: GunGameMode, local: Player) -> void:
 	for header in ["Jugador", "Nivel", "Bajas", "Muertes"]:
 		_cell(header, true)
 	for row: Dictionary in mode.get_scoreboard():
-		_cell("Tú" if row.me else row.name, false)
+		# En pantalla dividida las dos filas son de este PC: "Tú" solo la de esta mitad.
+		var mine: bool = row.node == local if row.has("node") and local != null else row.me
+		_cell("Tú" if mine else row.name, false)
 		_cell(str(row.level + 1), false)
 		_cell(str(row.total_kills), false)
 		_cell(str(row.deaths), false)
@@ -104,7 +106,7 @@ static func format_time(seconds: float) -> String:
 
 
 func _name_of(player: Player, local: Player) -> String:
-	return "Tú" if player == local else player.name
+	return "Tú" if player == local else GunGameMode.display_name(player)
 
 
 func _cell(text: String, header: bool) -> void:
