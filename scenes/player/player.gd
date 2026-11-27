@@ -280,7 +280,7 @@ func respawn() -> void:
 	health.revive()
 	set_noclip(false)
 	var spawn := _spawn_transform
-	var point := SpawnPoint.pick(get_tree(), _other_player_positions())
+	var point := SpawnPoint.pick(get_tree(), _other_player_positions(), Network.spawn_team())
 	if point != null:
 		spawn = Transform3D(Basis(Vector3.UP, point.get_spawn_yaw()), point.global_position)
 	if is_crouching and _stand_space_free(spawn.origin):

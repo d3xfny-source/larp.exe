@@ -67,16 +67,23 @@ func refresh() -> void:
 		_grid.remove_child(child)
 		child.queue_free()
 	var with_game: bool = not rows.is_empty() and rows[0].has("level")
-	_grid.columns = 4 if with_game else 2
+	var with_teams: bool = not rows.is_empty() and rows[0].get("team", 0) != GameModes.NO_TEAM
+	_grid.columns = 2 + (2 if with_game or with_teams else 0)
 	_add_cell("NOMBRE", ACCENT, true)
-	if with_game:
+	if with_teams:
+		_add_cell("EQUIPO", ACCENT, true)
+		_add_cell("BAJAS", ACCENT, true)
+	elif with_game:
 		_add_cell("NIVEL", ACCENT, true)
 		_add_cell("BAJAS", ACCENT, true)
 	_add_cell("PING", ACCENT, true)
 	for row: Dictionary in rows:
 		var color := ME_COLOR if row.me else ROW_COLOR
 		_add_cell(row.name + ("  (host)" if row.host else ""), color, false)
-		if with_game:
+		if with_teams:
+			_add_cell(GameModes.team_name(row.team).to_upper(), GameModes.team_color(row.team), false)
+			_add_cell(str(row.get("kills", 0)), color, false)
+		elif with_game:
 			_add_cell(str(row.level + 1), color, false)
 			_add_cell(str(row.kills), color, false)
 		_add_cell(row.ping, color, false)
@@ -98,6 +105,7 @@ func rows_data() -> Array:
 			"ping": "—" if id == 1 else "%d ms" % Network.ping_of(id),
 			"me": id == me,
 			"host": id == 1,
+			"team": Network.team_of(id),
 		})
 	# Con un Gun Game en curso se suman nivel y bajas, y se ordena por nivel.
 	var mode := get_tree().get_first_node_in_group(&"game_mode") if is_inside_tree() else null
@@ -109,8 +117,15 @@ func rows_data() -> Array:
 			var entry: Dictionary = board.get(row.id, {})
 			row["level"] = entry.get("level", 0)
 			row["kills"] = entry.get("total_kills", 0)
-		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-			return a.level > b.level or (a.level == b.level and a.kills > b.kills))
+		if mode.teams:
+			rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				return a.team < b.team or (a.team == b.team and a.kills > b.kills))
+		else:
+			rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				return a.level > b.level or (a.level == b.level and a.kills > b.kills))
+	elif rows.any(func(row: Dictionary) -> bool: return row.team != GameModes.NO_TEAM):
+		# Sin partida, por equipos se ve igual quién está en cada uno.
+		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.team < b.team or (a.team == b.team and a.id < b.id))
 	return rows
 
 

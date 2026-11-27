@@ -20,13 +20,22 @@ func _enter_tree() -> void:
 ## Elige el punto más lejano a los demás jugadores, con algo de azar entre los
 ## mejores para que no se aparezca siempre en el mismo sitio.
 ## `others` son las posiciones de los jugadores vivos que hay que evitar.
+## Con `for_team` se usan los puntos de ese bando; si el mapa no tiene, los
+## puntos sin bando (D-038).
 static func pick(tree: SceneTree, others: Array[Vector3] = [], for_team: StringName = &"") -> SpawnPoint:
+	var wanted := &""
+	if for_team != &"":
+		for node in tree.get_nodes_in_group(GROUP):
+			var point := node as SpawnPoint
+			if point != null and point.enabled and point.team == for_team:
+				wanted = for_team
+				break
 	var candidates: Array[Dictionary] = []
 	for node in tree.get_nodes_in_group(GROUP):
 		var point := node as SpawnPoint
 		if point == null or not point.enabled or not point.is_inside_tree():
 			continue
-		if point.team != &"" and point.team != for_team:
+		if point.team != wanted:
 			continue
 		var nearest := INF
 		for pos in others:

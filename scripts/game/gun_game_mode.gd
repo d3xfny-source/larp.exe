@@ -11,6 +11,12 @@ extends Node
 ## de armas y la fase, decide el ganador y reinicia. Cada jugador lleva su
 ## propio nivel (sube con las bajas que le confirma el host) y lo reparte a
 ## todos para la lista (Tab) y la pantalla de fin.
+##
+## Red vs Blue (D-038): en un modo con equipos no se sube de nivel. Cada equipo
+## recibe un set de armas sorteado con la semilla de la ronda (un arma
+## principal y una pistola, más el cuchillo) y el host cuenta las bajas de cada
+## equipo. Gana el primero que llega a la meta o, al acabarse el tiempo, el que
+## tiene más (si empatan, nadie).
 
 signal started
 signal stopped
@@ -21,6 +27,8 @@ signal player_won(player: Player)
 signal start_blocked(reason: String)
 ## Se sorteó un orden de armas nuevo (al empezar y en cada reinicio).
 signal round_changed
+## Cambiaron las bajas de algún equipo (Red vs Blue).
+signal team_score_changed
 
 enum Phase { IDLE, COUNTDOWN, PLAYING, ENDED }
 
@@ -58,6 +66,16 @@ var round_ladder: GunGameLadder
 var round_seed := 0
 ## Player -> {"level", "kills" (del nivel), "total_kills", "deaths", "free_loadout"}
 var _state := {}
+## Si la partida es por equipos (se decide al empezar, según el modo del servidor).
+var teams := false
+## Set de armas de cada equipo en esta ronda: GameModes.RED/BLUE -> [principal, pistola].
+var team_sets := {}
+## Bajas de cada equipo (las cuenta el host y las reparte).
+var team_kills := {GameModes.RED: 0, GameModes.BLUE: 0}
+## Bajas que necesita un equipo para ganar.
+var team_goal := 0
+## Equipo ganador (GameModes.NO_TEAM si nadie o si fue empate).
+var winner_team := GameModes.NO_TEAM
 
 
 func _enter_tree() -> void:
@@ -108,6 +126,13 @@ func start_problem() -> String:
 	return GameModes.start_problem(Network.mode_id, Network.players.size())
 
 
+## Como start_problem, pero para seguir jugando una partida ya empezada.
+func continue_problem() -> String:
+	if Network.state != Network.State.HOSTING:
+		return ""
+	return GameModes.continue_problem(Network.mode_id, Network.players.size())
+
+
 ## Empieza una partida nueva con todos los jugadores del mapa.
 func start() -> void:
 	var problem := start_problem()
@@ -121,6 +146,10 @@ func start() -> void:
 	if active:
 		stop()
 	active = true
+	teams = Network.is_online() and GameModes.has_teams(Network.mode_id)
+	# El reparto de equipos sale antes que la partida, así cada uno ya sabe
+	# su set de armas al empezar.
+	Network.balance_teams()
 	_roll_round()
 	for node in get_tree().get_nodes_in_group("player"):
 		_register(node as Player)
@@ -136,12 +165,13 @@ func restart() -> void:
 		start()
 		return
 	# Si se fueron jugadores y el modo ya no se puede jugar, se termina.
-	var problem := start_problem()
+	var problem := continue_problem()
 	if problem != "":
 		stop()
 		start_blocked.emit(problem)
 		Network.announce(problem)
 		return
+	Network.balance_teams()
 	_roll_round()
 	for player: Player in _state:
 		var state: Dictionary = _state[player]
@@ -171,6 +201,10 @@ func stop() -> void:
 	winner = null
 	winner_id = 0
 	winner_name = ""
+	winner_team = GameModes.NO_TEAM
+	teams = false
+	team_sets = {}
+	_reset_team_kills()
 	round_ladder = null
 	_set_phase(Phase.IDLE)
 	stopped.emit()
@@ -182,6 +216,8 @@ func _begin_round() -> void:
 	winner = null
 	winner_id = 0
 	winner_name = ""
+	winner_team = GameModes.NO_TEAM
+	_reset_team_kills()
 	match_time = 0.0
 	for player: Player in _state:
 		player.respawn()
@@ -192,7 +228,60 @@ func _begin_round() -> void:
 func _roll_round(seed_value: int = -1) -> void:
 	round_seed = seed_value if seed_value >= 0 else randi()
 	round_ladder = ladder.build_round(round_seed)
+	team_sets = build_team_sets(ladder, round_seed) if teams else {}
 	round_changed.emit()
+
+
+## Sets de armas de los dos equipos para esa semilla: un arma principal
+## (subfusil, escopeta, fusil automático o rifle) y una pistola de la lista.
+## Los dos equipos tienen armas principales distintas si la lista tiene más
+## de una. Misma semilla, mismos sets en todos los PC.
+static func build_team_sets(from: GunGameLadder, seed_value: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var primaries: Array[WeaponData] = []
+	var pistols: Array[WeaponData] = []
+	for weapon in from.weapons:
+		if weapon == null or weapon.is_melee():
+			continue
+		if weapon.category == WeaponData.Category.PISTOL:
+			pistols.append(weapon)
+		else:
+			primaries.append(weapon)
+	var sets := {}
+	var taken: Array[WeaponData] = []
+	for team in GameModes.TEAMS:
+		var set_weapons: Array[WeaponData] = []
+		var pool := primaries.filter(func(w: WeaponData) -> bool: return not w in taken)
+		if pool.is_empty():
+			pool = primaries
+		if not pool.is_empty():
+			var primary: WeaponData = pool[rng.randi_range(0, pool.size() - 1)]
+			taken.append(primary)
+			set_weapons.append(primary)
+		if not pistols.is_empty():
+			set_weapons.append(pistols[rng.randi_range(0, pistols.size() - 1)])
+		sets[team] = set_weapons
+	return sets
+
+
+## Set de armas de un equipo en la ronda actual (vacío sin equipos).
+func team_set(team: int) -> Array:
+	return team_sets.get(team, [])
+
+
+func get_team_kills(team: int) -> int:
+	return team_kills.get(team, 0)
+
+
+func _reset_team_kills() -> void:
+	team_kills = {GameModes.RED: 0, GameModes.BLUE: 0}
+	team_goal = GameModes.team_kill_goal(Network.mode_id, _biggest_team()) if teams else 0
+	team_score_changed.emit()
+
+
+func _biggest_team() -> int:
+	return maxi(Network.team_members(GameModes.RED).size(), Network.team_members(GameModes.BLUE).size())
 
 
 func _end(won_by: Player) -> void:
@@ -266,14 +355,20 @@ func get_scoreboard() -> Array:
 		rows.append({"id": Network.my_id() if Network.is_online() else 0,
 			"name": Network.player_name(Network.my_id()) if Network.is_online() else display_name(player),
 			"level": get_level(player), "total_kills": get_total_kills(player),
-			"deaths": get_deaths(player), "me": true, "node": player})
+			"deaths": get_deaths(player), "me": true, "node": player, "team": Network.my_team()})
 	for id: int in remote_stats:
 		if Network.players.has(id):
 			var stats: Dictionary = remote_stats[id]
 			rows.append({"id": id, "name": Network.player_name(id), "level": stats.level,
-				"total_kills": stats.total_kills, "deaths": stats.deaths, "me": false})
-	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return a.level > b.level or (a.level == b.level and a.total_kills > b.total_kills))
+				"total_kills": stats.total_kills, "deaths": stats.deaths, "me": false,
+				"team": Network.team_of(id)})
+	if teams:
+		# Por equipos: rojo arriba, azul abajo, y dentro de cada uno por bajas.
+		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return a.team < b.team or (a.team == b.team and a.total_kills > b.total_kills))
+	else:
+		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return a.level > b.level or (a.level == b.level and a.total_kills > b.total_kills))
 	return rows
 
 
@@ -319,6 +414,15 @@ func _register(player: Player) -> void:
 
 ## Arma del nivel más el arma cuerpo a cuerpo (si el nivel no es ya esa).
 func _apply_loadout(player: Player) -> void:
+	if teams:
+		var team_loadout: Array[WeaponData] = []
+		for weapon: WeaponData in team_set(Network.my_team()):
+			team_loadout.append(weapon)
+		if ladder.melee != null:
+			team_loadout.append(ladder.melee)
+		if not team_loadout.is_empty():
+			player.weapons.set_loadout(team_loadout, 0)
+			return
 	var weapon := round_ladder.weapon_at(get_level(player))
 	var loadout: Array[WeaponData] = [weapon]
 	if ladder.melee != null and ladder.melee != weapon:
@@ -331,7 +435,7 @@ func _on_died(info: DamageInfo, player: Player) -> void:
 		return
 	_state[player].deaths += 1
 	# En red la víctima se baja sola el nivel si la mataron con el cuchillo.
-	if Network.is_online() and phase == Phase.PLAYING and info != null and info.attacker != null \
+	if Network.is_online() and not teams and phase == Phase.PLAYING and info != null and info.attacker != null \
 			and info.attacker != player and ladder.melee_steals_level and ladder.melee != null \
 			and info.cause == ladder.melee.id:
 		_set_level.call_deferred(player, maxi(get_level(player) - 1, 0))
@@ -346,6 +450,16 @@ func _on_kill(target: Health, info: DamageInfo, player: Player) -> void:
 		return
 	# En pantalla dividida tampoco.
 	if players_only and (target == null or not target.get_parent() is Player):
+		return
+	# Por equipos no hay niveles: la baja suma al equipo (el host la cuenta).
+	if teams:
+		if target != null and target.get_parent().get("peer_id") != null \
+				and Network.same_team(Network.my_id(), target.get_parent().peer_id):
+			return
+		_state[player].total_kills += 1
+		if _is_host():
+			_add_team_kill(Network.my_team(), 1)
+		_share_progress()
 		return
 	# Baja con el arma cuerpo a cuerpo: la víctima baja un nivel.
 	if ladder.melee_steals_level and ladder.melee != null and info.cause == ladder.melee.id:
@@ -405,12 +519,15 @@ func _net_request_state() -> void:
 	if _is_host() and active:
 		_net_start.rpc_id(multiplayer.get_remote_sender_id(), round_seed, phase, match_time)
 		for player: Player in _state:
-			_net_progress.rpc_id(multiplayer.get_remote_sender_id(), get_level(player), get_total_kills(player), get_deaths(player))
+			_net_progress.rpc_id(multiplayer.get_remote_sender_id(), get_level(player), get_total_kills(player), get_deaths(player), round_seed)
+		if teams:
+			_net_team_score.rpc_id(multiplayer.get_remote_sender_id(), get_team_kills(GameModes.RED), get_team_kills(GameModes.BLUE), team_goal)
 
 
 ## El host empieza (o reinicia) la partida en los clientes con su misma semilla.
 @rpc("authority", "reliable")
 func _net_start(seed_value: int, start_phase: int, played: float) -> void:
+	teams = GameModes.has_teams(Network.mode_id)
 	_roll_round(seed_value)
 	if not active:
 		active = true
@@ -443,13 +560,72 @@ func _share_progress() -> void:
 	if not Network.is_online() or not active:
 		return
 	for player: Player in _state:
-		_to_peers(&"_net_progress", [get_level(player), get_total_kills(player), get_deaths(player)])
+		_to_peers(&"_net_progress", [get_level(player), get_total_kills(player), get_deaths(player), round_seed])
 
 
+## `seed_value` es la ronda del que manda: lo de una ronda anterior no cuenta.
 @rpc("any_peer", "reliable")
-func _net_progress(level: int, total_kills: int, deaths: int) -> void:
+func _net_progress(level: int, total_kills: int, deaths: int, seed_value: int = -1) -> void:
 	var id := multiplayer.get_remote_sender_id()
+	if seed_value != round_seed:
+		return
+	var before: int = remote_stats.get(id, {}).get("total_kills", 0)
 	remote_stats[id] = {"level": level, "total_kills": total_kills, "deaths": deaths}
+	# Por equipos, el host suma al equipo de quien mató las bajas nuevas.
+	if teams and _is_host() and total_kills > before:
+		_add_team_kill(Network.team_of(id), total_kills - before)
+
+
+## Solo el host: suma bajas a un equipo, las reparte y mira si ya ganó.
+func _add_team_kill(team: int, amount: int) -> void:
+	if not active or phase != Phase.PLAYING or not team_kills.has(team):
+		return
+	team_kills[team] += amount
+	team_score_changed.emit()
+	_to_peers(&"_net_team_score", [get_team_kills(GameModes.RED), get_team_kills(GameModes.BLUE), team_goal])
+	if team_goal > 0 and team_kills[team] >= team_goal:
+		_finish_team(team)
+
+
+@rpc("authority", "reliable")
+func _net_team_score(red: int, blue: int, goal: int) -> void:
+	team_kills = {GameModes.RED: red, GameModes.BLUE: blue}
+	team_goal = goal
+	team_score_changed.emit()
+
+
+## El equipo que va ganando (NO_TEAM si empatan).
+func leading_team() -> int:
+	var red := get_team_kills(GameModes.RED)
+	var blue := get_team_kills(GameModes.BLUE)
+	if red == blue:
+		return GameModes.NO_TEAM
+	return GameModes.RED if red > blue else GameModes.BLUE
+
+
+func _finish_team(team: int) -> void:
+	_apply_team_end(team)
+	_to_peers(&"_net_end_team", [team])
+
+
+@rpc("authority", "reliable")
+func _net_end_team(team: int) -> void:
+	_apply_team_end(team)
+
+
+func _apply_team_end(team: int) -> void:
+	if phase == Phase.ENDED or not active:
+		return
+	winner_team = team
+	winner_id = 0
+	winner_name = "Equipo %s" % GameModes.team_name(team) if team != GameModes.NO_TEAM else ""
+	winner = null
+	if team != GameModes.NO_TEAM and team == Network.my_team():
+		for player: Player in _state:
+			winner = player
+	_set_phase(Phase.ENDED)
+	if team != GameModes.NO_TEAM:
+		player_won.emit(winner)
 
 
 ## Un cliente avisa que consiguió la baja con la última arma.
@@ -460,7 +636,9 @@ func _net_claim_win() -> void:
 
 
 func _end_by_time() -> void:
-	if Network.is_online():
+	if teams:
+		_finish_team(leading_team())
+	elif Network.is_online():
 		_finish_online(_leader_id())
 	else:
 		_end(get_leader())

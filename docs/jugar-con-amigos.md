@@ -13,7 +13,12 @@ En el menú principal, escribe tu nombre en **Nombre**.
 
 ## 2. El host abre el servidor
 
-En **Crear servidor**, deja el puerto en `7777` y pulsa **Crear servidor**. El juego usa **UDP**.
+En **Crear servidor**, elige el **Modo**, deja el puerto en `7777` y pulsa **Crear servidor**. El juego usa **UDP**.
+
+| Modo | Jugadores | Cómo se gana |
+| --- | --- | --- |
+| Gun Game FFA | 2 a 8 | Cada baja sube tu arma; gana quien mata con la última. |
+| Red vs Blue | 4, 6 u 8 | Rojo contra azul, cada equipo con un set de armas al azar. Gana el primero en llegar a la meta de bajas (20 en un 2 contra 2). No hay fuego amigo. |
 
 Ahora los demás necesitan una dirección para llegar a tu PC. Hay tres casos:
 
@@ -54,7 +59,7 @@ Ejemplos que funcionan: `192.168.1.20`, `100.101.102.103`, `algo.gl.at.ply.gg:12
 - **F3** (o el panel táctil del mando): el host empieza o termina el Gun Game.
 - **Tab**: lista de jugadores con su ping, nivel y bajas.
 - **Y**: chat.
-- Quien entra con la partida empezada se suma en el nivel 1.
+- Quien entra con la partida empezada se suma en el nivel 1 (en Red vs Blue, al equipo con menos jugadores).
 - Si el host cierra el juego o se le corta internet, todos vuelven al menú con un aviso. Se vuelve a crear el servidor y listo.
 
 ## Si algo falla
