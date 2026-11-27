@@ -2,7 +2,8 @@ extends SceneTree
 ## Prueba de jugadores en red: este proceso abre un servidor y lanza otro
 ## proceso de Godot (tests/net_client_helper.gd) que se une como cliente.
 ## Se comprueba que cada uno ve al otro, con su nombre, posición y animación,
-## que el chat llega en los dos sentidos y que la lista (Tab) muestra el ping.
+## que el chat llega en los dos sentidos, que la lista (Tab) muestra el ping y
+## que el host valida los disparos: daño, muerte, registro de bajas y reaparición.
 ##
 ## Uso: godot --headless --script tests/test_network_players.gd
 ## Termina con código 0 si todo pasa y 1 si algo falla.
@@ -28,6 +29,7 @@ func _run() -> void:
 	settings.player_name = "Host"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(RESULT))
 
+	_test_geometry()
 	_check(network.host(PORT) == "", "se abre el servidor")
 	change_scene_to_file(MAP)
 	await _frames(5)
@@ -68,6 +70,7 @@ func _run() -> void:
 		_check(pinged, "el host mide el ping del cliente (%d ms)" % network.ping_of(client_id))
 		var rows: Array = current_scene.get_node("HUD/PlayerList").rows_data()
 		_check(rows.size() == 2 and rows[0].host and rows[0].me and rows[1].name == "Cliente", "la lista muestra al host y al cliente")
+		await _test_combat(net, remote)
 
 	var done := await _wait(func() -> bool: return FileAccess.file_exists(RESULT), 25.0)
 	_check(done, "el cliente terminó su parte")
@@ -80,6 +83,61 @@ func _run() -> void:
 		OS.kill(pid)
 	network.leave(false)
 	_finish()
+
+
+func _test_geometry() -> void:
+	var script: Script = load("res://scripts/game/net_players.gd")
+	var feet := Vector3(0, 0, -5)
+	var t: float = script.ray_cylinder(Vector3(0, 1.0, 0), Vector3.FORWARD, feet, 0.34, 1.37)
+	_check(absf(t - 4.66) < 0.01, "el rayo da en el cilindro a la distancia justa (%.2f)" % t)
+	_check(script.ray_cylinder(Vector3(0, 1.6, 0), Vector3.FORWARD, feet, 0.34, 1.37) < 0.0, "un rayo por encima de la cabeza no da")
+	_check(script.ray_cylinder(Vector3(1.0, 1.0, 0), Vector3.FORWARD, feet, 0.34, 1.37) < 0.0, "un rayo al costado no da")
+	_check(script.ray_cylinder(Vector3(0, 5, -5), Vector3.DOWN, feet, 0.34, 1.37) > 0.0, "un rayo desde arriba da en la cabeza")
+	_check(script.zone_for(1.25, 1.37) == &"head" and script.zone_for(0.9, 1.37) == &"body" and script.zone_for(0.3, 1.37) == &"legs", "zonas por altura: cabeza, cuerpo y piernas")
+
+
+## El host le dispara al cliente: primero un tiro al cuerpo, después a la cabeza
+## hasta matarlo. El cliente se aplica el daño y lo confirma.
+func _test_combat(net: Node, remote: Node) -> void:
+	var standing := await _wait(func() -> bool: return not remote.is_crouching, 10.0)
+	_check(standing, "el cliente se levanta para la prueba de combate")
+	var player: Node3D = get_first_node_in_group("player")
+	var target: Vector3 = remote.global_position
+	player.global_position = target + Vector3(0, 0, 3)
+	player.velocity = Vector3.ZERO
+	await _frames(3)
+	var hits := [0]
+	var kills := [0]
+	player.weapons.hit.connect(func(_t: Variant, _a: float, _i: Variant) -> void: hits[0] += 1)
+	player.weapons.killed.connect(func(_t: Variant, _i: Variant) -> void: kills[0] += 1)
+	var eye: Vector3 = player.global_position + Vector3(0, 1.2, 0)
+	var chest: Vector3 = remote.global_position + Vector3(0, 0.9, 0)
+	net.send_shot(&"usp", eye, PackedVector3Array([(chest - eye).normalized()]), false, false)
+	var confirmed := await _wait(func() -> bool: return hits[0] >= 1, 5.0)
+	_check(confirmed, "el cliente confirma el tiro al cuerpo")
+	_check(not remote.is_dead, "un tiro de pistola al cuerpo no lo mata")
+	var miss_dir := (chest + Vector3(2.0, 0, 0) - eye).normalized()
+	net.send_shot(&"usp", eye, PackedVector3Array([miss_dir]), false, false)
+	var far := player.global_position + Vector3(0, 1.2, 30)
+	net.send_shot(&"usp", far, PackedVector3Array([(chest - far).normalized()]), false, false)
+	await create_timer(1.0).timeout
+	_check(hits[0] == 1, "un tiro desviado y uno desde lejos del tirador no cuentan")
+	for i in 6:
+		if kills[0] > 0:
+			break
+		var head: Vector3 = remote.global_position + Vector3(0, 1.3, 0)
+		net.send_shot(&"akm", eye, PackedVector3Array([(head - eye).normalized()]), false, false)
+		await create_timer(0.4).timeout
+	var died := await _wait(func() -> bool: return kills[0] == 1, 5.0)
+	_check(died, "el host recibe la baja")
+	var shown_dead := await _wait(func() -> bool: return remote.is_dead and remote.health.is_dead(), 5.0)
+	_check(shown_dead, "el host ve caer al cliente")
+	var feed: Node = current_scene.get_node("HUD/KillFeed")
+	_check(feed.get_child_count() > 0, "la baja sale en el registro de bajas")
+	var back := await _wait(func() -> bool: return not remote.is_dead, 8.0)
+	_check(back, "el cliente reaparece")
+	var hurt := await _wait(func() -> bool: return player.health.health < 100.0, 12.0)
+	_check(hurt, "el host recibe el tiro del cliente (%d de vida)" % player.health.health)
 
 
 func _finish() -> void:
