@@ -299,7 +299,8 @@ func _process(_delta: float) -> void:
 		var count := mode.round_ladder.level_count()
 		var next := "ÚLTIMA ARMA: UNA BAJA PARA GANAR" if mode.round_ladder.is_last_level(level) \
 			else "SIGUIENTE: " + mode.round_ladder.weapon_at(level + 1).display_name.to_upper()
-		_game_label.text = "GUN GAME  //  NIVEL %d/%d  //  %s" % [level + 1, count, next]
+		var title := round_status(mode) if mode.rounds > 1 else "GUN GAME"
+		_game_label.text = "%s  //  NIVEL %d/%d  //  %s" % [title, level + 1, count, next]
 
 	var speed := _player.get_horizontal_speed()
 	_speed_label.text = "%d u/s   %.1f m/s" % [roundi(speed * Player.UNITS_PER_METER), speed]
@@ -314,6 +315,17 @@ func _process(_delta: float) -> void:
 	if not net.is_empty():
 		flags.append(net)
 	_status_label.text = "  ".join(flags)
+
+
+## Inicio de la línea del 1v1: la ronda y cuántas lleva cada uno (tú primero).
+static func round_status(mode: GunGameMode) -> String:
+	var me := Network.my_id()
+	var rival := 0
+	for id: int in Network.players:
+		if id != me:
+			rival = id
+	return "1V1  //  RONDA %d DE %d  //  %d - %d" % [mode.round_number, mode.rounds,
+		mode.get_round_wins(me), mode.get_round_wins(rival)]
 
 
 ## Línea de Red vs Blue: tu equipo, el marcador y la meta.

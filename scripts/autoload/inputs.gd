@@ -88,6 +88,46 @@ const STICK_DEADZONE := 0.15
 const TRIGGER_DEADZONE := 0.3
 
 
+## Último mando que se tocó (-1 si ninguno). Es el que vibra (D-041).
+var last_pad := -1
+
+
+## Hora (ms) del último apretón del panel táctil de un mando.
+var _touchpad_at := -100000
+## Cuánto después de soltar el panel táctil se siguen ignorando los clics.
+const TOUCHPAD_GRACE_MS := 250
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.button_index == JOY_BUTTON_TOUCHPAD:
+		_touchpad_at = Time.get_ticks_msec()
+	if event is InputEventJoypadButton and event.pressed:
+		last_pad = event.device
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
+		last_pad = event.device
+
+
+## Si el panel táctil de algún mando está apretado o se soltó hace muy poco.
+## Linux lo trata también como touchpad de ratón y su clic llega como el del
+## ratón: mientras tanto el ratón no dispara (D-042).
+func touchpad_recent() -> bool:
+	if Time.get_ticks_msec() - _touchpad_at < TOUCHPAD_GRACE_MS:
+		return true
+	for pad in Input.get_connected_joypads():
+		if Input.is_joy_button_pressed(pad, JOY_BUTTON_TOUCHPAD):
+			return true
+	return false
+
+
+## El mando que vibra sin un mando fijo: el último que se tocó, o el primero
+## conectado. -1 si no hay mandos.
+func active_pad() -> int:
+	var pads := Input.get_connected_joypads()
+	if last_pad in pads:
+		return last_pad
+	return pads[0] if not pads.is_empty() else -1
+
+
 func _enter_tree() -> void:
 	for action: String in ACTIONS:
 		if InputMap.has_action(action):

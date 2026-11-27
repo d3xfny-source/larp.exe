@@ -13,11 +13,12 @@ En el menú principal, escribe tu nombre en **Nombre**.
 
 ## 2. El host abre el servidor
 
-En **Crear servidor**, elige el **Modo**, deja el puerto en `7777` y pulsa **Crear servidor**. El juego usa **UDP**.
+En **Crear servidor**, elige el **Modo** y el **Mapa** (gg_azotea o gg_india, que es más chico y va bien para duelos), deja el puerto en `7777` y pulsa **Crear servidor**. El juego usa **UDP**.
 
 | Modo | Jugadores | Cómo se gana |
 | --- | --- | --- |
 | Gun Game FFA | 2 a 8 | Cada baja sube tu arma; gana quien mata con la última. |
+| 1v1 | 2 | Duelo de Gun Game al mejor de 3 rondas: gana quien gana dos. |
 | Red vs Blue | 4, 6 u 8 | Rojo contra azul, cada equipo con un set de armas al azar. Gana el primero en llegar a la meta de bajas (20 en un 2 contra 2). No hay fuego amigo. |
 
 Ahora los demás necesitan una dirección para llegar a tu PC. Hay tres casos:
@@ -61,6 +62,13 @@ Ejemplos que funcionan: `192.168.1.20`, `100.101.102.103`, `algo.gl.at.ply.gg:12
 - **Y**: chat.
 - Quien entra con la partida empezada se suma en el nivel 1 (en Red vs Blue, al equipo con menos jugadores).
 - Si el host cierra el juego o se le corta internet, todos vuelven al menú con un aviso. Se vuelve a crear el servidor y listo.
+
+## Mando DualSense en Linux
+
+En Linux el panel táctil del DualSense también funciona como touchpad de notebook y mueve el ratón (en pantalla dividida, la mira del jugador 1). El juego ya no dispara al apretarlo, pero para que deje de mover el ratón:
+
+- **Escritorio KDE (Bazzite, SteamOS en modo escritorio):** Preferencias del sistema, Touchpad, elegir "DualSense Wireless Controller Touchpad" y desmarcar "Activado" (o "Desactivar touchpad").
+- **Con Steam abierto:** agregar LARP.EXE a Steam como "juego que no es de Steam" y abrirlo desde ahí; en la configuración del mando del juego, poner el panel táctil sin función (o desactivar Steam Input para el juego).
 
 ## Si algo falla
 

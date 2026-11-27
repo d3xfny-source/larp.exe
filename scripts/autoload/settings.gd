@@ -24,6 +24,7 @@ const DEFAULTS := {
 	"last_address": "",
 	"host_port": 7777,
 	"host_mode": "ffa",
+	"host_map": "",
 }
 
 const MAX_NAME_LENGTH := 20
@@ -50,6 +51,8 @@ var last_address: String = DEFAULTS.last_address
 var host_port: int = DEFAULTS.host_port
 ## Último modo de juego elegido al crear un servidor (D-037).
 var host_mode: String = DEFAULTS.host_mode
+## Último mapa elegido al crear un servidor (D-040). "" = el del modo.
+var host_map: String = DEFAULTS.host_map
 
 ## Verdadero mientras un menú tiene el control: el jugador no se mueve ni mira.
 var menu_open := false
@@ -73,9 +76,11 @@ func mouse_radians_per_pixel() -> float:
 func vibrate(weak: float, strong: float, duration: float, only_device := -1) -> void:
 	if not vibration:
 		return
-	for device in Input.get_connected_joypads():
-		if only_device >= 0 and device != only_device:
-			continue
+	# Sin un mando fijo vibra solo el último que se usó, no todos: en Linux con
+	# Steam abierto el mismo mando aparece dos veces (el de verdad y el virtual
+	# de Steam Input), y vibrar los dos a la vez lo dejaba quieto (D-041).
+	var device := only_device if only_device >= 0 else Inputs.active_pad()
+	if device >= 0 and device in Input.get_connected_joypads():
 		Input.start_joy_vibration(device, clampf(weak, 0.0, 1.0), clampf(strong, 0.0, 1.0), duration)
 
 
@@ -90,7 +95,7 @@ func set_value(key: String, value: Variant) -> void:
 ## Restablece las opciones. El nombre, la dirección y el puerto se conservan.
 func reset_to_defaults() -> void:
 	for key: String in DEFAULTS:
-		if key in ["player_name", "last_address", "host_port", "host_mode"]:
+		if key in ["player_name", "last_address", "host_port", "host_mode", "host_map"]:
 			continue
 		set(key, DEFAULTS[key])
 	apply()

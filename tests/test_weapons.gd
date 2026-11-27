@@ -84,6 +84,8 @@ func _run() -> void:
 	await _frames(5)
 	var decals := current_scene.find_children("*", "Decal", true, false)
 	_check(decals.size() > 0, "los disparos dejan marcas en la pared (%d)" % decals.size())
+	# Colgadas de una forma CSG la obligarían a rehacerse en cada disparo (D-041).
+	_check(decals.all(func(d: Node) -> bool: return not d.get_parent() is CSGShape3D), "las marcas no cuelgan de las formas CSG del mapa")
 
 	# Escopeta: varios perdigones.
 	target_health.revive()

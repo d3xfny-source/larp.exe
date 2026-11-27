@@ -5,14 +5,14 @@ class_name GameModes
 ## cliente al aceptarlo. Las reglas solo se exigen en red: sin red (práctica o
 ## pantalla dividida) se juega siempre.
 ##
-## Para agregar un modo: una entrada en LIST. 1v1 (0.1.37) se suma aquí
-## cuando sus reglas estén hechas.
+## Para agregar un modo: una entrada en LIST.
 ##
 ## Equipos (D-038): los bandos son NO_TEAM, RED y BLUE, con los mismos valores
 ## que PlayerBody.Team para que el color de la polera sea directo.
 
 const FFA := &"ffa"
 const RVB := &"rvb"
+const DUEL := &"1v1"
 const DEFAULT := FFA
 
 const NO_TEAM := 0
@@ -30,7 +30,10 @@ const TEAMS: Array[int] = [RED, BLUE]
 ##   friendly_fire: si las balas dañan a los del propio equipo.
 ##   kills_per_player: con equipos, bajas que necesita un equipo para ganar
 ##     por cada jugador del equipo más grande (2 contra 2 y 10: gana con 20).
-##   rounds: rondas por partida (gana quien gana más).
+##   rounds: rondas por partida. Con más de una se juega al mejor de esas
+##     rondas: gana quien gana la mayoría (D-040).
+##   maps: mapas que se pueden elegir (nombres de Network.MAPS), el primero
+##     es el de siempre.
 const LIST := {
 	FFA: {
 		"name": "Gun Game FFA",
@@ -43,6 +46,7 @@ const LIST := {
 		"friendly_fire": true,
 		"kills_per_player": 0,
 		"rounds": 1,
+		"maps": ["gg_azotea", "gg_india"],
 	},
 	RVB: {
 		"name": "Red vs Blue",
@@ -55,6 +59,20 @@ const LIST := {
 		"friendly_fire": false,
 		"kills_per_player": 10,
 		"rounds": 1,
+		"maps": ["gg_azotea", "gg_india"],
+	},
+	DUEL: {
+		"name": "1v1",
+		"short": "1V1",
+		"description": "Duelo de Gun Game entre dos, al mejor de 3 rondas: gana el primero que gana dos.",
+		"min_players": 2,
+		"max_players": 2,
+		"even_players": false,
+		"teams": false,
+		"friendly_fire": true,
+		"kills_per_player": 0,
+		"rounds": 3,
+		"maps": ["gg_india", "gg_azotea"],
 	},
 }
 
@@ -98,6 +116,19 @@ static func continue_problem(id: StringName, players: int) -> String:
 	if players < rules.min_players:
 		return "%s necesita al menos %d jugadores (quedan %d)." % [rules.name, rules.min_players, players]
 	return ""
+
+
+## Rondas que hay que ganar para llevarse la partida (2 de 3).
+static func rounds_to_win(id: StringName) -> int:
+	return int(info(id).rounds) / 2 + 1
+
+
+static func maps_for(id: StringName) -> Array:
+	return info(id).get("maps", ["gg_azotea"])
+
+
+static func default_map(id: StringName) -> String:
+	return maps_for(id)[0]
 
 
 static func has_teams(id: StringName) -> bool:

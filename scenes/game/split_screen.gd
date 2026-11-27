@@ -127,6 +127,8 @@ func _build_screens() -> void:
 		container.add_child(viewport)
 		var camera := Camera3D.new()
 		camera.name = "Camera"
+		# Se mueve en cada cuadro dibujado (no en la física): sin interpolar.
+		camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		viewport.add_child(camera)
 		camera.current = true
 		viewports.append(viewport)
@@ -145,7 +147,10 @@ func _copy_cameras() -> void:
 			continue
 		var source := player.get_camera()
 		var camera := cameras[i]
-		camera.global_transform = source.global_transform
+		# La posición dibujada (interpolada), igual que el arma en primera
+		# persona: con global_transform la cámara iba a saltos de física y el
+		# arma parecía temblar (D-041).
+		camera.global_transform = source.get_global_transform_interpolated()
 		camera.fov = source.fov
 		camera.near = source.near
 		camera.far = source.far
