@@ -41,6 +41,7 @@
 [ext_resource type="Script" path="res://scenes/ui/hud.gd" id="39_1vpnj"]
 
 [ext_resource type="Script" path="res://scenes/game/missing_model.gd" id="missing_404"]
+[ext_resource type="Script" path="res://scripts/game/net_players.gd" id="net_players"]
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_xv8ug"]
 sky_top_color = Color(0.32, 0.38, 0.46, 1)
 sky_horizon_color = Color(0.72, 0.62, 0.52, 1)
@@ -767,3 +768,6 @@ script = ExtResource("39_1vpnj")
 [node name="MissingModel" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.6, 0.02, -19.6)
 script = ExtResource("missing_404")
+
+[node name="NetPlayers" type="Node" parent="."]
+script = ExtResource("net_players")

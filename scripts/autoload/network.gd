@@ -1,12 +1,14 @@
 extends Node
 ## Conexión en red: crear servidor (host) o unirse a uno, con ENet.
-## El host es la PC de un jugador (D-001). En esta versión solo se conecta;
-## ver a los demás jugadores llega en la 0.1.24.
+## El host es la PC de un jugador (D-001). El host lleva la lista de
+## jugadores (nombre y si ya cargó el mapa) y la reparte a todos (D-029).
 
 signal hosted
 signal joined
 signal join_failed(reason: String)
 signal left
+## La lista de jugadores cambió (alguien entró, salió o terminó de cargar).
+signal roster_changed
 
 const DEFAULT_PORT := 7777
 const MAX_PLAYERS := 8
@@ -21,12 +23,16 @@ var state: State = State.OFFLINE
 ## Dirección a la que se está conectando o conectado (host:puerto).
 var address := ""
 var _timeout := 0.0
+## Jugadores conectados: id de red -> {"name": String, "ready": bool}.
+## "ready" es true cuando ese jugador ya está en el mapa.
+var players := {}
 
 
 func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(_on_failed.bind("No se pudo conectar con el servidor."))
 	multiplayer.server_disconnected.connect(_on_server_lost)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
 
 func _notification(what: int) -> void:
@@ -54,6 +60,8 @@ func host(port: int = DEFAULT_PORT) -> String:
 	multiplayer.multiplayer_peer = peer
 	state = State.HOSTING
 	address = "0.0.0.0:%d" % port
+	players = {1: {"name": Settings.player_name, "ready": false}}
+	roster_changed.emit()
 	print("[red] Servidor abierto en el puerto %d como %s" % [port, Settings.player_name])
 	hosted.emit()
 	return ""
@@ -85,6 +93,9 @@ func leave(to_menu := true) -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	state = State.OFFLINE
 	address = ""
+	if not players.is_empty():
+		players = {}
+		roster_changed.emit()
 	if was_online:
 		left.emit()
 	if to_menu:
@@ -93,6 +104,35 @@ func leave(to_menu := true) -> void:
 
 func is_online() -> bool:
 	return state == State.HOSTING or state == State.CONNECTED
+
+
+## Id de red de este PC (1 si es el host o si se juega sin red).
+func my_id() -> int:
+	return multiplayer.get_unique_id()
+
+
+## Nombre de un jugador conectado.
+func player_name(id: int) -> String:
+	return players.get(id, {}).get("name", "Jugador")
+
+
+## Los demás jugadores que ya están en el mapa (a quienes mandar el estado).
+func peers_in_game() -> Array[int]:
+	var result: Array[int] = []
+	var me := my_id()
+	for id: int in players:
+		if id != me and players[id].get("ready", false):
+			result.append(id)
+	return result
+
+
+## Avisa que este PC ya cargó el mapa y puede recibir a los demás.
+func mark_ready() -> void:
+	if state == State.HOSTING:
+		players[1]["ready"] = true
+		_broadcast_roster()
+	elif state == State.CONNECTED:
+		_set_ready.rpc_id(1)
 
 
 ## Texto corto para el HUD.
@@ -142,6 +182,7 @@ func _on_connected() -> void:
 		return
 	state = State.CONNECTED
 	print("[red] Conectado a %s como %s" % [address, Settings.player_name])
+	_register.rpc_id(1, Settings.player_name)
 	joined.emit()
 
 
@@ -155,3 +196,57 @@ func _on_failed(reason: String) -> void:
 func _on_server_lost() -> void:
 	print("[red] Se perdió la conexión con el servidor")
 	leave(true)
+
+
+func _on_peer_disconnected(id: int) -> void:
+	if state == State.HOSTING and players.has(id):
+		print("[red] Salió %s" % player_name(id))
+		players.erase(id)
+		_broadcast_roster()
+
+
+func _broadcast_roster() -> void:
+	roster_changed.emit()
+	_receive_roster.rpc(players)
+
+
+## Un cliente le dice al host cómo se llama.
+@rpc("any_peer", "reliable")
+func _register(name_text: String) -> void:
+	if state != State.HOSTING:
+		return
+	var id := multiplayer.get_remote_sender_id()
+	players[id] = {"name": _unique_name(Settings.clean_name(name_text), id), "ready": false}
+	print("[red] Entró %s" % players[id].name)
+	_broadcast_roster()
+
+
+## Un cliente avisa al host que ya cargó el mapa.
+@rpc("any_peer", "reliable")
+func _set_ready() -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if state != State.HOSTING or not players.has(id):
+		return
+	players[id]["ready"] = true
+	_broadcast_roster()
+
+
+## El host reparte la lista completa.
+@rpc("authority", "reliable")
+func _receive_roster(data: Dictionary) -> void:
+	players = data
+	roster_changed.emit()
+
+
+## Si el nombre ya está en uso le agrega un número: "Connie (2)".
+func _unique_name(wanted: String, id: int) -> String:
+	var taken := []
+	for other: int in players:
+		if other != id:
+			taken.append(players[other].name)
+	var result := wanted
+	var n := 2
+	while result in taken:
+		result = "%s (%d)" % [wanted, n]
+		n += 1
+	return result

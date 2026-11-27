@@ -58,6 +58,8 @@ jobs:
         run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_sound.gd
       - name: Menú principal y red
         run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_main_menu.gd
+      - name: Jugadores en red (host y cliente)
+        run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_network_players.gd
       - name: Logros
         run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_achievements.gd
       - name: Pantalla de arranque

@@ -297,6 +297,9 @@ func _other_player_positions() -> Array[Vector3]:
 	for node in get_tree().get_nodes_in_group("player"):
 		if node != self and node is Player and not (node as Player).is_dead:
 			result.append((node as Node3D).global_position)
+	for node in get_tree().get_nodes_in_group("remote_player"):
+		if not node.get("is_dead"):
+			result.append((node as Node3D).global_position)
 	return result
 
 
@@ -385,6 +388,15 @@ func add_view_punch(pitch_degrees: float, yaw_degrees: float) -> void:
 	_punch += Vector2(pitch_degrees, yaw_degrees)
 	_punch.x = minf(_punch.x, 12.0)
 	_update_head(0.0)
+
+
+## Hacia dónde mira el jugador (radianes), para mandarlo por la red.
+func get_yaw() -> float:
+	return _yaw
+
+
+func get_pitch() -> float:
+	return _pitch
 
 
 func get_camera() -> Camera3D:
