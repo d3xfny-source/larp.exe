@@ -72,9 +72,11 @@ Registro de todo lo que no hicimos nosotros: assets, herramientas y código de t
 | Menu selection click, pasos de jute, 100 CC0 SFX #2, heartbeat, picked coin, voz de computadora (cydark), lava loop | Varios | No se pudo leer la página para confirmar la licencia. |
 | PSX Subway Station (`train.blend`) | JoeTheBox | La página no indica licencia ni si se permite uso comercial, y en los comentarios el autor dice que usó texturas de textures.com que no son libres. Falta su permiso por escrito. |
 
-## Notas para la pantalla de créditos futura
+## Notas para la pantalla de créditos
 
-- Godot exige incluir su aviso de licencia (y el de sus librerías) al distribuir el juego. Se puede mostrar con `Engine.get_license_text()` y `Engine.get_copyright_info()`.
+La ventana **Créditos** del menú principal (desde la 0.1.30, D-036) lee este archivo: muestra las tablas "Equipo", "Assets de terceros" y "Herramientas y motor" (nombre, autor y la licencia hasta la primera nota), el texto entre comillas de la columna "¿Exige crédito?" cuando dice **Sí**, o sus enlaces si no hay texto, y los avisos de licencia de Godot. Al agregar un asset, escribe la licencia primero y las notas después de un paréntesis, punto y coma o coma, y el crédito pedido entre comillas.
+
+- Godot exige incluir su aviso de licencia (y el de sus librerías) al distribuir el juego. La ventana lo muestra con `Engine.get_license_text()`, `Engine.get_copyright_info()` y `Engine.get_license_info()`.
 - Los assets CC0 no exigen crédito, pero la idea es mencionarlos igual.
 - **Radint exige crédito**: su perfil de itch.io tiene que aparecer en la pantalla de créditos.
 - **Pedidos de retiro:** si un autor pide sacar un recurso, se retira en el siguiente PR. Contacto: **dexgarteam@gmail.com**.

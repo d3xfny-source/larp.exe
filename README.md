@@ -10,6 +10,16 @@ Proyecto hecho con **Godot 4.7** (se probó con 4.7.2).
 2. En el gestor de proyectos de Godot pulsa **Importar** y elige el archivo `project.godot` de esta carpeta.
 3. Pulsa **F5** (o el botón de reproducir) para jugar en el mapa de prueba.
 
+## Builds para jugar con amigos
+
+Cada merge a `main` arma el juego para Linux y Windows: en GitHub, pestaña **Actions**, workflow **Builds**, se bajan los zips desde la última ejecución (también se puede lanzar a mano con **Run workflow**). Cada zip trae un solo ejecutable y la guía [jugar con amigos](docs/jugar-con-amigos.md) (playit.gg o Tailscale, para Starlink).
+
+Para armarlas en tu PC hacen falta las plantillas de exportación de Godot 4.7.2:
+
+```
+tools/build/exportar.sh /ruta/a/godot
+```
+
 ## Controles
 
 | Tecla | Acción |
@@ -58,7 +68,7 @@ En el menú de pausa, el grupo **Mando** tiene la sensibilidad del stick, invert
 
 ## Estado actual: fase 1, moverse, mirar y disparar
 
-- Menú principal: elige tu nombre, crea un servidor (puerto 7777) o únete con la dirección del host (IP, nombre de host o dirección de playit.gg). "Practicar" abre el mapa sin red y "2 jugadores" lo abre en pantalla dividida (izquierda teclado y ratón, derecha mando). Por ahora solo se conecta; ver a los demás jugadores llega en la 0.1.24.
+- Menú principal: elige tu nombre, crea un servidor (puerto 7777) o únete con la dirección del host (IP, nombre de host o dirección de playit.gg). "Practicar" abre el mapa sin red y "2 jugadores" lo abre en pantalla dividida (izquierda teclado y ratón, derecha mando). Todos tienen que jugar con la misma versión: el host rechaza a quien tenga otra, y si el host cierra o se cae, el menú dice por qué.
 - Logros: 26 logros (4 ocultos y 9 especiales, como Konami o Rage Quit) que se guardan en tu PC y cuentan solo en partidas de Gun Game. Se ven en "Logros" del menú principal. La lista se edita en `data/achievements/logros.json`.
 - Movimiento en primera persona al estilo de los shooters de los 2000: aceleración y fricción clásicas, control en el aire con "strafe", bunny hop solo con arma cuerpo a cuerpo, salto agachado que recoge las piernas, subir escalones y noclip.
 - Mapa de prueba con escalera, rampa suave, rampa demasiado empinada, túnel bajo, bloques de parkour, un edificio y cajas que se pueden empujar.

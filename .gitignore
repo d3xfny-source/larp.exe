@@ -2,6 +2,7 @@
 .godot/
 /android/
 *.translation
-export_presets.cfg
 export/
 *.tmp
+/build/
+/data/creditos/
