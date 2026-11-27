@@ -30,6 +30,7 @@ func _run() -> void:
 	_check_bases_hidden()
 	await _check_ladders()
 	await _check_stairs()
+	_check_secret()
 
 	print("Resultado: %s" % ("todo OK" if _failures == 0 else "%d fallo(s)" % _failures))
 	quit(0 if _failures == 0 else 1)
@@ -105,6 +106,28 @@ func _check_stairs() -> void:
 	await _hold(["move_forward"], 4.0)
 	await _frames(20)
 	_check(_player.global_position.y > 3.9, "la escalera interior llega a la azotea (y = %.2f)" % _player.global_position.y)
+
+
+## El grafiti de Claude Code se usa solo de cerca, mirándolo y desde su lado.
+func _check_secret() -> void:
+	var secret := current_scene.get_node_or_null("Graffiti/ClaudeCodeSecret")
+	_check(secret != null, "está el grafiti secreto de Claude Code")
+	if secret == null:
+		return
+	var out: Vector3 = secret.global_basis.z
+	var eyes: Vector3 = secret.global_position + out * 1.5
+	_check(secret.can_use_from(eyes, -out), "se puede usar mirándolo de cerca")
+	_check(not secret.can_use_from(secret.global_position + out * 4.0, -out), "de lejos no se puede usar")
+	_check(not secret.can_use_from(eyes, out), "de espaldas no se puede usar")
+	_check(not secret.can_use_from(secret.global_position - out * 1.0, out), "desde atrás de la pared no se puede usar")
+	# Archivo de progreso aparte, para no tocar los logros reales.
+	var achievements: Node = root.get_node("Achievements")
+	achievements.save_path = "user://logros_prueba.cfg"
+	achievements.reset_progress()
+	_check(not achievements.is_unlocked("vibe_coding_larp"), "el logro empieza bloqueado")
+	secret.activate()
+	_check(achievements.is_unlocked("vibe_coding_larp"), "usarlo da el logro Vibe Coding Larp")
+	achievements.reset_progress()
 
 
 func _teleport(pos: Vector3, yaw: float) -> void:

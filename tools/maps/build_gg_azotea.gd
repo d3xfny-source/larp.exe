@@ -514,6 +514,18 @@ func _add_graffiti() -> void:
 		var height := width * tex.get_height() / tex.get_width()
 		var decal := _wall_decal(tex, to_world(item[1], item[2]), normal, width, height)
 		decal.name = String(item[0]).to_pascal_case()
+		if item[0] == "claude_code":
+			# El de Claude Code se usa: da el logro oculto "Vibe Coding Larp".
+			var secret: Node3D = load("res://scripts/game/secret_graffiti.gd").new()
+			secret.name = "ClaudeCodeSecret"
+			secret.transform = decal.transform
+			decal.transform = Transform3D.IDENTITY
+			decal.name = "Paint"
+			group.add_child(secret, true)
+			secret.owner = _root
+			secret.add_child(decal)
+			decal.owner = _root
+			continue
 		group.add_child(decal, true)
 		decal.owner = _root
 
