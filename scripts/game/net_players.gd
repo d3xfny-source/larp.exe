@@ -55,6 +55,9 @@ func _start_online() -> void:
 		player.respawn()
 	Network.mark_ready()
 	_sync_roster()
+	var mode := get_tree().get_first_node_in_group(&"game_mode")
+	if mode != null:
+		mode.request_state()
 
 
 ## El jugador remoto con ese id de red, o null.
@@ -255,7 +258,8 @@ func _on_local_died(info: DamageInfo) -> void:
 	var cause := info.cause if info != null else &""
 	var cause_name := info.cause_name if info != null else ""
 	var zone := info.zone if info != null else &"body"
-	_report_death.rpc(Network.my_id(), attacker_id, cause, cause_name, zone)
+	for id in Network.peers_in_game():
+		_report_death.rpc_id(id, Network.my_id(), attacker_id, cause, cause_name, zone)
 
 
 @rpc("any_peer", "reliable")

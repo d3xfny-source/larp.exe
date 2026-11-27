@@ -17,7 +17,7 @@ TAB  lista de jugadores
 ESC  menú de pausa y opciones
 F1  mostrar u ocultar ayuda
 F2  filtro retro
-F3  empezar o terminar el Gun Game
+F3  empezar o terminar el Gun Game (en red, solo el host)
 F5  cámara en tercera persona
 
 MANDO (DualSense / Xbox)
