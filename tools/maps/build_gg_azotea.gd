@@ -62,6 +62,7 @@ func _initialize() -> void:
 	_add_props()
 	_add_interior_floors()
 	_add_skyline()
+	_add_graffiti()
 	_add_spawn_points()
 	_add_game_mode()
 	_add_player_and_hud()
@@ -470,6 +471,71 @@ func _add_skyline() -> void:
 		mi.rotation.y = rng.randf_range(-0.3, 0.3)
 		skyline.add_child(mi, true)
 		mi.owner = _root
+
+
+# --- Grafitis -------------------------------------------------------------------
+
+const GRAFFITI_DIR := "res://assets/textures/decals/graffiti/"
+
+## Grafitis (tools/art/make_graffiti.py): nombre, punto del plano en la pared,
+## altura del centro, hacia dónde mira la pared (en el plano) y ancho en metros.
+const GRAFFITI := [
+	["godot_logo", Vector2(17.5, 14), 3.0, Vector2(0, 1), 1.6],
+	["larp_logo", Vector2(31.5, 33), 1.0, Vector2(0, 1), 1.6],
+	["larp_logo", Vector2(40, 15.1), 1.3, Vector2(0, 1), 1.5],
+	["larp_logo", Vector2(47.8, 34), 0.6, Vector2(-1, 0), 1.1],
+	["claude_code", Vector2(47, 1), 7.2, Vector2(0, 1), 1.6],
+	["muerte", Vector2(11, 45), 2.0, Vector2(1, 0), 3.6],
+	["penis", Vector2(26, 3), 1.5, Vector2(1, 0), 1.0],
+	["dexgar", Vector2(30, 32), 3.2, Vector2(0, 1), 2.8],
+	["soy_claude", Vector2(46.5, 6), 5.0, Vector2(0, 1), 2.0],
+	["fuck_police", Vector2(34, 55), 1.8, Vector2(-1, 0), 3.2],
+	["habibi", Vector2(20, 44.9), 1.3, Vector2(0, -1), 1.8],
+	["mbape", Vector2(59, 24), 2.4, Vector2(-1, 0), 3.2],
+	["siuuu", Vector2(1, 30), 2.6, Vector2(1, 0), 8.0],
+	["mo_money", Vector2(42, 46.3), 2.0, Vector2(0, 1), 2.6],
+	["ofendiendo", Vector2(41.5, 12), 3.0, Vector2(0, 1), 3.0],
+	["pezo", Vector2(18.75, 48), 3.1, Vector2(0, -1), 3.4],
+	["tony_mostasa", Vector2(49, 15), 2.0, Vector2(-1, 0), 3.4],
+	["satanass", Vector2(50, 44), 1.6, Vector2(-1, 0), 2.0],
+	["dino_inodoro", Vector2(10, 16), 2.0, Vector2(1, 0), 3.4],
+	["vice_dale", Vector2(5.5, 42), 2.6, Vector2(0, -1), 4.5],
+]
+
+
+func _add_graffiti() -> void:
+	var group := Node3D.new()
+	group.name = "Graffiti"
+	_add(group)
+	for item: Array in GRAFFITI:
+		var tex: Texture2D = load(GRAFFITI_DIR + item[0] + ".png")
+		var normal := Vector3(item[3].x, 0.0, item[3].y)
+		var width: float = item[4]
+		var height := width * tex.get_height() / tex.get_width()
+		var decal := _wall_decal(tex, to_world(item[1], item[2]), normal, width, height)
+		decal.name = String(item[0]).to_pascal_case()
+		group.add_child(decal, true)
+		decal.owner = _root
+
+
+## Lámina pegada a una pared que mira hacia `normal`, apenas despegada para
+## que no parpadee. Se usa un plano con transparencia en vez de un Decal
+## porque funciona igual en todos los renderizadores y es más barato.
+func _wall_decal(tex: Texture2D, center: Vector3, normal: Vector3, width: float, height: float) -> MeshInstance3D:
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2(width, height)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = tex
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mat.roughness = 0.85
+	mesh.material = mat
+	var quad := MeshInstance3D.new()
+	quad.mesh = mesh
+	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var x := Vector3.UP.cross(normal).normalized()
+	quad.transform = Transform3D(Basis(x, Vector3.UP, normal), center + normal * 0.012)
+	return quad
 
 
 # --- Objetos con física ---------------------------------------------------------
