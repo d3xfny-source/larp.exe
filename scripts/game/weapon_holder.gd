@@ -250,9 +250,12 @@ func _fire() -> void:
 	var cone := get_current_spread()
 	Sfx.play(self, current.fire_sound, current.fire_volume_db)
 	_impact_sound_done = false
+	var dirs := PackedVector3Array()
 	for i in current.pellets:
 		var dir := _spread_direction(basis, cone)
+		dirs.append(dir)
 		_trace(origin, dir)
+	_send_shot(origin, dirs, false, false)
 
 	_bloom += current.bloom_per_shot
 	_player.add_view_punch(current.recoil_pitch, _rng.randf_range(-current.recoil_yaw, current.recoil_yaw))
@@ -274,6 +277,10 @@ func _melee_attack(alt: bool) -> void:
 	Sfx.play(self, current.fire_sound, -2.0, 0.1)
 	_impact_sound_done = false
 	# El primer rayo que toque algo decide el golpe (primero el del centro).
+	var sweep := PackedVector3Array()
+	for offset: Vector2 in MELEE_SWEEP:
+		sweep.append((basis * Basis.from_euler(Vector3(deg_to_rad(offset.y), deg_to_rad(offset.x), 0.0)) * Vector3.FORWARD).normalized())
+	_send_shot(origin, sweep, alt, true)
 	for offset: Vector2 in MELEE_SWEEP:
 		var dir := (basis * Basis.from_euler(Vector3(deg_to_rad(offset.y), deg_to_rad(offset.x), 0.0)) * Vector3.FORWARD).normalized()
 		var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * current.melee_range)
@@ -321,10 +328,24 @@ func _trace(origin: Vector3, dir: Vector3) -> void:
 	_apply_hit(result, origin, dir, current.damage, true)
 
 
+## En red, el disparo va al host, que decide a quién le dio (D-031).
+func _send_shot(origin: Vector3, dirs: PackedVector3Array, alt: bool, melee: bool) -> void:
+	if not Network.is_online():
+		return
+	var net := get_tree().get_first_node_in_group(&"net_players")
+	if net != null:
+		net.send_shot(current.id, origin, dirs, alt, melee)
+
+
 func _apply_hit(result: Dictionary, origin: Vector3, dir: Vector3, base_damage: float, use_falloff: bool) -> void:
 	var collider := result.collider as Node
 	var point: Vector3 = result.position
 	var normal: Vector3 = result.normal
+	# A otro jugador en red solo se le ve la sangre: el daño lo decide el host.
+	if collider != null and collider.is_in_group(&"remote_player"):
+		_spawn_impact(point, normal, Color(0.7, 0.05, 0.05), null)
+		_impact_sound(point, current.reload_sound if current.is_melee() else Sfx.stream("impact_flesh"))
+		return
 	var target := Health.find_for(collider)
 	if target != null:
 		var zone := Health.zone_of(collider)

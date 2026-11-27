@@ -29,12 +29,16 @@ var _snapshots: Array = []
 @onready var body: Node3D = $Body
 @onready var _collider: CollisionShape3D = $Collider
 @onready var _name_tag: Label3D = $NameTag
+## Vida "espejo": no recibe daño aquí (lo decide el host), solo refleja si está
+## vivo o muerto para el marcador, el Gun Game y los logros.
+@onready var health: Health = $Health
 
 
 func setup(id: int, display_name: String) -> void:
 	peer_id = id
 	player_name = display_name
 	name = "Remote%d" % id
+	set_meta(&"display_name", display_name)
 	if is_node_ready():
 		_name_tag.text = display_name
 
@@ -89,11 +93,13 @@ func _apply_flags(flags: int, vel: Vector3) -> void:
 	if dead and not is_dead:
 		is_dead = true
 		body.play_death()
+		health.health = 0.0
 		_collider.disabled = true
 		_name_tag.visible = false
 	elif not dead and is_dead:
 		is_dead = false
 		body.reset()
+		health.health = health.max_health
 		_collider.disabled = false
 		_name_tag.visible = true
 	body.update_motion(vel, flags & FLAG_ON_FLOOR != 0, crouching)

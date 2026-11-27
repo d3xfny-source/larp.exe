@@ -48,6 +48,29 @@ func _run() -> void:
 		_check(rows.size() == 2 and rows[0].host and rows[1].me, "la lista muestra al host y a sí mismo")
 		await create_timer(2.5).timeout
 		Input.action_release("crouch")
+		# El host le dispara: se queda quieto hasta morir.
+		var died_by := [""]
+		player.health.died.connect(func(info: Variant) -> void:
+			died_by[0] = "%s/%s/%s" % [info.attacker.get("player_name") if info.attacker != null else "?", info.cause, info.zone])
+		var hurt := await _wait(func() -> bool: return player.health.health < 100.0, 15.0)
+		_check(hurt, "recibe daño del host")
+		var killed := await _wait(func() -> bool: return player.is_dead, 15.0)
+		_check(killed and died_by[0] == "Host/akm/head", "muere por un tiro en la cabeza del Host (%s)" % died_by[0])
+		var alive := await _wait(func() -> bool: return not player.is_dead, 8.0)
+		_check(alive, "reaparece")
+		# Ahora el cliente le dispara al host desde cerca.
+		var host_body: Node3D = net.get_remote(1)
+		player.global_position = host_body.global_position + Vector3(0, 0, -3)
+		player.velocity = Vector3.ZERO
+		await create_timer(1.0).timeout
+		var hits := [0]
+		player.weapons.hit.connect(func(_t: Variant, _a: float, _i: Variant) -> void: hits[0] += 1)
+		var eye: Vector3 = player.global_position + Vector3(0, 1.2, 0)
+		var chest: Vector3 = host_body.global_position + Vector3(0, 0.9, 0)
+		net.send_shot(&"usp", eye, PackedVector3Array([(chest - eye).normalized()]), false, false)
+		var confirmed := await _wait(func() -> bool: return hits[0] == 1, 5.0)
+		_check(confirmed, "su tiro al host cuenta y el host lo confirma")
+		await create_timer(1.0).timeout
 	var file := FileAccess.open(RESULT, FileAccess.WRITE)
 	file.store_string("\n".join(_lines))
 	file.close()
