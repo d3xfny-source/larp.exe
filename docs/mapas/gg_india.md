@@ -28,7 +28,16 @@ Segundo mapa de Dexgar's Classic Gun Game hecho a mano, pensado para **1v1 y 2v2
 
 ## Altar hundido
 
-Pedido de Connie (2026-11-27) con fotos de referencia: bajo el pabellón, en el bloque noreste, hay un cuarto medio metro más abajo que el suelo, con una puerta desde la sala. Tiene un altar de la Santa Muerte con modelos propios: respaldo con arco ojival y columnas plateadas, figura con manto, corona y guadaña, un cuervo sobre una lápida, dos lápidas "RIP", tres calaveras apiladas y velas.
+Pedido de Connie (2026-11-27) con fotos de referencia: bajo el pabellón, en el bloque noreste, hay un cuarto medio metro más abajo que el suelo, con una puerta desde la sala.
+
+El altar es un modelo propio (`assets/models/altar/altar_santa_muerte.scn`, unos 21 000 triángulos en 8 mallas), armado por código con `tools/art/build_altar_santa_muerte.gd` siguiendo la foto de Connie y la iconografía de la Santa Muerte:
+
+- Nicho negro con arco ojival, borde plateado con remaches, adorno calado y placa "RIP", sobre una base plateada martillada con cuatro columnas caladas.
+- La Santa Muerte de pie: manto y capucha negros con pliegues, calavera, corona plateada con un rubí, guadaña en la mano derecha, globo en la izquierda y balanza colgando del cordón.
+- Un cuervo sobre una lápida gris con cruz, calavera y "RIP", y otra lápida negra con punta ojival, un fantasma y "RIP".
+- Tres calaveras apiladas que se tapan la boca, los oídos y los ojos, una daga clavada y velas negras y blancas.
+
+Para cambiarlo se edita el script y se corre `godot --headless --script tools/art/build_altar_santa_muerte.gd`. La primera vez hay que importar las texturas (`--import`) y correrlo de nuevo.
 
 Sobre el altar hay un **cuaderno abierto**. Mirándolo de cerca y apretando usar (E) se abre en pantalla con la oración escrita a mano (`scripts/game/altar_notebook.gd`); se cierra con E, Esc o alejándose:
 

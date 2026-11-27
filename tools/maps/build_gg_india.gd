@@ -345,7 +345,7 @@ func _add_passages_and_altar_room() -> void:
 		_vault(_world, "PassageVault", r.get_center(), r.size.x, r.size.y * 0.5, 1.2, true, stucco)
 	_block(_world, "HallPillar", HALL_PILLAR, 0.0, PASSAGE_H, _wtex("brick_white", Color(0.95, 0.82, 0.62), 1.5))
 	# Cuarto del altar: medio metro hundido, se entra desde la sala.
-	var plaster := _wtex("stucco_beige", Color(0.55, 0.52, 0.5), 2.0)
+	var plaster := _wtex("stucco_beige", Color(0.78, 0.78, 0.78), 2.0)
 	_block(_world, "AltarRoom", ALTAR_ROOM, ALTAR_FLOOR, PASSAGE_H, plaster, CSGShape3D.OPERATION_SUBTRACTION)
 	_block(_world, "AltarDoor", ALTAR_DOOR, 0.0, 2.0, plaster, CSGShape3D.OPERATION_SUBTRACTION)
 	_block(_world, "AltarStep", Rect2(ALTAR_ROOM.position.x, ALTAR_DOOR.position.y, 0.3, ALTAR_DOOR.size.y), ALTAR_FLOOR, ALTAR_FLOOR * 0.5, plaster)
@@ -479,80 +479,27 @@ func _wall_decal(tex: Texture2D, center: Vector3, normal: Vector3, width: float,
 # --- Altar hundido -------------------------------------------------------------------------
 
 ## Altar de la Santa Muerte en el cuarto hundido bajo el pabellón (pedido de
-## Connie con fotos de referencia, 2026-11-27). Modelos propios con figuras
-## simples: respaldo con arco ojival y columnas plateadas, figura con manto,
-## calavera, corona y guadaña, cuervo sobre una lápida, dos lápidas "RIP",
-## tres calaveras apiladas, velas y un cuaderno abierto con la oración, que
-## se lee con "usar" (scripts/game/altar_notebook.gd).
+## Connie con fotos de referencia, 2026-11-27). El modelo es propio y se arma
+## con tools/art/build_altar_santa_muerte.gd; aquí se pone sobre la mesa,
+## con el cuaderno de la oración, que se lee con "usar"
+## (scripts/game/altar_notebook.gd), y una luz de velas.
 func _add_altar() -> void:
 	var altar := Node3D.new()
 	altar.name = "Altar"
 	_add(altar)
 	var top := 0.35
-	var black := _paint(Color(0.05, 0.05, 0.06))
-	var bone := _paint(Color(0.86, 0.83, 0.74))
-	var silver := _paint(Color(0.7, 0.7, 0.72))
-	silver.metallic = 0.85
-	silver.roughness = 0.35
-	var grey := _paint(Color(0.32, 0.32, 0.34))
-	var white := _paint(Color(0.95, 0.95, 0.93))
-
-	# Respaldo con arco ojival y dos columnas plateadas.
-	var back_x := 23.62
-	_prim(altar, _box(Vector3(0.04, 1.2, 1.05)), Vector2(back_x, 12.0), top + 0.6, grey)
-	for side: float in [-1.0, 1.0]:
-		var arch := _prim(altar, _box(Vector3(0.04, 0.08, 0.75)), Vector2(back_x - 0.01, 12.0 + side * 0.25), top + 1.38, silver)
-		arch.rotation.x = side * 0.62
-		_prim(altar, _cone(0.045, 0.045, 1.15), Vector2(back_x - 0.06, 12.0 + side * 0.47), top + 0.58, silver)
-	_prim(altar, _box(Vector3(0.12, 0.08, 1.1)), Vector2(back_x - 0.06, 12.0), top + 0.04, silver)
-
-	# Santa Muerte: manto negro, calavera, corona y guadaña.
-	var fig := Vector2(23.35, 12.0)
-	_prim(altar, _cone(0.06, 0.2, 0.85), fig, top + 0.43, black)
-	_prim(altar, _cone(0.07, 0.12, 0.25), fig, top + 0.92, black)
-	_prim(altar, _sphere(0.085), fig + Vector2(-0.03, 0), top + 0.95, bone)
-	_prim(altar, _cone(0.075, 0.065, 0.06), fig, top + 1.08, silver)
-	_prim(altar, _cone(0.012, 0.012, 1.25), fig + Vector2(-0.12, -0.17), top + 0.62, silver)
-	var blade := _prim(altar, _box(Vector3(0.3, 0.025, 0.06)), fig + Vector2(-0.2, -0.17), top + 1.22, silver)
-	blade.rotation.z = -0.35
-
-	# Lápidas "RIP" a los lados; un cuervo sobre la de la izquierda.
-	for y: float in [11.05, 12.95]:
-		_prim(altar, _box(Vector3(0.07, 0.3, 0.24)), Vector2(23.3, y), top + 0.15, grey)
-		var cap := _prim(altar, _cone(0.12, 0.12, 0.07), Vector2(23.3, y), top + 0.3, grey)
-		cap.rotation.z = PI * 0.5
-		var rip := Label3D.new()
-		rip.text = "RIP"
-		rip.font_size = 32
-		rip.pixel_size = 0.0025
-		rip.modulate = Color(0.85, 0.85, 0.82)
-		rip.outline_size = 0
-		rip.position = to_world(Vector2(23.26, y), top + 0.14)
-		rip.rotation.y = -PI * 0.5
-		altar.add_child(rip)
-		rip.owner = _root
-	var crow := Vector2(23.3, 11.05)
-	_prim(altar, _sphere(0.07), crow, top + 0.42, black)
-	_prim(altar, _sphere(0.045), crow + Vector2(-0.05, 0), top + 0.52, black)
-	var beak := _prim(altar, _cone(0.0, 0.015, 0.05), crow + Vector2(-0.1, 0), top + 0.52, grey)
-	beak.rotation.z = PI * 0.5
-
-	# Tres calaveras apiladas al frente.
-	for i in 3:
-		_prim(altar, _sphere(0.075), Vector2(23.15, 12.0), top + 0.075 + i * 0.13, bone)
-
-	# Velas.
-	var flame := StandardMaterial3D.new()
-	flame.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	flame.albedo_color = Color(1.0, 0.75, 0.3)
-	for at: Vector2 in [Vector2(23.15, 10.9), Vector2(23.5, 11.45), Vector2(23.5, 12.6), Vector2(23.15, 13.1)]:
-		_prim(altar, _cone(0.022, 0.022, 0.16), at, top + 0.08, white)
-		_prim(altar, _cone(0.0, 0.011, 0.03), at, top + 0.18, flame)
+	# El modelo mira hacia +Z: se gira para que mire al oeste, a la puerta.
+	var model: Node3D = load("res://assets/models/altar/altar_santa_muerte.scn").instantiate()
+	model.name = "Model"
+	model.position = to_world(Vector2(23.35, 12.0), top)
+	model.rotation.y = -PI * 0.5
+	altar.add_child(model)
+	model.owner = _root
 
 	# Cuaderno abierto con la oración.
 	var notebook: Node3D = load("res://scripts/game/altar_notebook.gd").new()
 	notebook.name = "Notebook"
-	notebook.position = to_world(Vector2(23.2, 11.5), top + 0.02)
+	notebook.position = to_world(Vector2(23.19, 11.55), top + 0.02)
 	notebook.rotation.y = -PI * 0.5
 	altar.add_child(notebook)
 	notebook.owner = _root
@@ -584,22 +531,12 @@ func _add_altar() -> void:
 
 	var light := OmniLight3D.new()
 	light.name = "AltarLight"
-	light.light_color = Color(1.0, 0.68, 0.4)
+	light.light_color = Color(1.0, 0.82, 0.62)
 	light.light_energy = 1.4
 	light.omni_range = 3.5
 	light.position = to_world(Vector2(22.7, 12.0), 1.4)
 	altar.add_child(light)
 	light.owner = _root
-
-
-func _prim(parent: Node, mesh: Mesh, at: Vector2, h: float, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = mat
-	mi.position = to_world(at, h)
-	parent.add_child(mi, true)
-	mi.owner = _root
-	return mi
 
 
 static func _cone(top: float, bottom: float, height: float) -> CylinderMesh:
@@ -609,15 +546,6 @@ static func _cone(top: float, bottom: float, height: float) -> CylinderMesh:
 	m.height = height
 	m.radial_segments = 12
 	m.rings = 1
-	return m
-
-
-static func _sphere(r: float) -> SphereMesh:
-	var m := SphereMesh.new()
-	m.radius = r
-	m.height = r * 2.0
-	m.radial_segments = 12
-	m.rings = 6
 	return m
 
 
