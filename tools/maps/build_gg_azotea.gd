@@ -31,7 +31,7 @@ const PERIMETER_H := 10.0
 ## Apariciones FFA de la mitad oeste/norte (la otra mitad es la copia girada).
 const FFA_SPAWNS := [
 	Vector2(4, 22), Vector2(6, 30), Vector2(4, 38), Vector2(14, 10),
-	Vector2(30, 3), Vector2(20, 16.2), Vector2(38, 6), Vector2(17, 40),
+	Vector2(30, 3), Vector2(20, 16.2), Vector2(38.5, 9.5), Vector2(17, 40),
 ]
 ## Apariciones de Rojo (oeste). Azul es la copia girada.
 const RED_SPAWNS := [
@@ -63,6 +63,7 @@ func _initialize() -> void:
 	_add_interior_floors()
 	_add_skyline()
 	_add_graffiti()
+	_add_altar()
 	_add_spawn_points()
 	_add_game_mode()
 	_add_player_and_hud()
@@ -249,6 +250,11 @@ func _white_building(group_name: String, rotated: bool, mat: Material) -> void:
 	_block(g, "WindowSouth", _r(Rect2(40, 11.5, 2.5, 1), rotated), 1.1, 2.1, mat, sub)
 	_block(g, "UpperDeck", _r(Rect2(42, 1, 7, 5), rotated), ROOF, UPPER_DECK, mat)
 	_block(g, "Parapet", _r(Rect2(34, 11.75, 15, 0.25), rotated), ROOF, ROOF + 0.6, mat)
+	# Cuarto escondido en la esquina (al sur está el altar; al norte, una
+	# bodega con cajas). Solo se entra agachado por una ventila desde el pasaje.
+	_block(g, "SecretWallE", _r(Rect2(38.85, 1.3, 0.3, 6.0), rotated), 0.0, ROOF - ROOF_SLAB, mat)
+	_block(g, "SecretWallS", _r(Rect2(34.3, 7.0, 4.85, 0.3), rotated), 0.0, ROOF - ROOF_SLAB, mat)
+	_block(g, "Vent", _r(Rect2(33.6, 3.5, 1.0, 1.0), rotated), 0.0, 0.85, mat, sub)
 	var tank := CSGCylinder3D.new()
 	tank.name = "WaterTank"
 	tank.radius = 1.0
@@ -485,7 +491,7 @@ const GRAFFITI := [
 	["larp_logo", Vector2(40, 15.1), 1.3, Vector2(0, 1), 1.5],
 	["larp_logo", Vector2(47.8, 34), 0.6, Vector2(-1, 0), 1.1],
 	["claude_code", Vector2(47, 1), 7.2, Vector2(0, 1), 1.6],
-	["muerte", Vector2(11, 45), 2.0, Vector2(1, 0), 3.6],
+	["muerte", Vector2(26, 56.2), 2.3, Vector2(1, 0), 3.6],
 	["penis", Vector2(26, 3), 1.5, Vector2(1, 0), 1.0],
 	["dexgar", Vector2(30, 32), 3.2, Vector2(0, 1), 2.8],
 	["soy_claude", Vector2(46.5, 6), 5.0, Vector2(0, 1), 2.0],
@@ -548,6 +554,144 @@ func _wall_decal(tex: Texture2D, center: Vector3, normal: Vector3, width: float,
 	var x := Vector3.UP.cross(normal).normalized()
 	quad.transform = Transform3D(Basis(x, Vector3.UP, normal), center + normal * 0.012)
 	return quad
+
+
+# --- Altar escondido -------------------------------------------------------------
+
+## Altar de la Santa Muerte en el cuarto escondido de la bodega blanca del sur
+## (plano x 21-25,7, y 53-58,7). Modelos propios hechos con figuras simples,
+## en el estilo de la época Source: figura con manto negro, corona y globo,
+## ángel con alas, mesa con mantel, copas y vasos, velas, búho a los pies,
+## focos y una ventana con rejas.
+func _add_altar() -> void:
+	var altar := Node3D.new()
+	altar.name = "Altar"
+	_add(altar)
+	# Mesa y mantel (con colisión).
+	var wood := _wtex("wood_dark", Color(0.7, 0.55, 0.45), 1.0)
+	var cloth := _paint(Color(0.92, 0.9, 0.84))
+	var g := _group("AltarTable")
+	_block(g, "Table", Rect2(21.2, 54.4, 0.9, 3.2), 0.0, 0.85, wood)
+	_block(g, "Cloth", Rect2(21.18, 54.35, 0.96, 3.3), 0.6, 0.87, cloth)
+	_block(g, "Step", Rect2(21.2, 55.3, 0.5, 1.4), 0.87, 1.15, cloth)
+	var table_top := 0.87
+
+	var black := _paint(Color(0.05, 0.05, 0.06))
+	var bone := _paint(Color(0.9, 0.87, 0.78))
+	var gold := _paint(Color(0.85, 0.65, 0.2))
+	gold.metallic = 0.8
+	var blue := _paint(Color(0.15, 0.35, 0.7))
+	var white := _paint(Color(0.95, 0.95, 0.97))
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.8, 0.9, 1.0, 0.35)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.roughness = 0.05
+	var brown := _paint(Color(0.42, 0.3, 0.2))
+	var yellow := _paint(Color(1.0, 0.8, 0.1))
+
+	# Santa Muerte: manto negro, calavera, corona dorada y globo azul.
+	var base := Vector2(21.45, 56.0)
+	var y0 := table_top + 0.28
+	_prim(altar, _cone(0.05, 0.3, 1.1), base, y0 + 0.55, black)
+	_prim(altar, _sphere(0.12), base, y0 + 1.18, bone)
+	_prim(altar, _cone(0.06, 0.13, 0.3), base + Vector2(0.03, 0), y0 + 1.1, black)  # capucha
+	_prim(altar, _cone(0.11, 0.09, 0.08), base, y0 + 1.34, gold)
+	for i in 5:
+		var a := TAU * i / 5.0
+		_prim(altar, _cone(0.0, 0.02, 0.08), base + Vector2(cos(a), sin(a)) * 0.09, y0 + 1.42, gold)
+	_prim(altar, _sphere(0.08), base + Vector2(0.22, 0), y0 + 0.78, blue)
+	_prim(altar, _sphere(0.035), base + Vector2(0.22, 0), y0 + 0.88, gold)
+
+	# Ángel con alas.
+	var angel := Vector2(21.5, 54.85)
+	_prim(altar, _cone(0.04, 0.17, 0.6), angel, table_top + 0.3, white)
+	_prim(altar, _sphere(0.07), angel, table_top + 0.68, bone)
+	for side: float in [-1.0, 1.0]:
+		var wing := _prim(altar, _box(Vector3(0.03, 0.35, 0.22)), angel + Vector2(-0.06, side * 0.14), table_top + 0.55, white)
+		wing.rotation.x = side * 0.45
+
+	# Copas y vasos.
+	for i in 6:
+		var at := Vector2(21.85, 54.7 + i * 0.5)
+		if i == 2 or i == 3:
+			continue
+		if i % 2 == 0:
+			_prim(altar, _cone(0.04, 0.03, 0.12), at, table_top + 0.06, glass)
+		else:
+			_prim(altar, _cone(0.05, 0.015, 0.08), at, table_top + 0.16, glass)
+			_prim(altar, _cone(0.005, 0.005, 0.1), at, table_top + 0.06, glass)
+	# Velas con llama que brilla.
+	var flame := StandardMaterial3D.new()
+	flame.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flame.albedo_color = Color(1.0, 0.75, 0.3)
+	for at: Vector2 in [Vector2(21.9, 55.4), Vector2(21.9, 56.6), Vector2(21.4, 57.3), Vector2(21.4, 54.4)]:
+		_prim(altar, _cone(0.025, 0.025, 0.18), at, table_top + 0.09, white)
+		_prim(altar, _cone(0.0, 0.012, 0.035), at, table_top + 0.2, flame)
+
+	# Búho a los pies del altar.
+	var owl := Vector2(22.45, 56.0)
+	_prim(altar, _sphere(0.16), owl, 0.16, brown)
+	_prim(altar, _sphere(0.11), owl, 0.38, brown)
+	for side: float in [-1.0, 1.0]:
+		_prim(altar, _sphere(0.035), owl + Vector2(0.09, side * 0.045), 0.4, yellow)
+		_prim(altar, _cone(0.0, 0.03, 0.08), owl + Vector2(0.0, side * 0.07), 0.5, brown)
+
+	# Focos en la pared y ventana con rejas en el muro sur.
+	var bulb := StandardMaterial3D.new()
+	bulb.emission_enabled = true
+	bulb.emission = Color(1.0, 0.85, 0.6)
+	bulb.emission_energy_multiplier = 3.0
+	for at: Vector2 in [Vector2(21.25, 55.0), Vector2(21.25, 57.0)]:
+		_prim(altar, _sphere(0.06), at, 2.6, bulb)
+	var dark := _paint(Color(0.08, 0.09, 0.12))
+	_prim(altar, _box(Vector3(1.4, 1.0, 0.04)), Vector2(23.6, 58.68), 1.8, dark)
+	for i in 6:
+		_prim(altar, _box(Vector3(0.03, 1.0, 0.03)), Vector2(23.0 + i * 0.24, 58.64), 1.8, black)
+
+	# Luz cálida del cuarto (sin sombras, barata).
+	var light := OmniLight3D.new()
+	light.name = "AltarLight"
+	light.light_color = Color(1.0, 0.7, 0.45)
+	light.light_energy = 1.6
+	light.omni_range = 4.5
+	light.position = to_world(Vector2(22.6, 56.0), 2.3)
+	altar.add_child(light)
+	light.owner = _root
+
+
+func _prim(parent: Node, mesh: Mesh, at: Vector2, h: float, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = to_world(at, h)
+	parent.add_child(mi, true)
+	mi.owner = _root
+	return mi
+
+
+static func _cone(top: float, bottom: float, height: float) -> CylinderMesh:
+	var m := CylinderMesh.new()
+	m.top_radius = top
+	m.bottom_radius = bottom
+	m.height = height
+	m.radial_segments = 12
+	m.rings = 1
+	return m
+
+
+static func _sphere(r: float) -> SphereMesh:
+	var m := SphereMesh.new()
+	m.radius = r
+	m.height = r * 2.0
+	m.radial_segments = 12
+	m.rings = 6
+	return m
+
+
+static func _box(size: Vector3) -> BoxMesh:
+	var m := BoxMesh.new()
+	m.size = size
+	return m
 
 
 # --- Objetos con física ---------------------------------------------------------

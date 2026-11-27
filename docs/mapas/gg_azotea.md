@@ -29,6 +29,8 @@ Primer mapa de Dexgar's Classic Gun Game hecho a mano. Trazado aprobado por Conn
 - 18 grafitis con tinta chorreando (`tools/art/make_graffiti.py`), ubicados en la lista `GRAFFITI` del generador del mapa.
 - Grafiti de Claude Code detrás del estanque de la cubierta alta (plano x 47, y 1, a 7,2 m): hay que mirarlo de cerca y apretar usar (E). La pintura brilla, saltan chispas, suena un jingle y se desbloquea el logro oculto "Vibe Coding Larp" (`scripts/game/secret_graffiti.gd`). La pista es "soy claude y me revelaré mañana", junto a la escalera que sube ahí.
 
+- Altar de la Santa Muerte en un cuarto escondido de la bodega blanca del sur (plano x 21 a 25,7, y 53 a 58,7). Se entra agachado por una ventila de 85 cm desde el pasaje sur, bajo el grafiti "NO LE TEMO ALA MUERTE…". Modelos propios hechos con figuras simples. La bodega blanca del norte tiene el mismo cuarto girado, con cajas, para que el mapa siga parejo.
+
 ## Mapa de prueba
 
 `scenes/maps/test_map.tscn` sigue en el juego como mapa oculto para probar mecánicas. Se abre lanzando el juego con `-- --mapa-prueba` (en red, todos tienen que usarlo).
@@ -41,6 +43,5 @@ Primer mapa de Dexgar's Classic Gun Game hecho a mano. Trazado aprobado por Conn
 - Easter eggs (todos los grafitis con tinta chorreando, en estilo spray):
   - Logo oficial de Godot (CC BY 4.0, Andrea Calabró) en la fachada de la bodega que da al patio.
   - Logos de LARP.EXE (andamio, contenedor norte, muro de la base azul).
-  - Altar de la Santa Muerte escondido en la bodega blanca del sur (se entra agachado por una ventila), con modelos propios.
   - Frases de Connie: "Penis", "dexgar estuvo aqui", "soy claude y me revelaré mañana", "fuck police", "habibi musulini", "kilian mbape dictador", "cristiano Ronaldo te amo siuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu", "Mo Money Call Record", "NO LE TEMO ALA MUERTE PUES ES LA QUE VA CONMIGO", "Ando tan ofendiendo k yano cé si me qoketean o me qieren tender una trampa alv", "zi tuviera un pezo por kda shaketa ke me ago ya tubiera mi kuarenta i zinco bañanda en oro con mi nombre en la kazhaz".
   - Pedidos de Connie del 2026-11-27, dibujados por nosotros (sin copiar las imágenes de referencia): "pensando en hacer puro dinero aunque lo único que haga en el día sea pajiame. ATT: Tony Mostasa"; un diablito rojo propio con "del infierno que tú hablas, soy el satanass"; un dinosaurio sentado en un inodoro con un volcán atrás; y una referencia a Vice City de GTA 6 ("VICE DALE" con palmeras y atardecer en rosa y celeste, sin logos de Rockstar).

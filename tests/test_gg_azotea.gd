@@ -31,6 +31,7 @@ func _run() -> void:
 	await _check_ladders()
 	await _check_stairs()
 	_check_secret()
+	await _check_vent()
 
 	print("Resultado: %s" % ("todo OK" if _failures == 0 else "%d fallo(s)" % _failures))
 	quit(0 if _failures == 0 else 1)
@@ -128,6 +129,22 @@ func _check_secret() -> void:
 	secret.activate()
 	_check(achievements.is_unlocked("vibe_coding_larp"), "usarlo da el logro Vibe Coding Larp")
 	achievements.reset_progress()
+
+
+## Al cuarto del altar se entra agachado por la ventila desde el pasaje sur.
+func _check_vent() -> void:
+	# Plano (27, 56), mirando al oeste.
+	_teleport(Vector3(27.0 - 30.0, 0.05, 56.0 - 30.0), PI * 0.5)
+	await _frames(10)
+	await _hold(["move_forward"], 1.5)
+	_check(_player.global_position.x > 25.9 - 30.0, "de pie no se cabe por la ventila")
+	_teleport(Vector3(27.0 - 30.0, 0.05, 56.0 - 30.0), PI * 0.5)
+	await _frames(10)
+	Input.action_press("crouch")
+	await _frames(20)
+	await _hold(["move_forward"], 3.0)
+	Input.action_release("crouch")
+	_check(_player.global_position.x < 25.0 - 30.0, "agachado se entra al cuarto del altar (x = %.2f)" % (_player.global_position.x + 30.0))
 
 
 func _teleport(pos: Vector3, yaw: float) -> void:
