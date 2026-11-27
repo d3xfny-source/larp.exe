@@ -13,6 +13,8 @@ const STEP_LENGTH := 1.7
 const STEP_MIN_SPEED := 1.5
 ## Velocidad de caída (m/s) a partir de la que suena el aterrizaje.
 const LAND_SOUND_SPEED := 4.0
+## Dónde va la cámara en tercera persona, respecto a los ojos (atrás y a la derecha).
+const THIRD_PERSON_OFFSET := Vector3(0.45, 0.2, 2.4)
 
 @export_group("Velocidades")
 ## Velocidad al caminar normal (m/s).
@@ -82,6 +84,8 @@ const LAND_SOUND_SPEED := 4.0
 var is_crouching := false
 var noclip := false
 var is_dead := false
+## Cámara detrás del jugador (F5), para ver el cuerpo y sus animaciones.
+var third_person := false
 ## Multiplicador de velocidad del arma en mano (lo pone WeaponHolder).
 var weapon_speed_factor := 1.0
 ## Última causa de muerte, para el HUD.
@@ -107,6 +111,7 @@ var _step_distance := 0.0
 @onready var _camera: Camera3D = $Head/Camera
 @onready var health: Health = $Health
 @onready var weapons: WeaponHolder = $Head/Camera/Weapons
+@onready var avatar: PlayerBody = $Body
 
 
 func _ready() -> void:
@@ -128,6 +133,7 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	Settings.changed.connect(_apply_settings)
 	_apply_settings()
+	avatar.set_shadow_only(true)
 	_update_head(0.0)
 
 
@@ -143,6 +149,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pitch = clampf(_pitch - motion.relative.y * sensitivity, deg_to_rad(-89.0), deg_to_rad(89.0))
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_pressed("third_person"):
+		set_third_person(not third_person)
 	elif event.is_action_pressed("noclip"):
 		set_noclip(not noclip)
 	elif event.is_action_pressed("respawn"):
@@ -209,6 +217,22 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_update_head(delta)
+	_update_body()
+
+
+## Cambia entre primera y tercera persona. En tercera se ve el cuerpo y se
+## esconden las armas en primera persona.
+func set_third_person(enabled: bool) -> void:
+	third_person = enabled
+	avatar.set_shadow_only(not enabled)
+	weapons.visible = not enabled
+	if not enabled:
+		_camera.position = Vector3.ZERO
+
+
+func _update_body() -> void:
+	avatar.rotation.y = _yaw
+	avatar.update_motion(velocity, is_on_floor() and not noclip, is_crouching)
 
 
 ## Velocidad horizontal actual en m/s.
@@ -231,6 +255,7 @@ func set_noclip(enabled: bool) -> void:
 ## jugadores) o, si el mapa no tiene, en el punto de inicio.
 func respawn() -> void:
 	is_dead = false
+	avatar.reset()
 	_respawn_timer = 0.0
 	health.revive()
 	set_noclip(false)
@@ -331,6 +356,7 @@ func _on_died(info: DamageInfo) -> void:
 	Settings.vibrate(0.6, 1.0, 0.45)
 	is_dead = true
 	last_death = info
+	avatar.play_death()
 	_respawn_timer = respawn_delay
 	_jump_buffer = 0.0
 	if noclip:
@@ -564,6 +590,22 @@ func _update_head(delta: float) -> void:
 	var roll := deg_to_rad(35.0) if is_dead else 0.0
 	var pitch := clampf(_pitch + deg_to_rad(_punch.x), deg_to_rad(-89.0), deg_to_rad(89.0))
 	_camera.rotation = Vector3(pitch, 0.0, lerp_angle(_camera.rotation.z, roll, minf(delta * 8.0, 1.0)))
+	if third_person:
+		_place_third_person_camera(pitch)
+
+
+## Pone la cámara detrás del jugador, girando con la mirada, y la acerca si
+## choca con una pared.
+func _place_third_person_camera(pitch: float) -> void:
+	var offset := Basis(Vector3.RIGHT, pitch) * THIRD_PERSON_OFFSET
+	var from := _head.global_position
+	var to := _head.global_transform * offset
+	var query := PhysicsRayQueryParameters3D.create(from, to, collision_mask, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		var distance := maxf(from.distance_to(hit.position) - 0.2, 0.3)
+		offset = offset.normalized() * distance
+	_camera.position = offset
 
 
 func _apply_settings() -> void:

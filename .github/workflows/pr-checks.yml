@@ -50,6 +50,8 @@ jobs:
         run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_gun_game.gd
       - name: Pruebas del mando
         run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_gamepad.gd
+      - name: Cuerpo y animaciones del jugador
+        run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_player_body.gd
       - name: Pruebas del HUD
         run: timeout 300 "$RUNNER_TEMP/godot" --headless --script tests/test_hud.gd
       - name: Pruebas de sonido

@@ -123,7 +123,7 @@ Lo más urgente es el modelo de jugador y el logo, porque la etapa C (red) neces
 | --- | --- | --- | --- |
 | Logo e ícono de LARP.EXE | Menú principal, ejecutable, Itch.io, Discord | C1 | **Hecho en 0.1.22** (`assets/branding/`, D-027) |
 | Fondo del menú principal | Pantalla de crear servidor o unirse | C1 | **Hecho en 0.1.22** (captura del mapa en duotono, D-027) |
-| Modelo de jugador con animaciones (quieto, caminar, correr, agacharse, saltar, morir) | Ver a los demás jugadores | C2 | Characters PSX y Extras; si no, Quaternius o Kenney |
+| Modelo de jugador con animaciones (quieto, caminar, correr, agacharse, saltar, morir) | Ver a los demás jugadores | C2 | **Hecho en 0.1.23**: Character_07 de Characters PSX con animaciones propias (`assets/models/characters/character_07/`, D-028). Se pueden cambiar por las de Quaternius más adelante |
 | Variantes de equipo (rojo y azul) | Red vs Blue | Después de C | Tinte del mismo modelo |
 | Íconos de armas | Registro de bajas y HUD | C4 | Dibujados por nosotros a partir de los modelos |
 | Texturas de mapa reales (concreto, ladrillo, metal, madera, asfalto) | Primer mapa de Gun Game | D | ambientCG, Poly Haven, reducidas a 256 – 512 px |
