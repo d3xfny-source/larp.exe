@@ -28,6 +28,10 @@ static func play(owner: Node, sound: Variant, volume_db := 0.0, pitch_jitter := 
 	var audio := stream(sound)
 	if audio == null or owner == null or not owner.is_inside_tree():
 		return null
+	# Los sonidos de un bot se oyen desde donde está (D-043).
+	if _is_bot(owner):
+		play_at(owner, audio, (owner as Node3D).global_position if owner is Node3D else Vector3.ZERO, volume_db, pitch_jitter)
+		return null
 	var player := AudioStreamPlayer.new()
 	player.stream = audio
 	player.volume_db = volume_db
@@ -64,3 +68,14 @@ static func play_at(owner: Node, sound: Variant, position: Vector3, volume_db :=
 ## Uno al azar de una serie numerada: pick("step", 4) -> "step_1".."step_4".
 static func pick(base: String, count: int) -> String:
 	return "%s_%d" % [base, _rng.randi_range(1, count)]
+
+
+static func _is_bot(owner: Node) -> bool:
+	var node := owner
+	for i in 4:
+		if node == null:
+			return false
+		if node.get("brain") != null:
+			return true
+		node = node.get_parent()
+	return false

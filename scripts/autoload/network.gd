@@ -42,6 +42,11 @@ const PEER_TIMEOUT_MS := 8000
 const CLOSE_GRACE := 0.5
 ## Segundos que el host espera antes de cortar a un cliente rechazado.
 const REJECT_GRACE := 1.0
+## Bots (D-043): sus ids de red empiezan aquí (los de ENet son al azar y es
+## casi imposible que choquen). Viven solo en el host, que los maneja.
+const BOT_ID_BASE := 2000000000
+const BOT_NAMES := ["Pancho", "Lucha", "Chema", "Toña", "Beto", "Chuy", "Lupita", "Nacho",
+	"Rocío", "Memo", "Paty", "Güero", "Chabela", "Tito", "Fito", "Concha"]
 
 ## Las pruebas de mecánicas lo activan para jugar en el mapa de prueba.
 static var use_test_map := false
@@ -85,6 +90,11 @@ var _closing_time := 0.0
 var mode_id: StringName = GameModes.DEFAULT
 ## Solo para pruebas: hacerse pasar por otra versión del juego.
 var version_override := ""
+## Solo el host: hasta cuántos jugadores rellena con bots (0 = sin bots) y su
+## dificultad. Los bots salen solos cuando entra gente.
+var bot_fill := 0
+var bot_difficulty := 1
+var _next_bot := 0
 
 
 func _ready() -> void:
@@ -120,7 +130,7 @@ func _process(delta: float) -> void:
 
 ## Abre un servidor en este PC con ese modo de juego. Devuelve un texto con
 ## el error, o "" si salió bien.
-func host(port: int = DEFAULT_PORT, mode: StringName = GameModes.DEFAULT, map := "") -> String:
+func host(port: int = DEFAULT_PORT, mode: StringName = GameModes.DEFAULT, map := "", bots := 0, difficulty := 1) -> String:
 	leave(false)
 	_finish_closing()
 	disconnect_reason = ""
@@ -143,6 +153,9 @@ func host(port: int = DEFAULT_PORT, mode: StringName = GameModes.DEFAULT, map :=
 	address = "0.0.0.0:%d" % port
 	players = {1: {"name": Settings.player_name, "ready": false,
 		"team": GameModes.RED if GameModes.has_teams(mode) else GameModes.NO_TEAM}}
+	bot_fill = maxi(bots, 0)
+	bot_difficulty = difficulty
+	_next_bot = 0
 	roster_changed.emit()
 	print("[red] Servidor abierto en el puerto %d como %s" % [port, Settings.player_name])
 	hosted.emit()
@@ -195,6 +208,7 @@ func leave(to_menu := true) -> void:
 	address = ""
 	mode_id = GameModes.DEFAULT
 	server_map = ""
+	bot_fill = 0
 	if not players.is_empty():
 		players = {}
 		roster_changed.emit()
@@ -229,9 +243,88 @@ func peers_in_game() -> Array[int]:
 	var result: Array[int] = []
 	var me := my_id()
 	for id: int in players:
-		if id != me and players[id].get("ready", false):
+		if id != me and players[id].get("ready", false) and not is_bot(id):
 			result.append(id)
 	return result
+
+
+# --- Bots (D-043) ------------------------------------------------------------
+
+func is_bot(id: int) -> bool:
+	return bool(players.get(id, {}).get("bot", false))
+
+
+func bot_ids() -> Array[int]:
+	var result: Array[int] = []
+	for id: int in players:
+		if is_bot(id):
+			result.append(id)
+	result.sort()
+	return result
+
+
+## Id de red de un nodo de jugador (Player local o bot, o RemotePlayer); 0 si no es.
+func id_of(node: Node) -> int:
+	if node == null:
+		return 0
+	if node.has_method("network_id"):
+		return int(node.network_id())
+	if node.get("peer_id") != null:
+		return int(node.peer_id)
+	return 0
+
+
+## Jugadores de verdad (sin contar los bots).
+func human_count() -> int:
+	return players.size() - bot_ids().size()
+
+
+## Cuántos jugadores en total tiene que haber con los bots, según el modo.
+func bot_target() -> int:
+	if bot_fill <= 0:
+		return 0
+	var info := GameModes.info(mode_id)
+	var target := clampi(bot_fill, int(info.min_players), mini(int(info.max_players), MAX_PLAYERS))
+	if info.even_players and target % 2 == 1:
+		target += 1 if target < mini(int(info.max_players), MAX_PLAYERS) else -1
+	return target
+
+
+## Solo el host, ya en el mapa: agrega o saca bots hasta llegar a bot_target().
+## Devuelve true si cambió algo.
+func refill_bots() -> bool:
+	if state != State.HOSTING or not players.get(1, {}).get("ready", false):
+		return false
+	var changed := false
+	var wanted := maxi(bot_target() - human_count(), 0)
+	var bots := bot_ids()
+	while bots.size() > wanted:
+		players.erase(bots.pop_back())
+		changed = true
+	while bots.size() < wanted:
+		bots.append(_add_bot())
+		changed = true
+	if changed:
+		_broadcast_roster()
+	return changed
+
+
+func _add_bot() -> int:
+	var id := BOT_ID_BASE + _next_bot
+	var bot_name: String = "Bot " + BOT_NAMES[_next_bot % BOT_NAMES.size()]
+	_next_bot += 1
+	players[id] = {"name": _unique_name(bot_name, id), "ready": true, "bot": true,
+		"team": smaller_team() if GameModes.has_teams(mode_id) else GameModes.NO_TEAM}
+	return id
+
+
+## Saca un bot para dejar sitio (el último que entró). Devuelve false si no hay.
+func _drop_one_bot() -> bool:
+	var bots := bot_ids()
+	if bots.is_empty():
+		return false
+	players.erase(bots[-1])
+	return true
 
 
 # --- Equipos (D-038) ---------------------------------------------------------
@@ -302,7 +395,8 @@ func spawn_team() -> StringName:
 func mark_ready() -> void:
 	if state == State.HOSTING:
 		players[1]["ready"] = true
-		_broadcast_roster()
+		if not refill_bots():
+			_broadcast_roster()
 	elif state == State.CONNECTED:
 		_set_ready.rpc_id(1)
 
@@ -416,7 +510,8 @@ func _on_peer_disconnected(id: int) -> void:
 		var gone := player_name(id)
 		print("[red] Salió %s" % gone)
 		players.erase(id)
-		_broadcast_roster()
+		if not refill_bots():
+			_broadcast_roster()
 		_relay_chat(0, "%s salió del servidor" % gone)
 
 
@@ -440,6 +535,9 @@ func _register(name_text: String, version := "") -> void:
 		get_tree().create_timer(REJECT_GRACE).timeout.connect(_drop_peer.bind(id))
 		return
 	var full := GameModes.join_problem(mode_id, players.size())
+	# Si el servidor está lleno de bots, uno le deja el sitio.
+	if full != "" and _drop_one_bot():
+		full = GameModes.join_problem(mode_id, players.size())
 	if full != "":
 		print("[red] Rechazado %s: %s" % [name_text, full])
 		_rejected.rpc_id(id, full)
@@ -449,7 +547,8 @@ func _register(name_text: String, version := "") -> void:
 		"team": smaller_team() if GameModes.has_teams(mode_id) else GameModes.NO_TEAM}
 	_accepted.rpc_id(id, mode_id, server_map)
 	print("[red] Entró %s" % players[id].name)
-	_broadcast_roster()
+	if not refill_bots():
+		_broadcast_roster()
 	_relay_chat(0, "%s entró al servidor" % players[id].name)
 
 

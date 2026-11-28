@@ -243,11 +243,30 @@ func _build_window() -> void:
 	_name.text_changed.connect(func(_t: String) -> void: _save_name())
 	_name.focus_exited.connect(func() -> void: _name.text = Settings.player_name)
 
+	# Bots al practicar y su dificultad (también la de los bots del servidor).
+	var practice_items := [["Sin bots", 0], ["1 bot", 1]]
+	for n in range(2, Network.MAX_PLAYERS):
+		practice_items.append(["%d bots" % n, n])
+	var difficulty_items := []
+	for i in BotBrain.DIFFICULTY_NAMES.size():
+		difficulty_items.append([BotBrain.DIFFICULTY_NAMES[i], i])
+	_picker_row(player, "Bots", [["PracticeBots", practice_items, Settings.practice_bots, "practice_bots", "Bots al practicar"],
+		["BotDifficulty", difficulty_items, Settings.bot_difficulty, "bot_difficulty", "Dificultad de los bots (también los del servidor)"]])
+
 	var host := _group(body, "Crear servidor")
 	_port = _field(host, "Puerto", str(Settings.host_port), str(Network.DEFAULT_PORT))
 	_port.max_length = 5
+	_port.custom_minimum_size.x = 64
+	_port.size_flags_horizontal = Control.SIZE_FILL
+	# Bots (D-043): el servidor se rellena con bots hasta ese número de jugadores.
+	var fill_items := [["Sin bots", 0]]
+	for n in range(2, Network.MAX_PLAYERS + 1):
+		fill_items.append(["Rellenar hasta %d" % n, n])
+	_add_pickers(_port.get_parent(), "Bots", [["HostBots", fill_items, Settings.host_bots, "host_bots",
+		"El servidor se rellena con bots hasta ese número de jugadores. Cuando entra alguien, sale un bot."]])
+	# Modo y mapa en la misma fila, para que la ventana quepa en 720 px.
 	_mode = _mode_picker(host)
-	_map = _map_picker(host)
+	_map = _map_picker(_mode.get_parent())
 	_host_button = _button(host, "Crear servidor", _on_host_pressed)
 
 	var join := _group(body, "Unirse a un servidor")
@@ -322,19 +341,49 @@ func _mode_picker(parent: Control) -> OptionButton:
 	return picker
 
 
+## Una fila con una etiqueta y una o más listas. Cada lista es
+## [nombre, [[texto, valor], ...], valor elegido, opción de Settings que guarda].
+func _picker_row(parent: Control, text: String, pickers: Array) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size.x = 56
+	row.add_child(label)
+	_add_pickers(row, "", pickers)
+
+
+## Agrega listas (y una etiqueta si `text` no está vacío) a una fila que ya existe.
+func _add_pickers(row: Control, text: String, pickers: Array) -> void:
+	if text != "":
+		var label := Label.new()
+		label.text = text
+		row.add_child(label)
+	for spec: Array in pickers:
+		var picker := OptionButton.new()
+		picker.name = spec[0]
+		picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for item: Array in spec[1]:
+			picker.add_item(item[0])
+			picker.set_item_metadata(picker.item_count - 1, item[1])
+			if item[1] == spec[2]:
+				picker.select(picker.item_count - 1)
+		if spec.size() > 4:
+			picker.tooltip_text = spec[4]
+		var key: String = spec[3]
+		picker.item_selected.connect(func(index: int) -> void:
+			Settings.set_value(key, int(picker.get_item_metadata(index))))
+		row.add_child(picker)
+
+
 func selected_mode() -> StringName:
 	return _mode.get_item_metadata(maxi(_mode.selected, 0))
 
 
 ## Mapas del modo elegido (D-040), con el último elegido si el modo lo permite.
-func _map_picker(parent: Control) -> OptionButton:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	parent.add_child(row)
-	var label := Label.new()
-	label.text = "Mapa"
-	label.custom_minimum_size.x = 56
-	row.add_child(label)
+## Va en la fila del modo.
+func _map_picker(row: Control) -> OptionButton:
 	var picker := OptionButton.new()
 	picker.name = "Map"
 	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -416,7 +465,7 @@ func _on_host_pressed() -> void:
 	_save_name()
 	var port_text := _port.text.strip_edges()
 	var port := Network.DEFAULT_PORT if port_text.is_empty() else (port_text.to_int() if port_text.is_valid_int() else -1)
-	var error := Network.host(port, selected_mode(), selected_map())
+	var error := Network.host(port, selected_mode(), selected_map(), Settings.host_bots, Settings.bot_difficulty)
 	if not error.is_empty():
 		_status.text = error
 		return

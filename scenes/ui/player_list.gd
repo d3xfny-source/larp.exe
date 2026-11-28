@@ -94,6 +94,10 @@ func rows_data() -> Array:
 	var rows := []
 	if not Network.is_online():
 		rows.append({"name": Settings.player_name, "ping": "—", "me": true, "host": false})
+		# Practicar con bots (D-043).
+		var bots: Array = get_tree().get_nodes_in_group(&"bot") if is_inside_tree() else []
+		for bot: Node in bots:
+			rows.append({"name": str(bot.get_meta(&"display_name", bot.name)), "ping": "BOT", "me": false, "host": false})
 		return rows
 	var me := Network.my_id()
 	var ids: Array = Network.players.keys()
@@ -102,7 +106,7 @@ func rows_data() -> Array:
 		rows.append({
 			"id": id,
 			"name": Network.player_name(id),
-			"ping": "—" if id == 1 else "%d ms" % Network.ping_of(id),
+			"ping": "BOT" if Network.is_bot(id) else ("—" if id == 1 else "%d ms" % Network.ping_of(id)),
 			"me": id == me,
 			"host": id == 1,
 			"team": Network.team_of(id),
