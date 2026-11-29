@@ -160,37 +160,37 @@ func _physics_process(delta: float) -> void:
 		if _reload_timer <= 0.0:
 			_finish_reload()
 
-	if _player.is_dead or Settings.menu_open:
+	if _player.is_dead or (Settings.menu_open and not _player.is_bot()):
 		_trigger_released = true
 		return
 
 	for i in 10:
-		if Input.is_action_just_pressed(_player.act("weapon_%d" % (i + 1))):
+		if _player.input_just_pressed(StringName("weapon_%d" % (i + 1))):
 			equip(i)
-	if Input.is_action_just_pressed(_player.act("weapon_next")):
+	if _player.input_just_pressed(&"weapon_next"):
 		equip(wrapi(current_index + 1, 0, loadout.size()))
-	elif Input.is_action_just_pressed(_player.act("weapon_prev")):
+	elif _player.input_just_pressed(&"weapon_prev"):
 		equip(wrapi(current_index - 1, 0, loadout.size()))
-	elif Input.is_action_just_pressed(_player.act("weapon_last")) and _last_index >= 0:
+	elif _player.input_just_pressed(&"weapon_last") and _last_index >= 0:
 		equip(_last_index)
-	elif Input.is_action_just_pressed(_player.act("weapon_melee")):
+	elif _player.input_just_pressed(&"weapon_melee"):
 		for i in loadout.size():
 			if loadout[i] != null and loadout[i].is_melee():
 				equip(i)
 				break
 
-	if Input.is_action_just_pressed(_player.act("reload")):
+	if _player.input_just_pressed(&"reload"):
 		start_reload()
 
-	var trigger := Input.is_action_pressed(_player.act("fire"))
+	var trigger := _player.input_pressed(&"fire")
 	# En Linux el panel táctil del DualSense también es un touchpad de ratón:
 	# al apretarlo llega un clic, que no debe disparar (D-042).
-	var touchpad := _player.uses_mouse and Inputs.touchpad_recent()
+	var touchpad := _player.uses_mouse and not _player.is_bot() and Inputs.touchpad_recent()
 	if touchpad:
 		trigger = false
 	if trigger and (current.automatic or _trigger_released):
 		try_fire()
-	elif current.is_melee() and not touchpad and Input.is_action_pressed(_player.act("alt_fire")):
+	elif current.is_melee() and not touchpad and _player.input_pressed(&"alt_fire"):
 		try_fire(true)
 	_trigger_released = not trigger
 
@@ -340,15 +340,16 @@ func _send_shot(origin: Vector3, dirs: PackedVector3Array, alt: bool, melee: boo
 		return
 	var net := get_tree().get_first_node_in_group(&"net_players")
 	if net != null:
-		net.send_shot(current.id, origin, dirs, alt, melee)
+		net.send_shot(current.id, origin, dirs, alt, melee, _player.network_id())
 
 
 func _apply_hit(result: Dictionary, origin: Vector3, dir: Vector3, base_damage: float, use_falloff: bool) -> void:
 	var collider := result.collider as Node
 	var point: Vector3 = result.position
 	var normal: Vector3 = result.normal
-	# A otro jugador en red solo se le ve la sangre: el daño lo decide el host.
-	if collider != null and collider.is_in_group(&"remote_player"):
+	# A otro jugador en red (o a un bot del host) solo se le ve la sangre: el
+	# daño lo decide el host.
+	if collider != null and (collider.is_in_group(&"remote_player") or (collider is Player and Network.is_online())):
 		_spawn_impact(point, normal, Color(0.7, 0.05, 0.05), null)
 		_impact_sound(point, current.reload_sound if current.is_melee() else Sfx.stream("impact_flesh"))
 		return
@@ -493,6 +494,9 @@ func _build_view_model() -> void:
 		_view_model = null
 		_muzzle = null
 		_arms_animation = null
+	# Un bot no tiene vista en primera persona (D-043).
+	if _player != null and _player.is_bot():
+		return
 	if current != null and current.is_melee():
 		_build_melee_view()
 		return

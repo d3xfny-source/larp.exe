@@ -3,7 +3,7 @@ extends SceneTree
 ## la AKM. Sirve para encontrar caídas de FPS como la de los agujeros de bala
 ## en las formas CSG (D-041). "phys" es el tiempo de física por cuadro.
 ##
-## Uso: godot --headless --script tools/bench/medir_fps.gd [-- res://scenes/maps/gg_india.tscn]
+## Uso: godot --headless --script tools/bench/medir_fps.gd [-- res://scenes/maps/gg_india.tscn] [--bots N]
 ## (sin --headless también mide el dibujo, con la ventana abierta).
 var _map := "res://scenes/maps/gg_azotea.tscn"
 
@@ -31,8 +31,11 @@ func _measure(label: String, seconds: float) -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() > 0:
+	if args.size() > 0 and args[0].begins_with("res://"):
 		_map = args[0]
+	# Con bots (D-043), para ver cuánto cuestan.
+	var bots_at := args.find("--bots")
+	load("res://scripts/game/bot_manager.gd").practice_override = int(args[bots_at + 1]) if bots_at >= 0 and bots_at + 1 < args.size() else 0
 	change_scene_to_file(_map)
 	for i in 30:
 		await process_frame

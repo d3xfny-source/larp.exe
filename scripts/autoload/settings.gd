@@ -25,6 +25,9 @@ const DEFAULTS := {
 	"host_port": 7777,
 	"host_mode": "ffa",
 	"host_map": "",
+	"practice_bots": 0,
+	"host_bots": 0,
+	"bot_difficulty": 1,
 }
 
 const MAX_NAME_LENGTH := 20
@@ -53,6 +56,11 @@ var host_port: int = DEFAULTS.host_port
 var host_mode: String = DEFAULTS.host_mode
 ## Último mapa elegido al crear un servidor (D-040). "" = el del modo.
 var host_map: String = DEFAULTS.host_map
+## Bots (D-043): cuántos hay al practicar, hasta cuántos jugadores rellena el
+## servidor con bots (0 = sin bots) y su dificultad (BotBrain.Difficulty).
+var practice_bots: int = DEFAULTS.practice_bots
+var host_bots: int = DEFAULTS.host_bots
+var bot_difficulty: int = DEFAULTS.bot_difficulty
 
 ## Verdadero mientras un menú tiene el control: el jugador no se mueve ni mira.
 var menu_open := false
@@ -95,7 +103,7 @@ func set_value(key: String, value: Variant) -> void:
 ## Restablece las opciones. El nombre, la dirección y el puerto se conservan.
 func reset_to_defaults() -> void:
 	for key: String in DEFAULTS:
-		if key in ["player_name", "last_address", "host_port", "host_mode", "host_map"]:
+		if key in ["player_name", "last_address", "host_port", "host_mode", "host_map", "practice_bots", "host_bots", "bot_difficulty"]:
 			continue
 		set(key, DEFAULTS[key])
 	apply()
@@ -115,6 +123,9 @@ func load_settings() -> void:
 	joy_sensitivity = clampf(joy_sensitivity, 0.2, 3.0)
 	player_name = clean_name(player_name)
 	host_port = clampi(host_port, 1, 65535)
+	practice_bots = clampi(practice_bots, 0, 7)
+	host_bots = clampi(host_bots, 0, 8)
+	bot_difficulty = clampi(bot_difficulty, 0, 2)
 
 
 ## Nombre limpio: sin espacios a los lados, sin saltos de línea y con largo máximo.

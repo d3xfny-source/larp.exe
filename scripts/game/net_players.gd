@@ -10,6 +10,9 @@ extends Node
 ##   y se lo dice a la víctima, que se aplica el daño y avisa si murió.
 ## - Equipos (D-038): pinta la polera de cada jugador con su equipo y, si el
 ##   modo no tiene fuego amigo, el host no deja que se dañen los del mismo equipo.
+## - Bots (D-043): viven solo en el host, que los maneja como jugadores
+##   normales y manda su estado a los clientes; cada cliente los ve como un
+##   RemotePlayer más. El host decide sus disparos igual que los de todos.
 ## Sin red no hace nada.
 
 const REMOTE_PLAYER := preload("res://scenes/player/remote_player.tscn")
@@ -73,9 +76,13 @@ func remote_count() -> int:
 
 func _sync_roster() -> void:
 	var me := Network.my_id()
+	var hosting := Network.state == Network.State.HOSTING
 	for id: int in Network.players:
 		var info: Dictionary = Network.players[id]
 		if id == me or not info.get("ready", false):
+			continue
+		# En el host los bots son jugadores de verdad (los crea BotManager).
+		if hosting and Network.is_bot(id):
 			continue
 		if not _remotes.has(id):
 			var remote := REMOTE_PLAYER.instantiate()
@@ -86,7 +93,7 @@ func _sync_roster() -> void:
 			_remotes[id].setup(id, info.get("name", "Jugador"))
 		_remotes[id].set_team(Network.team_of(id))
 	for id: int in _remotes.keys():
-		if not Network.players.has(id):
+		if not Network.players.has(id) or (hosting and Network.is_bot(id)):
 			_remotes[id].queue_free()
 			_remotes.erase(id)
 	var player := _local_player()
@@ -114,8 +121,14 @@ func _physics_process(delta: float) -> void:
 	if player == null:
 		return
 	var flags: int = REMOTE_SCRIPT.flags_for(player.is_crouching, player.is_on_floor() and not player.noclip, player.is_dead)
-	for id in Network.peers_in_game():
+	var peers := Network.peers_in_game()
+	for id in peers:
 		_receive_state.rpc_id(id, player.global_position, player.get_yaw(), player.get_pitch(), player.velocity, flags)
+	if Network.state == Network.State.HOSTING:
+		for bot in bots():
+			var bot_flags: int = REMOTE_SCRIPT.flags_for(bot.is_crouching, bot.is_on_floor(), bot.is_dead)
+			for id in peers:
+				_receive_bot_state.rpc_id(id, bot.net_id, bot.global_position, bot.get_yaw(), bot.get_pitch(), bot.velocity, bot_flags)
 
 
 @rpc("any_peer", "unreliable_ordered")
@@ -125,19 +138,58 @@ func _receive_state(pos: Vector3, yaw: float, pitch: float, vel: Vector3, flags:
 		remote.push_state(pos, yaw, pitch, vel, flags)
 
 
+## El host manda el estado de uno de sus bots.
+@rpc("authority", "unreliable_ordered")
+func _receive_bot_state(bot_id: int, pos: Vector3, yaw: float, pitch: float, vel: Vector3, flags: int) -> void:
+	var remote: Node = _remotes.get(bot_id)
+	if remote != null and Network.is_bot(bot_id):
+		remote.push_state(pos, yaw, pitch, vel, flags)
+
+
 func _local_player() -> Player:
 	return get_tree().get_first_node_in_group("player") as Player
+
+
+## Los bots del host (Player con cerebro).
+func bots() -> Array[Player]:
+	var result: Array[Player] = []
+	for node in get_tree().get_nodes_in_group(&"bot"):
+		if node is Player and (node as Player).net_id != 0:
+			result.append(node)
+	return result
+
+
+func _bot(id: int) -> Player:
+	for bot in bots():
+		if bot.net_id == id:
+			return bot
+	return null
+
+
+## El nodo de un jugador por su id de red en este PC: el jugador local, un bot
+## del host o un RemotePlayer.
+func node_for(id: int) -> Node:
+	if id == 0:
+		return null
+	if id == Network.my_id():
+		return _local_player()
+	var bot := _bot(id)
+	return bot if bot != null else get_remote(id)
+
+
+func id_of(node: Node) -> int:
+	return Network.id_of(node)
 
 
 # --- Combate -----------------------------------------------------------------
 
 ## Lo llama el arma del jugador local al disparar: manda las direcciones de
 ## cada perdigón (o de cada rayo del cuchillo) al host para que decida.
-func send_shot(weapon_id: StringName, origin: Vector3, dirs: PackedVector3Array, alt: bool, melee: bool) -> void:
+func send_shot(weapon_id: StringName, origin: Vector3, dirs: PackedVector3Array, alt: bool, melee: bool, shooter := 0) -> void:
 	if not Network.is_online():
 		return
 	if Network.state == Network.State.HOSTING:
-		_process_shot(1, weapon_id, origin, dirs, alt, melee)
+		_process_shot(shooter if Network.is_bot(shooter) else 1, weapon_id, origin, dirs, alt, melee)
 	else:
 		_shot.rpc_id(1, weapon_id, origin, dirs, alt, melee)
 
@@ -154,7 +206,7 @@ func _process_shot(shooter: int, weapon_id: StringName, origin: Vector3, dirs: P
 	var weapon := _weapon(weapon_id)
 	if weapon == null or dirs.size() > 32:
 		return
-	var rewind := 0.0 if shooter == 1 else minf(Network.ping_of(shooter) / 2000.0, REWIND_MAX)
+	var rewind := 0.0 if shooter == 1 or Network.is_bot(shooter) else minf(Network.ping_of(shooter) / 2000.0, REWIND_MAX)
 	var at := _now() - rewind
 	var shooter_state := state_at(shooter, at)
 	if shooter_state.is_empty() or shooter_state.dead:
@@ -203,6 +255,8 @@ func _process_shot(shooter: int, weapon_id: StringName, origin: Vector3, dirs: P
 		var hit: Dictionary = totals[id]
 		if id == 1:
 			_apply_hit(shooter, weapon_id, hit.amount, hit.zone, hit.dir)
+		elif Network.is_bot(id):
+			_apply_bot_hit(id, shooter, weapon_id, hit.amount, hit.zone, hit.dir)
 		else:
 			_take_hit.rpc_id(id, shooter, weapon_id, hit.amount, hit.zone, hit.dir)
 
@@ -217,75 +271,115 @@ func _apply_hit(attacker_id: int, weapon_id: StringName, amount: float, zone: St
 	var player := _local_player()
 	if player == null or player.is_dead:
 		return
+	var dealt := _damage(player, attacker_id, weapon_id, amount, zone, dir)
+	if dealt <= 0.0 or attacker_id == Network.my_id():
+		return
+	_confirm(attacker_id, Network.my_id(), weapon_id, dealt, zone, player.health.is_dead())
+
+
+## Solo en el host: un disparo le dio a uno de sus bots.
+func _apply_bot_hit(bot_id: int, attacker_id: int, weapon_id: StringName, amount: float, zone: StringName, dir: Vector3) -> void:
+	var bot := _bot(bot_id)
+	if bot == null or bot.is_dead:
+		return
+	var dealt := _damage(bot, attacker_id, weapon_id, amount, zone, dir)
+	if dealt > 0.0 and attacker_id != bot_id:
+		_confirm(attacker_id, bot_id, weapon_id, dealt, zone, bot.health.is_dead())
+
+
+## Aplica el daño a un jugador de este PC (el local o un bot). Devuelve el daño hecho.
+func _damage(victim: Player, attacker_id: int, weapon_id: StringName, amount: float, zone: StringName, dir: Vector3) -> float:
 	var weapon := _weapon(weapon_id)
-	var info := DamageInfo.make(amount, weapon_id, get_remote(attacker_id))
+	var info := DamageInfo.make(amount, weapon_id, node_for(attacker_id))
 	info.cause_name = weapon.display_name if weapon != null else str(weapon_id)
 	info.zone = zone
 	info.direction = dir
-	info.position = player.global_position
-	var dealt := player.health.take_damage(info)
-	if dealt <= 0.0:
-		return
-	var killed := player.health.is_dead()
-	if attacker_id == Network.my_id():
-		return
-	_hit_confirmed.rpc_id(attacker_id, Network.my_id(), weapon_id, dealt, zone, killed)
+	info.position = victim.global_position
+	return victim.health.take_damage(info)
+
+
+## Le avisa al tirador que le dio a la víctima: a su PC, o al host si el
+## tirador es un bot (y directo si el tirador está en este PC).
+func _confirm(attacker_id: int, victim_id: int, weapon_id: StringName, dealt: float, zone: StringName, killed: bool) -> void:
+	var hosting := Network.state == Network.State.HOSTING
+	if attacker_id == Network.my_id() or (hosting and Network.is_bot(attacker_id)):
+		_confirm_here(attacker_id, victim_id, weapon_id, dealt, zone, killed)
+	elif Network.is_bot(attacker_id):
+		_hit_confirmed.rpc_id(1, victim_id, weapon_id, dealt, zone, killed, attacker_id)
+	elif Network.players.has(attacker_id):
+		_hit_confirmed.rpc_id(attacker_id, victim_id, weapon_id, dealt, zone, killed)
 
 
 ## La víctima le confirma al tirador que le dio (para el marcador y las bajas).
+## `bot_id` es el tirador cuando es un bot del host.
 @rpc("any_peer", "reliable")
-func _hit_confirmed(victim_id: int, weapon_id: StringName, dealt: float, zone: StringName, killed: bool) -> void:
-	var player := _local_player()
-	var remote: Node = get_remote(victim_id)
-	if player == null or remote == null or player.weapons == null:
+func _hit_confirmed(victim_id: int, weapon_id: StringName, dealt: float, zone: StringName, killed: bool, bot_id := 0) -> void:
+	var shooter := Network.my_id()
+	if bot_id != 0:
+		if Network.state != Network.State.HOSTING or not Network.is_bot(bot_id):
+			return
+		shooter = bot_id
+	_confirm_here(shooter, victim_id, weapon_id, dealt, zone, killed)
+
+
+func _confirm_here(shooter_id: int, victim_id: int, weapon_id: StringName, dealt: float, zone: StringName, killed: bool) -> void:
+	var shooter := node_for(shooter_id) as Player
+	var victim := node_for(victim_id)
+	if shooter == null or victim == null or shooter.weapons == null:
 		return
-	var proxy: Health = remote.get_node("Health")
+	var proxy: Health = victim.get_node("Health")
 	var weapon := _weapon(weapon_id)
-	var info := DamageInfo.make(dealt, weapon_id, player)
+	var info := DamageInfo.make(dealt, weapon_id, shooter)
 	info.cause_name = weapon.display_name if weapon != null else str(weapon_id)
 	info.zone = zone
+	# La vida de un RemotePlayer es un espejo; la de un jugador de aquí ya bajó.
+	if victim.is_in_group(&"remote_player"):
+		if killed:
+			proxy.health = 0.0
+		else:
+			proxy.health = maxf(proxy.health - dealt, 1.0)
+	shooter.weapons.hit.emit(proxy, dealt, info)
 	if killed:
-		proxy.health = 0.0
-	else:
-		proxy.health = maxf(proxy.health - dealt, 1.0)
-	player.weapons.hit.emit(proxy, dealt, info)
-	if killed:
-		player.weapons.killed.emit(proxy, info)
+		shooter.weapons.killed.emit(proxy, info)
 
 
 ## Cuando el jugador local muere (por un disparo, una caída o el vacío) avisa a
 ## los demás para su registro de bajas.
 func _watch_local_death() -> void:
 	var player := _local_player()
-	if player == null or player.health == _connected_health:
-		return
-	_connected_health = player.health
-	_connected_health.died.connect(_on_local_died)
+	if player != null and player.health != _connected_health:
+		_connected_health = player.health
+		_connected_health.died.connect(_on_local_died.bind(Network.my_id()))
+	# En el host, también la muerte de cada bot.
+	if Network.state == Network.State.HOSTING:
+		for bot in bots():
+			if not bot.has_meta(&"net_death_watched"):
+				bot.set_meta(&"net_death_watched", true)
+				bot.health.died.connect(_on_local_died.bind(bot.net_id))
 
 
-func _on_local_died(info: DamageInfo) -> void:
+func _on_local_died(info: DamageInfo, victim_id: int) -> void:
 	if not Network.is_online():
 		return
 	var attacker_id := 0
-	if info != null and info.attacker != null and info.attacker.get("peer_id") != null:
-		attacker_id = info.attacker.peer_id
+	if info != null and info.attacker != null:
+		attacker_id = id_of(info.attacker)
 	var cause := info.cause if info != null else &""
 	var cause_name := info.cause_name if info != null else ""
 	var zone := info.zone if info != null else &"body"
 	for id in Network.peers_in_game():
-		_report_death.rpc_id(id, Network.my_id(), attacker_id, cause, cause_name, zone)
+		_report_death.rpc_id(id, victim_id, attacker_id, cause, cause_name, zone)
 
 
 @rpc("any_peer", "reliable")
 func _report_death(victim_id: int, attacker_id: int, cause: StringName, cause_name: String, zone: StringName) -> void:
-	var victim: Node = get_remote(victim_id)
-	if victim == null:
+	# Solo el host habla por sus bots.
+	if Network.is_bot(victim_id) and multiplayer.get_remote_sender_id() != 1:
 		return
-	var attacker: Node = null
-	if attacker_id == Network.my_id():
-		attacker = _local_player()
-	elif attacker_id != 0:
-		attacker = get_remote(attacker_id)
+	var victim: Node = node_for(victim_id)
+	if victim == null or victim == _local_player():
+		return
+	var attacker: Node = node_for(attacker_id)
 	var info := DamageInfo.make(0.0, cause, attacker)
 	info.cause_name = cause_name
 	info.zone = zone
@@ -298,11 +392,13 @@ func _record_history() -> void:
 	var player := _local_player()
 	if player != null:
 		_push_history(1, now, player.global_position, player.is_crouching, player.is_dead)
+	for bot in bots():
+		_push_history(bot.net_id, now, bot.global_position, bot.is_crouching, bot.is_dead)
 	for id: int in _remotes:
 		var remote: Node3D = _remotes[id]
 		_push_history(id, now, remote.global_position, remote.is_crouching, remote.is_dead)
 	for id: int in _history.keys():
-		if id != 1 and not _remotes.has(id):
+		if id != 1 and not _remotes.has(id) and _bot(id) == null:
 			_history.erase(id)
 
 
@@ -337,6 +433,8 @@ func _world_distance(origin: Vector3, dir: Vector3, reach: float) -> float:
 		exclude.append(player.get_rid())
 	for id: int in _remotes:
 		exclude.append((_remotes[id] as CollisionObject3D).get_rid())
+	for bot in bots():
+		exclude.append(bot.get_rid())
 	query.exclude = exclude
 	var hit := get_viewport().get_world_3d().direct_space_state.intersect_ray(query)
 	return reach if hit.is_empty() else origin.distance_to(hit.position)

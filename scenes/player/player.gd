@@ -119,6 +119,11 @@ var uses_mouse := true
 var joy_device := -1
 ## En pantalla dividida el cuerpo siempre se dibuja (cada cámara esconde el suyo).
 var body_always_visible := false
+## Bots (D-043): si tiene cerebro, el bot decide sus teclas y su mirada en lugar
+## del teclado, el ratón o el mando. Se pone antes de agregarlo al árbol.
+var brain: BotBrain
+## Id de red del bot (0 = el jugador que controla este PC).
+var net_id := 0
 
 @onready var _collider: CollisionShape3D = $Collider
 @onready var _head: Node3D = $Head
@@ -142,7 +147,10 @@ func _ready() -> void:
 	_spawn_transform = global_transform
 	_spawn_transform.basis = Basis(Vector3.UP, _yaw)
 	global_transform.basis = Basis.IDENTITY
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if brain == null:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		brain.attach(self)
 	health.died.connect(_on_died)
 	health.damaged.connect(_on_damaged)
 	Settings.changed.connect(_apply_settings)
@@ -152,7 +160,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Settings.menu_open:
+	if Settings.menu_open or brain != null:
 		return
 	if is_dead:
 		return
@@ -172,6 +180,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if brain != null:
+		brain.think(delta)
 	if is_dead:
 		_dead_physics(delta)
 		return
@@ -181,7 +191,7 @@ func _physics_process(delta: float) -> void:
 			end_spawn_protection()
 
 	_joypad_look(delta)
-	var input := Vector2.ZERO if Settings.menu_open else Input.get_vector(act(&"move_left"), act(&"move_right"), act(&"move_forward"), act(&"move_back"))
+	var input := input_vector()
 
 	if noclip:
 		_noclip_move(input, delta)
@@ -280,7 +290,7 @@ func respawn() -> void:
 	health.revive()
 	set_noclip(false)
 	var spawn := _spawn_transform
-	var point := SpawnPoint.pick(get_tree(), _other_player_positions(), Network.spawn_team())
+	var point := SpawnPoint.pick(get_tree(), _other_player_positions(), spawn_team())
 	if point != null:
 		spawn = Transform3D(Basis(Vector3.UP, point.get_spawn_yaw()), point.global_position)
 	if is_crouching and _stand_space_free(spawn.origin):
@@ -312,11 +322,28 @@ func is_spawn_protected() -> bool:
 	return _protection_timer > 0.0
 
 
+## Etiqueta de los puntos de aparición de su equipo ("" sin equipos).
+func spawn_team() -> StringName:
+	if net_id == 0:
+		return Network.spawn_team()
+	return GameModes.spawn_tag(Network.team_of(net_id)) if Network.is_online() else &""
+
+
+## Id de red de este jugador (el del PC o el del bot).
+func network_id() -> int:
+	return net_id if net_id != 0 else Network.my_id()
+
+
+func is_bot() -> bool:
+	return brain != null
+
+
 func _other_player_positions() -> Array[Vector3]:
 	var result: Array[Vector3] = []
-	for node in get_tree().get_nodes_in_group("player"):
-		if node != self and node is Player and not (node as Player).is_dead:
-			result.append((node as Node3D).global_position)
+	for group in [&"player", &"bot"]:
+		for node in get_tree().get_nodes_in_group(group):
+			if node != self and node is Player and not (node as Player).is_dead:
+				result.append((node as Node3D).global_position)
 	for node in get_tree().get_nodes_in_group("remote_player"):
 		if not node.get("is_dead"):
 			result.append((node as Node3D).global_position)
@@ -356,7 +383,7 @@ func _update_footsteps(delta: float) -> void:
 ## Mirar con el stick derecho. La curva cuadrática da precisión cerca del
 ## centro y giro rápido a fondo.
 func _joypad_look(delta: float) -> void:
-	if Settings.menu_open:
+	if Settings.menu_open or brain != null:
 		return
 	var stick := Input.get_vector(act(&"look_left"), act(&"look_right"), act(&"look_up"), act(&"look_down"))
 	if stick == Vector2.ZERO:
@@ -417,6 +444,12 @@ func get_yaw() -> float:
 
 func get_pitch() -> float:
 	return _pitch
+
+
+## Lo usa el cerebro del bot para mirar (radianes).
+func set_look(yaw: float, pitch: float) -> void:
+	_yaw = yaw
+	_pitch = clampf(pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
 
 
 func get_camera() -> Camera3D:
@@ -682,8 +715,31 @@ func vibrate(weak: float, strong: float, duration: float) -> void:
 
 
 func _pressed(action: StringName) -> bool:
-	return not Settings.menu_open and not is_dead and Input.is_action_pressed(act(action))
+	return not is_dead and input_pressed(action)
 
 
 func _just_pressed(action: StringName) -> bool:
-	return not Settings.menu_open and not is_dead and Input.is_action_just_pressed(act(action))
+	return not is_dead and input_just_pressed(action)
+
+
+## Si la acción está apretada: la tecla del jugador o lo que decide el bot.
+## Con un menú abierto las teclas del jugador cuentan como sueltas (el bot sigue).
+func input_pressed(action: StringName) -> bool:
+	if brain != null:
+		return brain.is_held(action)
+	return not Settings.menu_open and Input.is_action_pressed(act(action))
+
+
+func input_just_pressed(action: StringName) -> bool:
+	if brain != null:
+		return brain.is_tapped(action)
+	return not Settings.menu_open and Input.is_action_just_pressed(act(action))
+
+
+## Hacia dónde quiere moverse (x = lado, y = atrás), como Input.get_vector.
+func input_vector() -> Vector2:
+	if brain != null:
+		return brain.move_vector()
+	if Settings.menu_open:
+		return Vector2.ZERO
+	return Input.get_vector(act(&"move_left"), act(&"move_right"), act(&"move_forward"), act(&"move_back"))
