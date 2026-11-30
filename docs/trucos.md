@@ -28,6 +28,20 @@ Sin `--trucos` el juego no abre ningún puerto y no hace nada distinto, aunque a
 | Modo dios | No recibes daño. |
 | Acciones | Teletransportarte junto al enemigo más cercano, llenar munición, curarte, noclip (volar). |
 
+## Opciones avanzadas (0.1.40, programa ONYX)
+
+El programa nuevo vive en [onyxengine](https://github.com/d3xfny-source/onyxengine) y usa el mismo puente. Estas opciones solo las trae él:
+
+| Opción | Efecto |
+| --- | --- |
+| Radar | Mapa 2D de todos los jugadores (posición, mirada, equipo, vida), girando contigo si quieres. |
+| Lista de jugadores | Vida, distancia y bando de cada uno, con botones para teletransportarte junto a él o **marcarlo**: el aimbot lo persigue aunque esté fuera del campo. |
+| Objetivo del aimbot | El más cercano a la mira o el más cercano a ti. |
+| Humanizado | El aimbot tarda en reaccionar, gira con velocidad limitada y tiembla un poco. |
+| Spinbot / anti-aim | Los demás te ven girando sin parar o mirando al cielo y al suelo. Tú ves normal. |
+| Bunny hop automático, salto en el aire, sin daño de caída, velocidad del noclip | Movimiento. |
+| Chat | Escribir un mensaje en el chat desde el programa. |
+
 ## Reglas
 
 - Mientras haya algún truco puesto, **los logros no cuentan**. Si apagas todos, vuelven a contar.

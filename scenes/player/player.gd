@@ -205,7 +205,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_crouch()
 
-	if _just_pressed("jump"):
+	if _just_pressed("jump") or (CheatBridge.auto_jump(self) and _pressed("jump")):
 		_jump_buffer = jump_buffer_time
 	else:
 		_jump_buffer = maxf(_jump_buffer - delta, 0.0)
@@ -226,6 +226,8 @@ func _physics_process(delta: float) -> void:
 			_apply_friction(delta)
 			_accelerate(wish_dir, wish_speed, ground_accel, delta)
 	else:
+		if CheatBridge.air_jump(self) and _just_pressed("jump"):
+			velocity.y = jump_velocity * CheatBridge.jump_factor(self)
 		_air_accelerate(wish_dir, wish_speed, delta)
 		velocity.y -= gravity * CheatBridge.gravity_factor(self) * delta
 
@@ -360,6 +362,8 @@ func fall_damage_for(speed: float) -> float:
 
 
 func _apply_fall_damage(speed: float) -> void:
+	if CheatBridge.no_fall_damage(self):
+		return
 	var amount := fall_damage_for(speed)
 	if amount > 0.0:
 		var info := DamageInfo.make(amount, DamageInfo.CAUSE_FALL)
@@ -595,7 +599,7 @@ func _noclip_move(input: Vector2, delta: float) -> void:
 		dir += Vector3.UP
 	if _pressed("crouch"):
 		dir += Vector3.DOWN
-	var speed := noclip_speed * (2.0 if _pressed("sprint") else 1.0)
+	var speed := noclip_speed * CheatBridge.noclip_factor(self) * (2.0 if _pressed("sprint") else 1.0)
 	velocity = dir.normalized() * speed if dir.length() > 0.0 else Vector3.ZERO
 	global_position += velocity * delta
 

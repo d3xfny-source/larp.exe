@@ -19,6 +19,10 @@ const PORT := 27961
 ## la conexión (así un navegador u otro programa no puede mover nada).
 const HELLO := "LARP-TRUCOS 1"
 const STATE_INTERVAL := 1.0
+## Cada cuánto se manda el radar a quien lo pidió (segundos).
+const RADAR_INTERVAL := 0.1
+## Versión de las órdenes (el saludo no cambia, así el menú viejo sigue sirviendo).
+const PROTOCOL := 2
 const SCAN_INTERVAL := 0.25
 const MAX_LINE := 4096
 
@@ -39,6 +43,16 @@ const DEFAULTS := {
 	"speed": 1.0,
 	"jump": 1.0,
 	"gravity": 1.0,
+	# Avanzados (D-045)
+	"aim_target": 0.0,
+	"aim_humanize": 0.0,
+	"spinbot": false,
+	"spin_speed": 720.0,
+	"anti_aim": false,
+	"auto_bhop": false,
+	"air_jump": false,
+	"no_fall_damage": false,
+	"noclip_speed": 1.0,
 }
 ## Mínimo y máximo de los valores con número.
 const LIMITS := {
@@ -47,6 +61,10 @@ const LIMITS := {
 	"speed": Vector2(0.25, 6.0),
 	"jump": Vector2(0.25, 6.0),
 	"gravity": Vector2(0.05, 3.0),
+	"aim_target": Vector2(0.0, 1.0),
+	"aim_humanize": Vector2(0.0, 1.0),
+	"spin_speed": Vector2(60.0, 3000.0),
+	"noclip_speed": Vector2(0.25, 6.0),
 }
 ## Cuántas veces más rápido es el tiempo entre disparos con `rapid_fire`.
 const RAPID_FIRE_INTERVAL := 0.15
@@ -71,6 +89,13 @@ var _scan_timer := 0.0
 var _marked := {}  # id de nodo -> {mesh: material_overlay anterior}
 var _wall_material: StandardMaterial3D
 var _god_forced := false
+var _spin_angle := 0.0
+var _radar := false
+var _radar_timer := 0.0
+## Enemigo al que el aimbot apunta primero (clave de `key_of`); "" = ninguno.
+var _lock_key := ""
+var _aim_key := ""
+var _aim_hold := 0.0
 
 
 func _ready() -> void:
@@ -100,6 +125,8 @@ func stop() -> void:
 		_server.stop()
 		_server = null
 	enabled = false
+	_radar = false
+	_lock_key = ""
 	settings = DEFAULTS.duplicate()
 	_buffer = ""
 	_greeted = false
@@ -117,7 +144,7 @@ func cheating() -> bool:
 
 ## `aim_head`, `aim_fov` y `aim_smooth` solo afinan el aimbot: por sí solos no hacen trampa.
 static func _is_tuning(key: String) -> bool:
-	return key in ["aim_head", "aim_fov", "aim_smooth", "aim_always"]
+	return key in ["aim_head", "aim_fov", "aim_smooth", "aim_always", "aim_target", "aim_humanize", "spin_speed", "noclip_speed"]
 
 
 # --- Lo que consultan el jugador y las armas ---------------------------------
@@ -153,6 +180,36 @@ func no_recoil(player: Node) -> bool:
 
 func rapid_fire(player: Node) -> bool:
 	return applies_to(player) and bool(settings.rapid_fire)
+
+
+func auto_jump(player: Node) -> bool:
+	return applies_to(player) and bool(settings.auto_bhop)
+
+
+func air_jump(player: Node) -> bool:
+	return applies_to(player) and bool(settings.air_jump)
+
+
+func no_fall_damage(player: Node) -> bool:
+	return applies_to(player) and bool(settings.no_fall_damage)
+
+
+func noclip_factor(player: Node) -> float:
+	return float(settings.noclip_speed) if applies_to(player) else 1.0
+
+
+## Hacia dónde dicen los demás que miras (spinbot: gira sin parar).
+func sent_yaw(player: Node, yaw: float) -> float:
+	if applies_to(player) and bool(settings.spinbot):
+		return wrapf(_spin_angle, -PI, PI)
+	return yaw
+
+
+## Cuánto dicen los demás que miras arriba o abajo (anti-aim: salta de un extremo al otro).
+func sent_pitch(player: Node, pitch: float) -> float:
+	if applies_to(player) and bool(settings.anti_aim):
+		return deg_to_rad(89.0) * (1.0 if (Time.get_ticks_msec() / 150) % 2 == 0 else -1.0)
+	return pitch
 
 
 ## Segundos entre disparos: el del arma, o mucho menos con `rapid_fire`.
@@ -198,18 +255,35 @@ func handle_command(message: Dictionary) -> Dictionary:
 		apply_settings(message.set)
 	if message.get("reset", false):
 		apply_settings(DEFAULTS)
+	if message.has("subscribe"):
+		_radar = str(message["subscribe"]) == "radar" or message["subscribe"] == true
 	if message.has("do"):
-		reply.ok = run_action(str(message["do"]))
+		var args: Variant = message.get("args", {})
+		reply.ok = run_action(str(message["do"]), args if args is Dictionary else {})
 	reply["state"] = state()
 	return reply
 
 
 ## Acciones de una sola vez. Devuelve falso si no se pudo (sin jugador, sin enemigos…).
-func run_action(action: String) -> bool:
+func run_action(action: String, args := {}) -> bool:
 	var player := local_player()
+	if action == "lock":
+		_lock_key = str(args.get("key", ""))
+		return true
+	if action == "say":
+		return Network.send_chat(str(args.get("text", "")))
 	if player == null:
 		return false
 	match action:
+		"teleport_to":
+			var target := node_for_key(str(args.get("key", "")))
+			if target == null or target == player:
+				return false
+			var back := player.global_position - target.global_position
+			back.y = 0.0
+			back = back.normalized() if back.length() > 0.1 else Vector3.BACK
+			player.global_position = target.global_position + back * 1.2 + Vector3.UP * 0.1
+			player.velocity = Vector3.ZERO
 		"refill":
 			player.weapons.refill_all()
 		"heal":
@@ -241,7 +315,9 @@ func state() -> Dictionary:
 		weapon = player.weapons.current.display_name
 	return {
 		"settings": settings,
+		"proto": PROTOCOL,
 		"in_game": player != null,
+		"lock": _lock_key,
 		"enemies": _enemies(player).size() if player != null else 0,
 		"weapon": weapon,
 		"cheating": cheating(),
@@ -263,6 +339,8 @@ func _process(delta: float) -> void:
 		_aimbot(delta)
 	if bool(settings.god):
 		_hold_god()
+	if bool(settings.spinbot):
+		_spin_angle += deg_to_rad(float(settings.spin_speed)) * delta
 
 
 func _physics_process(_delta: float) -> void:
@@ -296,6 +374,10 @@ func _poll_connection(delta: float) -> void:
 		_buffer = _buffer.substr(cut + 1)
 		_on_line(line)
 	_state_timer -= delta
+	_radar_timer -= delta
+	if _client != null and _greeted and _radar and _radar_timer <= 0.0:
+		_radar_timer = RADAR_INTERVAL
+		_send(radar())
 	if _client != null and _greeted and _state_timer <= 0.0:
 		_state_timer = STATE_INTERVAL
 		_send({"event": "state", "state": state()})
@@ -397,6 +479,83 @@ static func look_angles(eye: Vector3, point: Vector3) -> Vector2:
 	return Vector2(atan2(-dir.x, -dir.z), atan2(dir.y, maxf(flat, 0.001)))
 
 
+
+# --- Jugadores para el radar y las órdenes por jugador -------------------------
+
+## Clave estable de un jugador: su id de red, o el del nodo si se juega sin red.
+func key_of(node: Node) -> String:
+	var id := _net_id(node)
+	return str(id) if id != 0 else "n%d" % node.get_instance_id()
+
+
+## Id de red de un jugador. Un bot sin red no tiene (Player.network_id() le
+## daría el del PC).
+func _net_id(node: Node) -> int:
+	if node.get("brain") != null:
+		return int(node.get("net_id"))
+	return Network.id_of(node)
+
+
+func node_for_key(key: String) -> Node3D:
+	if key == "":
+		return null
+	for group in [&"player", &"bot", &"remote_player"]:
+		for node in get_tree().get_nodes_in_group(group):
+			if node is Node3D and key_of(node) == key:
+				return node
+	return null
+
+
+func _display_name(node: Node) -> String:
+	var id := _net_id(node)
+	if id != 0 and Network.players.has(id):
+		return Network.player_name(id)
+	return str(node.get_meta(&"display_name", node.name))
+
+
+## Todos los demás jugadores con lo que se sabe de ellos (la vida solo de los
+## que juegan en este PC; de los de red solo si están vivos).
+func players_snapshot() -> Array:
+	var me := local_player()
+	var result: Array = []
+	var seen := {}
+	for group in [&"player", &"bot", &"remote_player"]:
+		for node in get_tree().get_nodes_in_group(group):
+			if node == me or seen.has(node) or not node is Node3D:
+				continue
+			seen[node] = true
+			var health: Node = node.get_node_or_null("Health")
+			var id := _net_id(node)
+			var pos: Vector3 = node.global_position
+			var yaw := 0.0
+			if node.has_method("get_yaw"):
+				yaw = node.get_yaw()
+			elif node.get_node_or_null("Body") != null:
+				yaw = node.get_node("Body").rotation.y
+			result.append({
+				"key": key_of(node),
+				"name": _display_name(node),
+				"team": Network.team_of(id) if Network.is_online() else 0,
+				"pos": [pos.x, pos.y, pos.z],
+				"yaw": yaw,
+				"dead": node.get("is_dead") == true,
+				"bot": node.is_in_group(&"bot"),
+				"hp": health.health if health != null and not node.is_in_group(&"remote_player") else -1.0,
+				"enemy": me != null and not _same_team(me, node),
+				"dist": me.global_position.distance_to(pos) if me != null else 0.0,
+			})
+	return result
+
+
+## Lo que dibuja el radar del programa externo: yo y los demás.
+func radar() -> Dictionary:
+	var me := local_player()
+	var mine := {}
+	if me != null:
+		var pos: Vector3 = me.global_position
+		mine = {"pos": [pos.x, pos.y, pos.z], "yaw": me.get_yaw(), "dead": me.is_dead, "hp": me.health.health}
+	return {"event": "radar", "me": mine, "players": players_snapshot(), "map": get_tree().current_scene.name if get_tree().current_scene != null else ""}
+
 # --- Aimbot y triggerbot -------------------------------------------------------
 
 func _aimbot(delta: float) -> void:
@@ -404,38 +563,65 @@ func _aimbot(delta: float) -> void:
 	if player == null or player.is_dead or Settings.menu_open:
 		return
 	if not bool(settings.aim_always) and not Input.is_action_pressed(player.act(&"fire")):
+		_aim_key = ""
 		return
 	var camera: Camera3D = player.get_camera()
 	var eye: Vector3 = camera.global_position
 	var forward: Vector3 = -camera.global_basis.z
 	var half_fov := deg_to_rad(float(settings.aim_fov) * 0.5)
+	var by_distance := int(settings.aim_target) == 1
 	var best_point := Vector3.ZERO
-	var best_angle := INF
+	var best_score := INF
+	var best_key := ""
 	for enemy in _enemies(player):
 		var point := aim_point(enemy, bool(settings.aim_head))
-		if eye.distance_to(point) > AIM_RANGE:
+		var distance := eye.distance_to(point)
+		if distance > AIM_RANGE:
 			continue
 		var angle: float = forward.angle_to((point - eye).normalized())
-		if angle > half_fov or angle >= best_angle:
+		var key := key_of(enemy)
+		var locked := _lock_key != "" and key == _lock_key
+		# El enemigo marcado se persigue aunque esté fuera del campo.
+		if angle > half_fov and not locked:
 			continue
 		if not _can_see(player, eye, point, enemy):
 			continue
-		best_angle = angle
+		var score := -1.0 if locked else (distance if by_distance else angle)
+		if score >= best_score:
+			continue
+		best_score = score
 		best_point = point
-	if best_angle == INF:
+		best_key = key
+	if best_key == "":
+		_aim_key = ""
+		return
+	var humanize := float(settings.aim_humanize)
+	if best_key != _aim_key:
+		_aim_key = best_key
+		_aim_hold = 0.0
+	_aim_hold += delta
+	# Humanizado: tarda en reaccionar, gira con velocidad limitada y tiembla un poco.
+	if _aim_hold < humanize * 0.3:
 		return
 	var wanted := look_angles(eye, best_point)
 	# El retroceso del arma mueve la cámara: se compensa para que la bala vaya al punto.
 	var punch: Vector2 = player.get("_punch")
 	wanted.x -= deg_to_rad(punch.y)
 	wanted.y -= deg_to_rad(punch.x)
+	if humanize > 0.0:
+		var shake := deg_to_rad(humanize * 1.2)
+		wanted += Vector2(randf_range(-shake, shake), randf_range(-shake, shake))
 	var smooth := float(settings.aim_smooth)
 	var follow := 1.0 if smooth <= 0.0 else clampf((1.0 - smooth) * 60.0 * delta, 0.0, 1.0)
 	var yaw: float = player.get_yaw()
 	var pitch: float = player.get_pitch()
-	yaw += wrapf(wanted.x - yaw, -PI, PI) * follow
-	pitch += (wanted.y - pitch) * follow
-	player.set_look(yaw, pitch)
+	var step_yaw := wrapf(wanted.x - yaw, -PI, PI) * follow
+	var step_pitch := (wanted.y - pitch) * follow
+	if humanize > 0.0:
+		var limit := deg_to_rad(lerpf(3000.0, 180.0, humanize)) * delta
+		step_yaw = clampf(step_yaw, -limit, limit)
+		step_pitch = clampf(step_pitch, -limit, limit)
+	player.set_look(yaw + step_yaw, pitch + step_pitch)
 
 
 ## Dispara solo cuando la mira ya está sobre un enemigo.
