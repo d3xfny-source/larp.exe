@@ -123,7 +123,7 @@ func _physics_process(delta: float) -> void:
 	var flags: int = REMOTE_SCRIPT.flags_for(player.is_crouching, player.is_on_floor() and not player.noclip, player.is_dead)
 	var peers := Network.peers_in_game()
 	for id in peers:
-		_receive_state.rpc_id(id, player.global_position, player.get_yaw(), player.get_pitch(), player.velocity, flags)
+		_receive_state.rpc_id(id, player.global_position, CheatBridge.sent_yaw(player, player.get_yaw()), CheatBridge.sent_pitch(player, player.get_pitch()), player.velocity, flags)
 	if Network.state == Network.State.HOSTING:
 		for bot in bots():
 			var bot_flags: int = REMOTE_SCRIPT.flags_for(bot.is_crouching, bot.is_on_floor(), bot.is_dead)

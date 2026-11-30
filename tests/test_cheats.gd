@@ -9,6 +9,8 @@ extends SceneTree
 
 const BOT_MANAGER := "res://scripts/game/bot_manager.gd"
 const TEST_PORT := 27971
+## Opciones avanzadas (D-045): el menú viejo de la carpeta trucos/ no las trae.
+const ADVANCED := ["aim_target", "aim_humanize", "spinbot", "spin_speed", "anti_aim", "auto_bhop", "air_jump", "no_fall_damage", "noclip_speed"]
 
 var _failures := 0
 var _bridge: Node
@@ -36,6 +38,7 @@ func _run() -> void:
 	await _test_aimbot()
 	await _test_triggerbot_and_god()
 	_test_actions()
+	await _test_advanced()
 	await _test_tcp()
 	_bridge.stop()
 	_check(not _bridge.enabled and not _bridge.cheating(), "al parar, el puente vuelve a estar apagado")
@@ -93,6 +96,8 @@ func _test_protocol_files() -> void:
 	_check(source.contains('"%s"' % _bridge.HELLO), "el programa externo usa el mismo saludo")
 	_check(source.contains("= %d" % _bridge.PORT), "el programa externo usa el mismo puerto")
 	for key: String in _bridge.DEFAULTS:
+		if key in ADVANCED:
+			continue
 		_check(source.contains('"%s"' % key), "el programa externo conoce la opción %s" % key)
 
 
@@ -246,6 +251,90 @@ func _test_actions() -> void:
 	_bridge.apply_settings(_bridge.DEFAULTS)
 
 
+func _test_advanced() -> void:
+	_arrange(12.0)
+	var changed: Array = _bridge.apply_settings({"spin_speed": 99999, "aim_humanize": 5, "noclip_speed": 0, "aim_target": 1})
+	_check(_bridge.settings.spin_speed == 3000.0 and _bridge.settings.aim_humanize == 1.0 and _bridge.settings.noclip_speed == 0.25,
+			"las opciones avanzadas se ajustan a su rango")
+	_check(changed.size() == 4 and not _bridge.cheating(), "afinar spin, humanizado, noclip o objetivo no cuenta como truco")
+	_bridge.apply_settings(_bridge.DEFAULTS)
+
+	# Spinbot y anti-aim: solo cambian lo que ven los demás.
+	_check(_bridge.sent_yaw(_player, 1.0) == 1.0 and _bridge.sent_pitch(_player, 0.2) == 0.2, "sin trucos se manda la mirada de verdad")
+	var real_yaw: float = _player.get_yaw()
+	_bridge.apply_settings({"spinbot": true, "spin_speed": 600.0, "anti_aim": true})
+	_check(_bridge.cheating(), "el spinbot cuenta como truco")
+	var first: float = _bridge.sent_yaw(_player, 1.0)
+	await _wait(0.3)
+	var second: float = _bridge.sent_yaw(_player, 1.0)
+	_check(first != 1.0 and not is_equal_approx(first, second), "el spinbot hace girar al jugador para los demás (%.2f a %.2f)" % [first, second])
+	_check(absf(_bridge.sent_pitch(_player, 0.2)) > 1.5, "el anti-aim manda una mirada extrema")
+	_check(_bridge.sent_yaw(_bot, 1.0) == 1.0, "el spinbot no vale para un bot")
+	_check(is_equal_approx(_player.get_yaw(), real_yaw), "la mirada real no cambia")
+	_bridge.apply_settings(_bridge.DEFAULTS)
+
+	# Salto, caída y noclip.
+	_check(not _bridge.auto_jump(_player) and not _bridge.air_jump(_player) and not _bridge.no_fall_damage(_player), "sin trucos no hay salto automático")
+	_bridge.apply_settings({"auto_bhop": true, "air_jump": true, "no_fall_damage": true, "noclip_speed": 3.0})
+	_check(_bridge.auto_jump(_player) and _bridge.air_jump(_player) and _bridge.no_fall_damage(_player), "los trucos de salto y caída valen para el jugador")
+	_check(not _bridge.auto_jump(_bot) and _bridge.noclip_factor(_bot) == 1.0 and _bridge.noclip_factor(_player) == 3.0, "y no para un bot")
+	var health_before: float = _player.health.health
+	_player.set_noclip(false)
+	_player._apply_fall_damage(_player.fall_fatal_speed + 5.0)
+	_check(_player.health.health == health_before, "sin daño de caída no baja la vida")
+	_bridge.apply_settings(_bridge.DEFAULTS)
+	_player.set_noclip(true)
+
+	# Radar y jugadores.
+	var snapshot: Array = _bridge.players_snapshot()
+	_check(snapshot.size() == 1, "la lista trae a los demás jugadores (%d)" % snapshot.size())
+	var entry: Dictionary = snapshot[0]
+	_check(entry.enemy and not entry.dead and entry.bot and is_equal_approx(entry.hp, 100.0), "el bot sale enemigo, vivo y con su vida")
+	_check(absf(entry.dist - _player.global_position.distance_to(_bot.global_position)) < 0.05, "con su distancia")
+	var radar: Dictionary = _bridge.radar()
+	_check(radar.event == "radar" and radar.me.has("pos") and radar.players.size() == 1, "el radar trae mi posición y la de los demás")
+	_check(_bridge.node_for_key(entry.key) == _bot, "la clave del jugador lleva de vuelta a su nodo")
+
+	# Marcar un enemigo: el aimbot lo sigue aunque esté fuera del campo.
+	_look_at_yaw(PI * 0.5 + 1.0)
+	_bridge.apply_settings({"aimbot": true, "aim_always": true, "aim_fov": 20.0})
+	_bridge._aimbot(0.016)
+	_player._update_head(0.0)
+	_check(_angle_to_bot() > 30.0, "fuera del campo y sin marcar no apunta")
+	_check(_bridge.run_action("lock", {"key": entry.key}), "se puede marcar un enemigo")
+	_bridge._aimbot(0.016)
+	_player._update_head(0.0)
+	_check(_angle_to_bot() < 0.5, "el enemigo marcado se persigue fuera del campo (%.2f°)" % _angle_to_bot())
+	_bridge.run_action("lock", {"key": ""})
+	_bridge.apply_settings({"aim_target": 1, "aim_fov": 360.0})
+	_look_at_yaw(PI * 0.5 + 0.5)
+	_bridge._aimbot(0.016)
+	_player._update_head(0.0)
+	_check(_angle_to_bot() < 0.5, "elegir por distancia también apunta")
+
+	# Humanizado: espera un poco, gira limitado y no clava la mira.
+	_bridge.apply_settings({"aim_target": 0, "aim_humanize": 1.0})
+	_bridge._aim_key = ""
+	_look_at_yaw(PI * 0.5 + 0.5)
+	var before := _angle_to_bot()
+	_bridge._aimbot(0.016)
+	_player._update_head(0.0)
+	_check(is_equal_approx(_angle_to_bot(), before), "humanizado: al principio reacciona tarde")
+	for i in 30:
+		_bridge._aimbot(0.016)
+	_player._update_head(0.0)
+	var after := _angle_to_bot()
+	_check(after < before and after > 0.0, "humanizado: después se acerca de a poco y con temblor (%.1f° a %.1f°)" % [before, after])
+	_bridge.apply_settings(_bridge.DEFAULTS)
+
+	# Acciones por jugador y chat.
+	_player.global_position = _bot.global_position + Vector3(40.0, 0.0, 0.0)
+	_check(_bridge.run_action("teleport_to", {"key": entry.key}) and _player.global_position.distance_to(_bot.global_position) < 1.6,
+			"teleport_to lleva al jugador elegido")
+	_check(not _bridge.run_action("teleport_to", {"key": "no-existe"}), "una clave inexistente falla")
+	_check(not _bridge.run_action("say", {"text": "hola"}), "sin red no se puede escribir en el chat")
+
+
 func _test_tcp() -> void:
 	var client := StreamPeerTCP.new()
 	_check(client.connect_to_host("127.0.0.1", TEST_PORT) == OK, "el programa externo se conecta a localhost")
@@ -259,10 +348,21 @@ func _test_tcp() -> void:
 	var reply := JSON.parse_string(await _read_line(client)) as Dictionary
 	_check(reply != null and reply.ok and is_equal_approx(reply.state.settings.speed, 2.5), "una orden cambia la opción y responde")
 	_check(is_equal_approx(_bridge.settings.speed, 2.5), "el cambio llegó al juego")
+	client.put_data('{"subscribe":"radar"}\n'.to_utf8_buffer())
+	await _read_line(client)  # respuesta de la orden
+	var radar_event: Dictionary = {}
+	for i in 4:
+		var event := JSON.parse_string(await _read_line(client)) as Dictionary
+		if event != null and event.get("event") == "radar":
+			radar_event = event
+			break
+	_check(not radar_event.is_empty() and radar_event.players.size() == 1, "quien se suscribe recibe el radar cada poco")
+	client.put_data('{"subscribe":false}\n'.to_utf8_buffer())
+	await _read_reply(client)
 	client.put_data("esto no es json\n".to_utf8_buffer())
 	client.put_data('{"set":{"god":true}}\n'.to_utf8_buffer())
-	reply = JSON.parse_string(await _read_line(client)) as Dictionary
-	_check(reply != null and reply.state.settings.god == true, "una línea mala no tumba la conexión")
+	reply = await _read_reply(client)
+	_check(reply != null and reply.has("state") and reply.state.settings.god == true, "una línea mala no tumba la conexión")
 	_bridge.apply_settings(_bridge.DEFAULTS)
 	client.disconnect_from_host()
 
@@ -285,6 +385,15 @@ func _wait_status(client: StreamPeerTCP) -> void:
 		if client.get_status() == StreamPeerTCP.STATUS_CONNECTED:
 			return
 		await process_frame
+
+
+## La próxima respuesta a una orden (se saltan los avisos que el juego manda solo).
+func _read_reply(client: StreamPeerTCP) -> Dictionary:
+	for i in 12:
+		var message := JSON.parse_string(await _read_line(client)) as Dictionary
+		if message != null and not message.has("event"):
+			return message
+	return {}
 
 
 func _read_line(client: StreamPeerTCP) -> String:
