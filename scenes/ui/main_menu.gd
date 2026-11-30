@@ -251,7 +251,7 @@ func _build_window() -> void:
 	for i in BotBrain.DIFFICULTY_NAMES.size():
 		difficulty_items.append([BotBrain.DIFFICULTY_NAMES[i], i])
 	_picker_row(player, "Bots", [["PracticeBots", practice_items, Settings.practice_bots, "practice_bots", "Bots al practicar"],
-		["BotDifficulty", difficulty_items, Settings.bot_difficulty, "bot_difficulty", "Dificultad de los bots (también los del servidor)"]])
+		["BotDifficulty", difficulty_items, Settings.bot_level, "bot_level", "Nivel de los bots (también los del servidor). Al azar: cada bot sale noob, normal o pro."]])
 
 	var host := _group(body, "Crear servidor")
 	_port = _field(host, "Puerto", str(Settings.host_port), str(Network.DEFAULT_PORT))
@@ -465,7 +465,7 @@ func _on_host_pressed() -> void:
 	_save_name()
 	var port_text := _port.text.strip_edges()
 	var port := Network.DEFAULT_PORT if port_text.is_empty() else (port_text.to_int() if port_text.is_valid_int() else -1)
-	var error := Network.host(port, selected_mode(), selected_map(), Settings.host_bots, Settings.bot_difficulty)
+	var error := Network.host(port, selected_mode(), selected_map(), Settings.host_bots, Settings.bot_level)
 	if not error.is_empty():
 		_status.text = error
 		return

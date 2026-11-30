@@ -20,6 +20,12 @@ var _joy_sens_value: Label
 var _joy_invert: CheckBox
 var _vibration: CheckBox
 var _retro: CheckBox
+var _preset_buttons: Array[CheckBox] = []
+var _msaa_buttons: Array[CheckBox] = []
+var _scale: HSlider
+var _scale_value: Label
+var _vsync: CheckBox
+var _max_fps: OptionButton
 var _continue: Button
 var _to_menu: Button
 var _syncing := false
@@ -129,8 +135,21 @@ func _build_window() -> void:
 	body_margin.add_child(body)
 	layout.add_child(body_margin)
 
+	# Dos columnas: a la izquierda control y sonido, a la derecha gráficos.
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 8)
+	body.add_child(columns)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 4)
+	left.custom_minimum_size.x = 250
+	columns.add_child(left)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 4)
+	right.custom_minimum_size.x = 250
+	columns.add_child(right)
+
 	# Ratón y vista.
-	var mouse := _group(body, "Ratón, vista y sonido")
+	var mouse := _group(left, "Ratón, vista y sonido")
 	var sens := _slider_row(mouse, "Sensibilidad", 0.2, 10.0, 0.1)
 	_sensitivity = sens[0]
 	_sensitivity_value = sens[1]
@@ -147,7 +166,7 @@ func _build_window() -> void:
 	_volume.value_changed.connect(func(v: float) -> void: _change("volume", v))
 
 	# Mando.
-	var pad := _group(body, "Mando")
+	var pad := _group(left, "Mando")
 	var joy := _slider_row(pad, "Sensibilidad", 0.2, 3.0, 0.1)
 	_joy_sens = joy[0]
 	_joy_sens_value = joy[1]
@@ -155,34 +174,44 @@ func _build_window() -> void:
 	_joy_invert = _check(pad, "Invertir vista vertical", "joy_invert_y")
 	_vibration = _check(pad, "Vibración", "vibration")
 
-	# Gráficos.
-	var gfx := _group(body, "Gráficos")
-	var shadow_row := HBoxContainer.new()
-	shadow_row.add_theme_constant_override("separation", 8)
-	gfx.add_child(shadow_row)
-	var shadow_label := Label.new()
-	shadow_label.text = "Sombras:"
-	shadow_label.custom_minimum_size.x = 52
-	shadow_row.add_child(shadow_label)
-	var group := ButtonGroup.new()
-	for i in 3:
-		var radio := CheckBox.new()
-		radio.text = ["Apagadas", "Bajas", "Altas"][i]
-		radio.button_group = group
-		radio.toggled.connect(func(on: bool) -> void:
-			if on:
-				_change("shadows", i))
-		_pointer(radio)
-		shadow_row.add_child(radio)
-		_shadow_buttons.append(radio)
+	# Gráficos (D-046: más opciones para PC modestos).
+	var gfx := _group(right, "Gráficos")
+	_preset_buttons = _radio_row(gfx, "Calidad:", ["Baja", "Media", "Alta"], func(i: int) -> void:
+		if not _syncing:
+			Sfx.play(self, "ui_click", -4.0, 0.0)
+			Settings.apply_preset(i))
+	_shadow_buttons = _radio_row(gfx, "Sombras:", ["Apagadas", "Bajas", "Altas"], func(i: int) -> void: _change("shadows", i))
+	_msaa_buttons = _radio_row(gfx, "Suavizado:", ["No", "2x", "4x"], func(i: int) -> void: _change("msaa", i))
+	var scale := _slider_row(gfx, "Resolución 3D", 0.5, 1.0, 0.05)
+	_scale = scale[0]
+	_scale_value = scale[1]
+	_scale.value_changed.connect(func(v: float) -> void: _change("render_scale", v))
+	var fps_row := HBoxContainer.new()
+	fps_row.add_theme_constant_override("separation", 6)
+	gfx.add_child(fps_row)
+	var fps_label := Label.new()
+	fps_label.text = "Límite de FPS"
+	fps_label.custom_minimum_size.x = 92
+	fps_row.add_child(fps_label)
+	_max_fps = OptionButton.new()
+	_max_fps.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for fps in [0, 30, 60, 75, 120, 144]:
+		_max_fps.add_item("Sin límite" if fps == 0 else str(fps))
+		_max_fps.set_item_metadata(_max_fps.item_count - 1, fps)
+	_max_fps.item_selected.connect(func(index: int) -> void: _change("max_fps", int(_max_fps.get_item_metadata(index))))
+	_pointer(_max_fps)
+	fps_row.add_child(_max_fps)
 	_ssao = _check(gfx, "Oclusión ambiental (SSAO)", "ssao")
+	_vsync = _check(gfx, "Sincronía vertical (VSync)", "vsync")
 	_retro = _check(gfx, "Filtro retro (F2)", "retro_filter")
 
 	var hint := Label.new()
-	hint.text = "Una GTX 1050 Ti va mejor con sombras bajas y sin SSAO."
+	hint.text = "Si va lento: calidad baja, o baja la resolución 3D y apaga sombras y SSAO."
 	hint.add_theme_color_override("font_color", RetroTheme.TEXT_DISABLED)
 	hint.add_theme_font_size_override("font_size", 9)
-	body.add_child(hint)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size.x = 250
+	left.add_child(hint)
 
 	body.add_child(HSeparator.new())
 
@@ -211,6 +240,31 @@ func _group(parent: Control, title: String) -> VBoxContainer:
 	box.add_theme_constant_override("separation", 4)
 	frame.add_child(box)
 	return box
+
+
+## Fila de opciones de las que se elige una. Devuelve los botones.
+func _radio_row(parent: Control, text: String, options: Array, on_pick: Callable) -> Array[CheckBox]:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	parent.add_child(row)
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size.x = 58
+	row.add_child(label)
+	var group := ButtonGroup.new()
+	group.allow_unpress = false
+	var buttons: Array[CheckBox] = []
+	for i in options.size():
+		var radio := CheckBox.new()
+		radio.text = options[i]
+		radio.button_group = group
+		radio.toggled.connect(func(on: bool) -> void:
+			if on:
+				on_pick.call(i))
+		_pointer(radio)
+		row.add_child(radio)
+		buttons.append(radio)
+	return buttons
 
 
 func _slider_row(parent: Control, text: String, min_value: float, max_value: float, step: float) -> Array:
@@ -281,6 +335,16 @@ func _sync_from_settings() -> void:
 	_volume.value = Settings.volume
 	_volume_value.text = "%d%%" % roundi(Settings.volume * 100.0)
 	_shadow_buttons[Settings.shadows].button_pressed = true
+	_msaa_buttons[Settings.msaa].button_pressed = true
+	var preset := Settings.current_preset()
+	for i in _preset_buttons.size():
+		_preset_buttons[i].button_pressed = i == preset
+	_scale.value = Settings.render_scale
+	_scale_value.text = "%d%%" % roundi(Settings.render_scale * 100.0)
+	for i in _max_fps.item_count:
+		if int(_max_fps.get_item_metadata(i)) == Settings.max_fps:
+			_max_fps.select(i)
+	_vsync.button_pressed = Settings.vsync
 	_ssao.button_pressed = Settings.ssao
 	_retro.button_pressed = Settings.retro_filter
 	_joy_sens.value = Settings.joy_sensitivity

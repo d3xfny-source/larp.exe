@@ -188,10 +188,30 @@ func id_of(node: Node) -> int:
 func send_shot(weapon_id: StringName, origin: Vector3, dirs: PackedVector3Array, alt: bool, melee: bool, shooter := 0) -> void:
 	if not Network.is_online():
 		return
+	_share_shot_sound(weapon_id, shooter)
 	if Network.state == Network.State.HOSTING:
 		_process_shot(shooter if Network.is_bot(shooter) else 1, weapon_id, origin, dirs, alt, melee)
 	else:
 		_shot.rpc_id(1, weapon_id, origin, dirs, alt, melee)
+
+
+## Los demás oyen el disparo donde está el tirador (D-046). Va aparte del
+## disparo que decide el host, a todos y sin garantía de llegada: es solo sonido.
+func _share_shot_sound(weapon_id: StringName, shooter: int) -> void:
+	var bot_id := shooter if Network.is_bot(shooter) and Network.state == Network.State.HOSTING else 0
+	for id in Network.peers_in_game():
+		_shot_sound.rpc_id(id, weapon_id, bot_id)
+
+
+@rpc("any_peer", "unreliable")
+func _shot_sound(weapon_id: StringName, bot_id := 0) -> void:
+	var sender := multiplayer.get_remote_sender_id()
+	var id := bot_id if bot_id != 0 and sender == 1 else sender
+	var remote: Node3D = get_remote(id)
+	var weapon := _weapon(weapon_id)
+	if remote == null or weapon == null:
+		return
+	Sfx.play_at(remote, weapon.fire_sound, remote.global_position + Vector3.UP * 1.2, weapon.fire_volume_db)
 
 
 @rpc("any_peer", "reliable")

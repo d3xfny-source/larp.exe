@@ -15,7 +15,9 @@ En el menú principal, escribe tu nombre en **Nombre**.
 
 En **Crear servidor**, elige el **Modo** y el **Mapa** (gg_azotea o gg_india, que es más chico y va bien para duelos), deja el puerto en `7777` y pulsa **Crear servidor**. El juego usa **UDP**.
 
-Si son pocos, en **Bots** elige "Rellenar hasta N": el servidor se completa con bots hasta N jugadores. Cada vez que entra alguien sale un bot, y cuando alguien se va vuelve uno. La dificultad de los bots se elige en **Jugador > Bots**, la misma que para practicar.
+Si son pocos, en **Bots** elige "Rellenar hasta N": el servidor se completa con bots hasta N jugadores. Cada vez que entra alguien sale un bot, y cuando alguien se va vuelve uno. El nivel de los bots (noob, normal, pro o al azar) se elige en **Jugador > Bots**, el mismo que para practicar. Con "Al azar" cada bot sale con uno y su nombre lo dice.
+
+Si el juego va lento en algún PC, en **Opciones > Gráficos** elige calidad **Baja**, o baja la **Resolución 3D**.
 
 | Modo | Jugadores | Cómo se gana |
 | --- | --- | --- |
