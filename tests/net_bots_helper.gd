@@ -60,7 +60,7 @@ func _play() -> void:
 	if not seen:
 		return
 	var bot: Node3D = net.get_remote(bot_id)
-	# Sonidos de los demás (D-044): pasos y disparos suenan donde está el bot.
+	# Sonidos de los demás (D-046): pasos y disparos suenan donde está el bot.
 	var sounds := {"step": 0, "shot": 0}
 	node_added.connect(func(node: Node) -> void:
 		if node is AudioStreamPlayer3D:

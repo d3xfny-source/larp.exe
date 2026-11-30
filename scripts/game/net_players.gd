@@ -123,7 +123,7 @@ func _physics_process(delta: float) -> void:
 	var flags: int = REMOTE_SCRIPT.flags_for(player.is_crouching, player.is_on_floor() and not player.noclip, player.is_dead)
 	var peers := Network.peers_in_game()
 	for id in peers:
-		_receive_state.rpc_id(id, player.global_position, player.get_yaw(), player.get_pitch(), player.velocity, flags)
+		_receive_state.rpc_id(id, player.global_position, CheatBridge.sent_yaw(player, player.get_yaw()), CheatBridge.sent_pitch(player, player.get_pitch()), player.velocity, flags)
 	if Network.state == Network.State.HOSTING:
 		for bot in bots():
 			var bot_flags: int = REMOTE_SCRIPT.flags_for(bot.is_crouching, bot.is_on_floor(), bot.is_dead)
@@ -195,7 +195,7 @@ func send_shot(weapon_id: StringName, origin: Vector3, dirs: PackedVector3Array,
 		_shot.rpc_id(1, weapon_id, origin, dirs, alt, melee)
 
 
-## Los demás oyen el disparo donde está el tirador (D-044). Va aparte del
+## Los demás oyen el disparo donde está el tirador (D-046). Va aparte del
 ## disparo que decide el host, a todos y sin garantía de llegada: es solo sonido.
 func _share_shot_sound(weapon_id: StringName, shooter: int) -> void:
 	var bot_id := shooter if Network.is_bot(shooter) and Network.state == Network.State.HOSTING else 0

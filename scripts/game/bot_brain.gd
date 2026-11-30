@@ -15,7 +15,7 @@ extends RefCounted
 ##   vio a alguien o a un punto del mapa al azar. Si se traba, salta y busca otro
 ##   camino.
 
-## Niveles de los bots (D-044). RANDOM no es un nivel: en las opciones quiere
+## Niveles de los bots (D-046). RANDOM no es un nivel: en las opciones quiere
 ## decir que cada bot sale con uno al azar.
 enum Difficulty { NOOB, NORMAL, PRO, RANDOM }
 

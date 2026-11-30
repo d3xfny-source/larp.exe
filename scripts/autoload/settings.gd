@@ -46,7 +46,7 @@ var fov: float = DEFAULTS.fov
 var shadows: int = DEFAULTS.shadows
 var ssao: bool = DEFAULTS.ssao
 var retro_filter: bool = DEFAULTS.retro_filter
-## Gráficos para PC más modestos (D-044): resolución 3D (0,5 a 1; abajo de 1
+## Gráficos para PC más modestos (D-046): resolución 3D (0,5 a 1; abajo de 1
 ## se reescala con FSR), antialiasing MSAA (0 = no, 1 = 2x, 2 = 4x),
 ## sincronía vertical y límite de FPS (0 = sin límite).
 var render_scale: float = DEFAULTS.render_scale

@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 	_update_footsteps(vel, delta)
 
 
-## Pasos de otro jugador (D-044): suenan donde está, cada Player.STEP_LENGTH
+## Pasos de otro jugador (D-046): suenan donde está, cada Player.STEP_LENGTH
 ## metros en el suelo. Agachado no suenan, igual que los propios.
 func _update_footsteps(vel: Vector3, delta: float) -> void:
 	var speed := Vector2(vel.x, vel.z).length()

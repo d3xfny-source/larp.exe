@@ -174,7 +174,7 @@ func _build_window() -> void:
 	_joy_invert = _check(pad, "Invertir vista vertical", "joy_invert_y")
 	_vibration = _check(pad, "Vibración", "vibration")
 
-	# Gráficos (D-044: más opciones para PC modestos).
+	# Gráficos (D-046: más opciones para PC modestos).
 	var gfx := _group(right, "Gráficos")
 	_preset_buttons = _radio_row(gfx, "Calidad:", ["Baja", "Media", "Alta"], func(i: int) -> void:
 		if not _syncing:

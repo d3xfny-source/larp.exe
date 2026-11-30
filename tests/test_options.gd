@@ -51,7 +51,7 @@ func _run() -> void:
 	settings.set_value("retro_filter", false)
 	_check(post != null and not post.visible, "el filtro retro se apaga desde las opciones")
 
-	# Calidades y opciones para PC modestos (D-044).
+	# Calidades y opciones para PC modestos (D-046).
 	settings.apply_preset(0)
 	_check(root.msaa_3d == Viewport.MSAA_DISABLED and is_equal_approx(root.scaling_3d_scale, 0.75) and not sun.shadow_enabled,
 		"calidad baja: sin suavizado, resolución 3D al 75 % y sin sombras")

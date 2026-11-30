@@ -188,7 +188,7 @@ func _physics_process(delta: float) -> void:
 	var touchpad := _player.uses_mouse and not _player.is_bot() and Inputs.touchpad_recent()
 	if touchpad:
 		trigger = false
-	if trigger and (current.automatic or _trigger_released):
+	if trigger and (current.automatic or _trigger_released or CheatBridge.rapid_fire(_player)):
 		try_fire()
 	elif current.is_melee() and not touchpad and _player.input_pressed(&"alt_fire"):
 		try_fire(true)
@@ -247,8 +247,9 @@ func _finish_reload() -> void:
 # --- Disparo ------------------------------------------------------------------
 
 func _fire() -> void:
-	_cooldown = current.get_fire_interval()
-	ammo[current.id].mag -= 1
+	_cooldown = CheatBridge.fire_interval(_player, current.get_fire_interval())
+	if not CheatBridge.infinite_ammo(_player):
+		ammo[current.id].mag -= 1
 	_player.end_spawn_protection()
 
 	var origin := _camera.global_position
@@ -264,14 +265,15 @@ func _fire() -> void:
 	_send_shot(origin, dirs, false, false)
 
 	_bloom += current.bloom_per_shot
-	_player.add_view_punch(current.recoil_pitch, _rng.randf_range(-current.recoil_yaw, current.recoil_yaw))
+	if not CheatBridge.no_recoil(_player):
+		_player.add_view_punch(current.recoil_pitch, _rng.randf_range(-current.recoil_yaw, current.recoil_yaw))
 	_kick = 1.0
 	_flash_timer = 0.05
 	fired.emit(current)
 
 
 func _melee_attack(alt: bool) -> void:
-	_cooldown = 60.0 / maxf(current.alt_fire_rate if alt else current.fire_rate, 1.0)
+	_cooldown = CheatBridge.fire_interval(_player, 60.0 / maxf(current.alt_fire_rate if alt else current.fire_rate, 1.0))
 	_player.end_spawn_protection()
 	if _arms_animation != null:
 		_arms_animation.stop()
@@ -302,7 +304,7 @@ func _melee_attack(alt: bool) -> void:
 
 ## Dispersión actual en grados según movimiento, aire y disparos seguidos.
 func get_current_spread() -> float:
-	if current == null:
+	if current == null or CheatBridge.no_recoil(_player):
 		return 0.0
 	var cone := current.spread + _bloom
 	if _player != null:
