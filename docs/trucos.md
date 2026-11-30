@@ -1,17 +1,10 @@
-# TRAMPAS.EXE: trucos para trollear amigos
+# Puente de trucos
 
-TRAMPAS.EXE es un programa externo, aparte del juego, que cambia lo que pasa **en tu PC**: ves a todos a través de las paredes, tu mira va sola hacia los enemigos, no te quedas sin balas, corres más rápido. El host sigue decidiendo los impactos y las bajas, y los demás jugadores no ven ningún menú. Decisión: [D-044](decisiones.md).
+El juego trae un puente para que un programa externo controle trucos **en tu PC** (ves a todos a través de las paredes, tu mira va sola hacia los enemigos, no te quedas sin balas, corres más rápido…). El host sigue decidiendo los impactos y las bajas, y los demás jugadores no ven ningún menú. Decisiones: [D-044](decisiones.md), [D-045](decisiones.md) y [D-047](decisiones.md). El juego no trae ningún programa que lo use: el cliente vive fuera de este repo.
 
-> **No va dentro de los zips del juego ni en los Releases.** Se arma a mano en tu PC (ver abajo) para que los amigos no lo tengan.
+## Cómo se enciende
 
-## Cómo se usa
-
-1. Arma los ejecutables (una vez por versión): `tools/build/exportar_trucos.sh /ruta/a/godot`. Salen en `build/trucos/linux/TRAMPAS.EXE.x86_64` y `build/trucos/windows/TRAMPAS.EXE.exe`.
-2. Abre TRAMPAS.EXE. La primera vez, elige con «…» el archivo del juego (`LARP.EXE.x86_64` en Linux, `LARP.EXE.exe` en Windows). Si dejas TRAMPAS.EXE en la misma carpeta que el juego, lo encuentra solo.
-3. Aprieta **ABRIR LARP.EXE CON TRUCOS**. Eso abre el juego con `-- --trucos`; a mano sería `./LARP.EXE.x86_64 -- --trucos`.
-4. Cuando arriba diga **● CONECTADO AL JUEGO**, marca lo que quieras. Cada cambio llega al instante y sirve en Practicar, en pantalla dividida y en cualquier servidor.
-
-Sin `--trucos` el juego no abre ningún puerto y no hace nada distinto, aunque alguien tenga la misma build.
+Está **apagado**. Solo escucha si el juego se abre con `-- --trucos` (por ejemplo `./LARP.EXE.x86_64 -- --trucos`). Entonces abre el puerto `27961` solo en `127.0.0.1` y exige un saludo antes de aceptar órdenes. Sin ese argumento no abre ningún puerto y no hace nada distinto, aunque alguien tenga la misma build.
 
 ## Qué hace cada cosa
 
@@ -27,13 +20,6 @@ Sin `--trucos` el juego no abre ningún puerto y no hace nada distinto, aunque a
 | Bunny hop | Saltar sin perder velocidad con cualquier arma. |
 | Modo dios | No recibes daño. |
 | Acciones | Teletransportarte junto al enemigo más cercano, llenar munición, curarte, noclip (volar). |
-
-## Opciones avanzadas del puente (0.1.40)
-
-El puente entiende además estas opciones y órdenes (el menú TRAMPAS.EXE de esta carpeta no las muestra):
-
-| Opción | Efecto |
-| --- | --- |
 | Radar | El puente manda cada 0,1 s la posición, mirada, equipo y vida de todos a quien se suscribe (`subscribe: radar`). |
 | Órdenes por jugador | `teleport_to` (ir junto a él) y `lock` (**marcarlo**: el aimbot lo persigue aunque esté fuera del campo). |
 | Objetivo del aimbot | El más cercano a la mira o el más cercano a ti. |
@@ -42,9 +28,19 @@ El puente entiende además estas opciones y órdenes (el menú TRAMPAS.EXE de es
 | Bunny hop automático, salto en el aire, sin daño de caída, velocidad del noclip | Movimiento. |
 | Chat | `say`: escribir un mensaje en el chat. |
 
+## Cómo se habla con el puente
+
+Líneas de JSON terminadas en `\n` por TCP. La primera línea del cliente debe ser el saludo `LARP-TRUCOS 1`; el juego lo devuelve y, si no coincide, corta la conexión.
+
+- `{"set": {"speed": 2.0, "wallhack": true}}` cambia opciones (las desconocidas se ignoran y los números se ajustan a su rango). `{"reset": true}` deja todo en reposo.
+- `{"do": "teleport"}` ejecuta una acción de una vez (`teleport`, `refill`, `heal`, `noclip`, `teleport_to`, `lock`, `say`); los argumentos van en `"args"`.
+- `{"subscribe": "radar"}` pide el radar; `{"subscribe": false}` lo apaga.
+- El juego responde a cada orden con `{"ok": true, "state": {...}}` y manda `{"event": "state", ...}` cada segundo y `{"event": "radar", ...}` si hay suscripción.
+
+Las opciones y sus rangos están en `CheatBridge.DEFAULTS` y `CheatBridge.LIMITS` (`scripts/autoload/cheat_bridge.gd`).
+
 ## Reglas
 
-- Mientras haya algún truco puesto, **los logros no cuentan**. Si apagas todos, vuelven a contar.
+- Mientras haya algún truco puesto, **los logros no cuentan**. Si se apagan todos, vuelven a contar.
 - Los bots y los demás jugadores no reciben los trucos: solo el jugador humano de este PC.
-- El puente escucha solo en `127.0.0.1:27961` y corta a quien no empiece con el saludo `LARP-TRUCOS 1`.
-- Para agregar un truco nuevo: la opción va en `CheatBridge.DEFAULTS`, se aplica donde corresponda (jugador, arma o `CheatBridge`) y se agrega a `SECTIONS` de `trucos/main.gd`. `tests/test_cheats.gd` revisa que el puerto, el saludo y los nombres de las opciones coincidan en los dos lados.
+- Para agregar un truco: la opción va en `CheatBridge.DEFAULTS` (y en `LIMITS` si es un número), se aplica donde corresponda (jugador, arma o `CheatBridge`) y se prueba en `tests/test_cheats.gd`.

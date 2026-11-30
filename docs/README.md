@@ -12,7 +12,7 @@ Toda la documentación del proyecto vive en esta carpeta. Si algo cambia en el j
 | [decisiones.md](decisiones.md) | Registro de decisiones de diseño y tecnología, con fecha y motivo. |
 | [arte.md](arte.md) | Guía de dirección artística: look Source, paleta, fuentes, límites de modelos y texturas. |
 | [CREDITOS.md](CREDITOS.md) | Créditos internos de assets y herramientas de terceros. La ventana Créditos del juego se arma con este archivo. |
-| [trucos.md](trucos.md) | TRAMPAS.EXE, el menú externo de trucos para trollear amigos: cómo se usa y cómo se arma. **No va dentro de los zips.** |
+| [trucos.md](trucos.md) | El puente de trucos del juego: cómo se enciende, qué opciones tiene y cómo se habla con él. |
 | [jugar-con-amigos.md](jugar-con-amigos.md) | Guía para abrir las builds y jugar por internet (playit.gg o Tailscale). Va dentro de cada zip. |
 
 ## Reglas rápidas

@@ -1,9 +1,9 @@
 extends Node
-## Puente de trucos (D-044). Deja que el programa externo TRAMPAS.EXE (carpeta
-## `trucos/`) controle trucos en este PC para divertirse con los amigos.
+## Puente de trucos (D-044). Deja que un programa externo controle trucos en
+## este PC para divertirse con los amigos (ver docs/trucos.md).
 ##
-## Está apagado: solo se enciende si el juego se abre con `-- --trucos` (el
-## programa externo tiene un botón que lo abre así). Encendido, escucha en
+## Está apagado: solo se enciende si el juego se abre con `-- --trucos`.
+## Encendido, escucha en
 ## 127.0.0.1 (solo este PC) y habla con líneas de JSON. Nada de esto aparece
 ## en los menús del juego.
 ##

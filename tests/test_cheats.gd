@@ -2,15 +2,13 @@ extends SceneTree
 ## Prueba del puente de trucos (D-044): opciones y límites, los trucos de
 ## movimiento y armas, wallhack, aimbot, triggerbot, modo dios, las órdenes
 ## de una sola vez, los logros bloqueados y la conversación por TCP con el
-## programa externo (carpeta `trucos/`).
+## programa externo.
 ##
 ## Uso: godot --headless --script tests/test_cheats.gd
 ## Termina con código 0 si todo pasa y 1 si algo falla.
 
 const BOT_MANAGER := "res://scripts/game/bot_manager.gd"
 const TEST_PORT := 27971
-## Opciones avanzadas (D-045): el menú viejo de la carpeta trucos/ no las trae.
-const ADVANCED := ["aim_target", "aim_humanize", "spinbot", "spin_speed", "anti_aim", "auto_bhop", "air_jump", "no_fall_damage", "noclip_speed"]
 
 var _failures := 0
 var _bridge: Node
@@ -29,7 +27,6 @@ func _run() -> void:
 	_check(not _bridge.enabled, "sin --trucos el puente está apagado")
 	_check(not _bridge.cheating(), "apagado no hay trucos")
 	_check(_bridge.speed_factor(null) == 1.0 and not _bridge.infinite_ammo(null), "apagado no cambia nada")
-	await _test_protocol_files()
 	_check(_bridge.start(TEST_PORT), "el puente abre el puerto de prueba")
 	await _load_map()
 	_test_settings()
@@ -89,16 +86,6 @@ func _angle_to_bot() -> float:
 	var camera: Camera3D = _player.get_camera()
 	var point: Vector3 = _bridge.aim_point(_bot, true)
 	return rad_to_deg((-camera.global_basis.z).angle_to((point - camera.global_position).normalized()))
-
-
-func _test_protocol_files() -> void:
-	var source := FileAccess.get_file_as_string("res://trucos/main.gd")
-	_check(source.contains('"%s"' % _bridge.HELLO), "el programa externo usa el mismo saludo")
-	_check(source.contains("= %d" % _bridge.PORT), "el programa externo usa el mismo puerto")
-	for key: String in _bridge.DEFAULTS:
-		if key in ADVANCED:
-			continue
-		_check(source.contains('"%s"' % key), "el programa externo conoce la opción %s" % key)
 
 
 func _test_settings() -> void:
