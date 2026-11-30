@@ -41,9 +41,10 @@ La alpha es Dexgar's Classic Gun Game en red entre amigos, con FFA, Red vs Blue 
 | 0.1.37 | 1v1 al mejor de 3 rondas, el host elige el mapa y arreglo de FPS al disparar | Hecho |
 | 0.1.38 | Bots para practicar y para rellenar servidores | Hecho |
 | 0.1.39 | TRAMPAS.EXE: menú externo de trucos (wallhack, aimbot, sin recarga, velocidad…) para trollear amigos | Hecho |
-| 0.1.40 | Trucos avanzados: radar, spinbot, humanizado, marcar enemigos y programa nuevo en [onyxengine](https://github.com/d3xfny-source/onyxengine) | Hecho |
+| 0.1.40 | Trucos avanzados: radar, spinbot, humanizado y marcar enemigos | Hecho |
 | 0.1.41 | Arreglos de la partida con bots: niveles al azar, sonidos de los demás y opciones gráficas | Hecho |
-| 0.1.42 – 0.1.43 | Texturas del resto y pulido | Pendiente |
+| 0.1.42 | Los docs ya no nombran programas externos al juego | Hecho |
+| 0.1.43 – 0.1.44 | Texturas del resto y pulido | Pendiente |
 | — | Prueba 2 con los tres modos | Pendiente |
 | 0.2.0 | Alpha, con su propio changelog y la etiqueta `v0.2.0-alpha` | Pendiente |
 
