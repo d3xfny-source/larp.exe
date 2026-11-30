@@ -15,16 +15,22 @@ extends RefCounted
 ##   vio a alguien o a un punto del mapa al azar. Si se traba, salta y busca otro
 ##   camino.
 
-enum Difficulty { EASY, NORMAL, HARD }
+## Niveles de los bots (D-044). RANDOM no es un nivel: en las opciones quiere
+## decir que cada bot sale con uno al azar.
+enum Difficulty { NOOB, NORMAL, PRO, RANDOM }
 
-## Por dificultad: segundos de reacción, giro (grados/s), error de puntería
-## (grados) y cada cuánto se pierde un disparo de más (pausas al disparar).
+## Por nivel: segundos de reacción, giro (grados/s), error de puntería (grados),
+## cuánto mejora la puntería mientras sigue a alguien ("focus"), cuánto se
+## frena a ratos al disparar ("pause") y el margen con el que se anima a
+## disparar ("cone", grados).
 const PROFILES := {
-	Difficulty.EASY: {"reaction": 0.6, "turn": 180.0, "error": 6.0, "pause": 0.35},
-	Difficulty.NORMAL: {"reaction": 0.35, "turn": 360.0, "error": 3.0, "pause": 0.15},
-	Difficulty.HARD: {"reaction": 0.2, "turn": 600.0, "error": 1.5, "pause": 0.0},
+	Difficulty.NOOB: {"reaction": 0.9, "turn": 130.0, "error": 10.0, "focus": 0.3, "pause": 0.6, "cone": 9.0},
+	Difficulty.NORMAL: {"reaction": 0.55, "turn": 230.0, "error": 6.0, "focus": 0.6, "pause": 0.35, "cone": 6.0},
+	Difficulty.PRO: {"reaction": 0.32, "turn": 380.0, "error": 3.0, "focus": 1.2, "pause": 0.12, "cone": 4.0},
 }
-const DIFFICULTY_NAMES := ["Fácil", "Normal", "Difícil"]
+const DIFFICULTY_NAMES := ["Noob", "Normal", "Pro", "Al azar"]
+## Lo que se le agrega al nombre del bot para saber su nivel.
+const DIFFICULTY_TAGS := ["NOOB", "NORMAL", "PRO"]
 const THINK_INTERVAL := 0.25
 ## Se da cuenta de un enemigo que tiene delante (cono de la vista, en grados) o
 ## a menos de NOTICE_DISTANCE metros aunque esté detrás.
@@ -67,8 +73,8 @@ var _attacker: Node3D
 
 
 func _init(level: int = Difficulty.NORMAL) -> void:
-	difficulty = clampi(level, 0, Difficulty.HARD)
 	_rng.randomize()
+	difficulty = pick_level(level, _rng)
 
 
 ## Lo llama el Player al entrar al árbol.
@@ -76,6 +82,17 @@ func attach(owner: Player) -> void:
 	player = owner
 	player.health.damaged.connect(_on_damaged)
 	player.health.died.connect(_on_died)
+
+
+## El nivel de un bot: el pedido, o uno al azar con RANDOM (más normales que
+## noobs y pros).
+static func pick_level(level: int, rng: RandomNumberGenerator) -> int:
+	if level >= 0 and level < Difficulty.RANDOM:
+		return level
+	var roll := rng.randf()
+	if roll < 0.3:
+		return Difficulty.NOOB
+	return Difficulty.NORMAL if roll < 0.75 else Difficulty.PRO
 
 
 func profile() -> Dictionary:
@@ -129,7 +146,7 @@ func _fight(delta: float) -> void:
 	_aim_timer -= delta
 	if _aim_timer <= 0.0:
 		_aim_timer = _rng.randf_range(0.3, 0.7)
-		var error: float = profile().error / (1.0 + _seen_time * 1.5)
+		var error: float = profile().error / (1.0 + _seen_time * profile().focus)
 		_aim_error = Vector2(_rng.randf_range(-error, error), _rng.randf_range(-error, error) * 0.6)
 	var wanted := _look_angles(aim_point)
 	wanted += Vector2(deg_to_rad(_aim_error.x), deg_to_rad(_aim_error.y))
@@ -139,7 +156,7 @@ func _fight(delta: float) -> void:
 	var melee := weapon != null and weapon.is_melee()
 	var distance := player.global_position.distance_to(target.global_position)
 	# Disparar: pasado el tiempo de reacción y con el enemigo en la mira.
-	var cone := 4.0 + (player.weapons.get_current_spread() * 0.5 if weapon != null else 0.0)
+	var cone: float = profile().cone + (player.weapons.get_current_spread() * 0.5 if weapon != null else 0.0)
 	var in_range := distance <= (weapon.melee_range + 0.3 if melee else weapon.max_range * 0.9) if weapon != null else false
 	_pause_timer -= delta
 	if _seen_time >= profile().reaction and off <= deg_to_rad(cone) and in_range and _pause_timer <= 0.0:
@@ -314,11 +331,11 @@ func _is_alive(node: Node) -> bool:
 	return is_instance_valid(node) and node.is_inside_tree() and not node.get("is_dead")
 
 
-## A dónde apunta: al pecho (y más a la cabeza en difícil).
+## A dónde apunta: al pecho (y más a la cabeza el pro).
 func _aim_point(node: Node3D) -> Vector3:
 	var crouching: bool = node.get("is_crouching") == true
 	var height := 0.5 if crouching else 1.0
-	if difficulty == Difficulty.HARD:
+	if difficulty == Difficulty.PRO:
 		height += 0.12
 	return node.global_position + Vector3(0.0, height, 0.0)
 

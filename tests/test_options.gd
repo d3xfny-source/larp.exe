@@ -51,6 +51,21 @@ func _run() -> void:
 	settings.set_value("retro_filter", false)
 	_check(post != null and not post.visible, "el filtro retro se apaga desde las opciones")
 
+	# Calidades y opciones para PC modestos (D-044).
+	settings.apply_preset(0)
+	_check(root.msaa_3d == Viewport.MSAA_DISABLED and is_equal_approx(root.scaling_3d_scale, 0.75) and not sun.shadow_enabled,
+		"calidad baja: sin suavizado, resolución 3D al 75 % y sin sombras")
+	_check(settings.current_preset() == 0, "las opciones se reconocen como calidad baja")
+	settings.set_value("render_scale", 0.6)
+	_check(is_equal_approx(root.scaling_3d_scale, 0.6) and settings.current_preset() == -1, "la resolución 3D se cambia a mano")
+	settings.apply_preset(2)
+	_check(root.msaa_3d == Viewport.MSAA_4X and is_equal_approx(root.scaling_3d_scale, 1.0) and sun.shadow_enabled and world.environment.ssao_enabled,
+		"calidad alta: suavizado 4x, resolución completa, sombras y SSAO")
+	settings.set_value("max_fps", 60)
+	_check(Engine.max_fps == 60, "el límite de FPS se aplica")
+	settings.set_value("max_fps", 0)
+	_check(pause._preset_buttons.size() == 3 and pause._msaa_buttons.size() == 3, "el menú tiene calidad y suavizado")
+
 	# Guardado.
 	var file := ConfigFile.new()
 	_check(file.load(settings.save_path) == OK and is_equal_approx(file.get_value("opciones", "fov"), 90.0), "las opciones se guardan en disco")

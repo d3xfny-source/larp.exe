@@ -25,6 +25,11 @@ var pitch := 0.0
 
 ## Estados recibidos: [hora local, posición, yaw, pitch, velocidad, banderas].
 var _snapshots: Array = []
+## Metros andados desde el último paso que sonó (los pasos se calculan aquí,
+## con la velocidad que llega, como en Player).
+var _step_distance := 0.0
+var _on_floor := true
+var _fall_speed := 0.0
 
 @onready var body: Node3D = $Body
 @onready var _collider: CollisionShape3D = $Collider
@@ -67,7 +72,7 @@ func push_state(pos: Vector3, yaw: float, look_pitch: float, vel: Vector3, flags
 		_snapshots.pop_front()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _snapshots.is_empty():
 		return
 	var render_time := Time.get_ticks_msec() / 1000.0 - INTERPOLATION_DELAY
@@ -87,7 +92,22 @@ func _process(_delta: float) -> void:
 	global_position = from.lerp(to, t)
 	body.rotation.y = lerp_angle(older[2], newer[2], t)
 	pitch = lerpf(older[3], newer[3], t)
-	_apply_flags(newer[5], (older[4] as Vector3).lerp(newer[4], t))
+	var vel := (older[4] as Vector3).lerp(newer[4], t)
+	_apply_flags(newer[5], vel)
+	_update_footsteps(vel, delta)
+
+
+## Pasos de otro jugador (D-044): suenan donde está, cada Player.STEP_LENGTH
+## metros en el suelo. Agachado no suenan, igual que los propios.
+func _update_footsteps(vel: Vector3, delta: float) -> void:
+	var speed := Vector2(vel.x, vel.z).length()
+	if is_dead or not _on_floor or is_crouching or speed < Player.STEP_MIN_SPEED:
+		_step_distance = minf(_step_distance, Player.STEP_LENGTH * 0.5)
+		return
+	_step_distance += speed * delta
+	if _step_distance >= Player.STEP_LENGTH:
+		_step_distance -= Player.STEP_LENGTH
+		Sfx.play_at(self, Sfx.pick("step", 4), global_position, -8.0 if speed <= 4.1 else -4.0, 0.08)
 
 
 func _apply_flags(flags: int, vel: Vector3) -> void:
@@ -98,7 +118,18 @@ func _apply_flags(flags: int, vel: Vector3) -> void:
 		var height := CROUCH_HEIGHT if crouching else STAND_HEIGHT
 		(_collider.shape as CylinderShape3D).height = height
 		_collider.position.y = height * 0.5
+	var on_floor := flags & FLAG_ON_FLOOR != 0
+	# Al aterrizar de un salto suena como el propio.
+	if not on_floor:
+		_fall_speed = maxf(_fall_speed, -vel.y)
+	elif not _on_floor:
+		if not dead and _fall_speed > Player.LAND_SOUND_SPEED:
+			Sfx.play_at(self, "land", global_position, -6.0)
+			_step_distance = 0.0
+		_fall_speed = 0.0
+	_on_floor = on_floor
 	if dead and not is_dead:
+		Sfx.play_at(self, Sfx.pick("death", 2), global_position)
 		is_dead = true
 		body.play_death()
 		health.health = 0.0

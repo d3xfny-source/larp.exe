@@ -59,7 +59,7 @@ func _test_practice() -> void:
 	var names := {}
 	for b: Node in bots:
 		names[str(b.get_meta(&"display_name", ""))] = true
-	_check(names.size() == 3 and str(names.keys()[0]).begins_with("Bot "), "cada bot tiene su nombre (%s)" % [names.keys()])
+	_check(names.size() == 3 and str(names.keys()[0]).contains(" ["), "cada bot tiene su nombre y su nivel (%s)" % [names.keys()])
 
 	# Sin enemigos a la vista caminan: el jugador se aparta lejos y se queda quieto.
 	human.set_noclip(true)
@@ -131,7 +131,13 @@ func _test_duel_of_bots() -> void:
 	_check(hurt[0] > 0.0, "el bot le dispara al jugador (%.0f de daño)" % hurt[0])
 	_check(died[0], "el bot mata al jugador que tiene enfrente")
 	var brain = load(BOT_BRAIN).new(0)
-	_check(brain.profile().reaction > load(BOT_BRAIN).new(2).profile().reaction, "fácil reacciona más lento que difícil")
+	_check(brain.profile().reaction > load(BOT_BRAIN).new(2).profile().reaction, "el noob reacciona más lento que el pro")
+	_check(brain.profile().error > load(BOT_BRAIN).new(1).profile().error, "y apunta peor que el normal")
+	# Al azar: salen los tres niveles.
+	var seen := {}
+	for i in 200:
+		seen[load(BOT_BRAIN).new(3).difficulty] = true
+	_check(seen.size() == 3 and not seen.has(3), "al azar salen noob, normal y pro (%s)" % [seen.keys()])
 
 
 ## Relleno del servidor: el host agrega bots hasta el número pedido y les deja

@@ -52,13 +52,23 @@ func _play() -> void:
 	if ids.is_empty():
 		return
 	var bot_id: int = ids[0]
-	_check(str(network.player_name(bot_id)).begins_with("Bot "), "el bot tiene nombre de bot (%s)" % network.player_name(bot_id))
+	var tag: String = str(network.player_name(bot_id))
+	_check(tag.ends_with("[NOOB]") or tag.ends_with("[NORMAL]") or tag.ends_with("[PRO]"), "el nombre del bot dice su nivel (%s)" % tag)
 	_check(get_nodes_in_group(&"bot").is_empty(), "en el cliente no hay bots de verdad, solo el que manda el host")
 	var seen := await _wait(func() -> bool: return net.get_remote(bot_id) != null, 5.0)
 	_check(seen, "el cliente ve al bot")
 	if not seen:
 		return
 	var bot: Node3D = net.get_remote(bot_id)
+	# Sonidos de los demás (D-044): pasos y disparos suenan donde está el bot.
+	var sounds := {"step": 0, "shot": 0}
+	node_added.connect(func(node: Node) -> void:
+		if node is AudioStreamPlayer3D:
+			var path: String = (node as AudioStreamPlayer3D).stream.resource_path if (node as AudioStreamPlayer3D).stream != null else ""
+			if "step_" in path:
+				sounds.step += 1
+			elif "fire" in path or "shot" in path:
+				sounds.shot += 1)
 	var start := bot.global_position
 	var moved := await _wait(func() -> bool: return bot.global_position.distance_to(start) > 1.5, 10.0)
 	_check(moved, "el bot se mueve en el cliente")
@@ -95,6 +105,8 @@ func _play() -> void:
 		player.weapons.ammo[player.weapons.current.id].mag = 30
 		player.weapons.try_fire()
 	_check(kills[0] >= 1, "el cliente mata al bot (lo confirma el host)")
+	_check(sounds.step > 0, "se oyen los pasos del bot (%d)" % sounds.step)
+	_check(sounds.shot > 0, "se oyen los disparos del bot (%d)" % sounds.shot)
 	var stats := await _wait(func() -> bool: return mode.remote_stats.has(bot_id) and mode.remote_stats[bot_id].deaths >= 1, 5.0)
 	_check(stats, "el cliente recibe el progreso del bot (%s)" % [mode.remote_stats.get(bot_id)])
 	var rows: Array = mode.get_scoreboard()
