@@ -39,7 +39,7 @@ func _start() -> void:
 		_sync_online()
 	elif not Network.is_online():
 		var count := practice_override if practice_override >= 0 else Settings.practice_bots
-		set_practice_bots(count, Settings.bot_difficulty)
+		set_practice_bots(count, Settings.bot_level)
 
 
 ## Los bots que hay ahora en el mapa.
@@ -59,13 +59,16 @@ func set_practice_bots(count: int, difficulty: int) -> void:
 	for key: int in _bots.keys():
 		if key >= count:
 			_remove(key)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
 	for i in count:
+		var level := BotBrain.pick_level(difficulty, rng)
+		var bot_name := Network.bot_display_name(i, level)
 		if not _bots.has(i):
 			_offline_count += 1
-			var bot_name: String = "Bot " + Network.BOT_NAMES[i % Network.BOT_NAMES.size()]
-			_bots[i] = _spawn(0, bot_name, difficulty)
+			_bots[i] = _spawn(0, bot_name, level)
 		else:
-			(_bots[i] as Player).brain.difficulty = difficulty
+			_set_level(_bots[i], bot_name, level)
 
 
 ## En el host: un Player por cada bot de la lista de Network.
@@ -74,7 +77,7 @@ func _sync_online() -> void:
 		return
 	for id: int in Network.bot_ids():
 		if not _bots.has(id):
-			_bots[id] = _spawn(id, Network.player_name(id), Network.bot_difficulty)
+			_bots[id] = _spawn(id, Network.player_name(id), Network.bot_level(id))
 		var bot: Player = _bots[id]
 		if is_instance_valid(bot):
 			_set_team(bot, Network.team_of(id))
@@ -117,6 +120,14 @@ func _spawn(id: int, bot_name: String, difficulty: int) -> Player:
 	if mode != null:
 		mode.add_late_player(bot)
 	return bot
+
+
+func _set_level(bot: Player, bot_name: String, level: int) -> void:
+	bot.brain.difficulty = level
+	bot.set_meta(&"display_name", bot_name)
+	var tag := bot.get_node_or_null(^"NameTag") as Label3D
+	if tag != null:
+		tag.text = bot_name
 
 
 func _remove(key: int) -> void:

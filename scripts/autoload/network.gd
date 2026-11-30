@@ -93,7 +93,7 @@ var version_override := ""
 ## Solo el host: hasta cuántos jugadores rellena con bots (0 = sin bots) y su
 ## dificultad. Los bots salen solos cuando entra gente.
 var bot_fill := 0
-var bot_difficulty := 1
+var bot_difficulty := 3
 var _next_bot := 0
 
 
@@ -130,7 +130,7 @@ func _process(delta: float) -> void:
 
 ## Abre un servidor en este PC con ese modo de juego. Devuelve un texto con
 ## el error, o "" si salió bien.
-func host(port: int = DEFAULT_PORT, mode: StringName = GameModes.DEFAULT, map := "", bots := 0, difficulty := 1) -> String:
+func host(port: int = DEFAULT_PORT, mode: StringName = GameModes.DEFAULT, map := "", bots := 0, difficulty := 3) -> String:
 	leave(false)
 	_finish_closing()
 	disconnect_reason = ""
@@ -311,11 +311,24 @@ func refill_bots() -> bool:
 
 func _add_bot() -> int:
 	var id := BOT_ID_BASE + _next_bot
-	var bot_name: String = "Bot " + BOT_NAMES[_next_bot % BOT_NAMES.size()]
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var level := BotBrain.pick_level(bot_difficulty, rng)
+	var bot_name := bot_display_name(_next_bot, level)
 	_next_bot += 1
-	players[id] = {"name": _unique_name(bot_name, id), "ready": true, "bot": true,
+	players[id] = {"name": _unique_name(bot_name, id), "ready": true, "bot": true, "level": level,
 		"team": smaller_team() if GameModes.has_teams(mode_id) else GameModes.NO_TEAM}
 	return id
+
+
+## Nombre de un bot con su nivel: "Pancho [PRO]".
+static func bot_display_name(index: int, level: int) -> String:
+	return "%s [%s]" % [BOT_NAMES[index % BOT_NAMES.size()], BotBrain.DIFFICULTY_TAGS[clampi(level, 0, 2)]]
+
+
+## Nivel de un bot de la lista (BotBrain.Difficulty).
+func bot_level(id: int) -> int:
+	return int(players.get(id, {}).get("level", 1))
 
 
 ## Saca un bot para dejar sitio (el último que entró). Devuelve false si no hay.

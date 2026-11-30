@@ -30,6 +30,6 @@ recoil_pitch = 1.3
 recoil_yaw = 0.45
 move_speed_factor = 0.92
 view_position = Vector3(0.15, -0.16, -0.56)
-view_rotation = Vector3(0, 3, 0)
+view_rotation = Vector3(0, 183, 0)
 fire_sound = ExtResource("8_fire")
 reload_sound = ExtResource("9_reload")
