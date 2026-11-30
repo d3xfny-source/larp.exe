@@ -135,6 +135,9 @@ func progress(achievement: Dictionary) -> float:
 
 ## Suma a una estadística (y desbloquea lo que toque).
 func add_stat(stat: String, amount := 1) -> void:
+	# Con trucos puestos (D-044) no cuenta nada.
+	if CheatBridge.cheating():
+		return
 	stats[stat] = get_stat(stat) + amount
 	_after_change(stat)
 
