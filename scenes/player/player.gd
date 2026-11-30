@@ -219,7 +219,7 @@ func _physics_process(delta: float) -> void:
 			_jump_buffer = 0.0
 			if not can_bunnyhop():
 				_clamp_horizontal(_max_speed())
-			velocity.y = jump_velocity
+			velocity.y = jump_velocity * CheatBridge.jump_factor(self)
 			_air_accelerate(wish_dir, wish_speed, delta)
 		else:
 			velocity.y = 0.0
@@ -227,7 +227,7 @@ func _physics_process(delta: float) -> void:
 			_accelerate(wish_dir, wish_speed, ground_accel, delta)
 	else:
 		_air_accelerate(wish_dir, wish_speed, delta)
-		velocity.y -= gravity * delta
+		velocity.y -= gravity * CheatBridge.gravity_factor(self) * delta
 
 	velocity = velocity.limit_length(max_velocity)
 	var was_on_floor := is_on_floor()
@@ -272,7 +272,7 @@ func get_horizontal_speed() -> float:
 
 ## Si ahora mismo saltar conserva la velocidad (bunny hop).
 func can_bunnyhop() -> bool:
-	return allow_bunnyhop and (melee_equipped or not bunnyhop_requires_melee)
+	return CheatBridge.allows_bunnyhop(self) or (allow_bunnyhop and (melee_equipped or not bunnyhop_requires_melee))
 
 
 func set_noclip(enabled: bool) -> void:
@@ -419,7 +419,7 @@ func _dead_physics(delta: float) -> void:
 		velocity.y = 0.0
 		_apply_friction(delta)
 	else:
-		velocity.y -= gravity * delta
+		velocity.y -= gravity * CheatBridge.gravity_factor(self) * delta
 	velocity = velocity.limit_length(max_velocity)
 	move_and_slide()
 	_respawn_timer -= delta
@@ -464,11 +464,12 @@ func get_respawn_time_left() -> float:
 # --- Movimiento ---------------------------------------------------------------
 
 func _max_speed() -> float:
+	var cheat := CheatBridge.speed_factor(self)
 	if is_crouching:
-		return walk_speed * crouch_speed_factor * weapon_speed_factor
+		return walk_speed * crouch_speed_factor * weapon_speed_factor * cheat
 	if _pressed("sprint"):
-		return sprint_speed * weapon_speed_factor
-	return walk_speed * weapon_speed_factor
+		return sprint_speed * weapon_speed_factor * cheat
+	return walk_speed * weapon_speed_factor * cheat
 
 
 func _accelerate(dir: Vector3, wish_speed: float, accel: float, delta: float) -> void:
